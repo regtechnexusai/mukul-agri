@@ -68,30 +68,31 @@ const mfis=[
 ["BRAC","https://www.brac.net/","Agricultural microfinance portfolio reported in MRA annual statistics; specific current product/terms must be confirmed."],
 ["ASA","https://asa.org.bd/","Agricultural microfinance portfolio reported in MRA annual statistics; specific current product/terms must be confirmed."],
 ["Grameen Bank","https://grameenbank.org/","Microfinance provider; ask about current rural/agricultural loan eligibility and terms."],
-["BURO Bangladesh","https://buro.org.bd/","Agricultural microfinance portfolio reported in MRA annual statistics; current terms require confirmation."],
+["BURO Bangladesh","https://www.burobd.org/","Agricultural microfinance portfolio reported in MRA annual statistics; current terms require confirmation."],
 ["TMSS","https://tmss-bd.org/","Publishes microfinance products and agriculture-related programmes including ASMC and spices production loan."],
 ["Jagorani Chakra Foundation","https://jcf.org.bd/","Agricultural microfinance portfolio reported in MRA annual statistics; current terms require confirmation."],
-["RDRS Bangladesh","https://rdrsbangla.net/","MFI/microfinance presence; ask for current agriculture and livelihood programme details."],
-["Caritas Bangladesh","https://caritasbd.org/","Development and livelihood programmes; confirm whether local grant/credit support is active."],
-["UDDIPAN","https://uddipan.org/","Agricultural microfinance portfolio reported in MRA annual statistics; current product terms require confirmation."],
-["Padakhep Manabik Unnayan Kendra","https://padakhep.org/","Agricultural microfinance portfolio reported in MRA annual statistics; confirm current availability."],
-["Proshika","https://proshika.org/","Microfinance/development organisation; confirm current agriculture-focused services."],
-["Shakti Foundation","https://shakti.org.bd/","Microfinance and women-focused livelihood support; verify current agricultural products."],
-["Nabolok","https://nabolok.org/","Development organisation; enquire about active livelihood/agriculture programmes."],
+["RDRS Bangladesh","https://www.rdrsbangladesh.org/","Publishes agriculture, food security and climate-resilience support alongside microfinance; confirm the current local service and terms."],
+["Caritas Bangladesh","https://caritasbd.org/","Development and livelihood organisation; confirm whether local agriculture support or finance is currently active."],
+["UDDIPAN","https://uddipan.org/microfinance/","Publishes Sufolon agriculture-based loans for crop production, fisheries, livestock, food processing and agricultural machinery; historical published cap and branch coverage must be reconfirmed."],
+["Padakhep Manabik Unnayan Kendra","https://www.padakhep.org/","Publishes agriculture and climate-adaptation work; ask whether a current credit product is available in the applicant’s area."],
+["Proshika","https://proshikabd.com/","Microfinance/development organisation; confirm current agriculture-focused services."],
+["Shakti Foundation","https://www.sfdw.org/","Microfinance and women-focused livelihood support; verify current agricultural products."],
+["Nabolok","https://nabolokbd.org/","Development organisation; enquire about active livelihood/agriculture programmes."],
 ["Sajida Foundation","https://sajida.org/","Development and financial inclusion organisation; verify current agriculture-specific offerings."],
-["Gana Unnayan Kendra (GUK)","https://guk.org.bd/","Development/microfinance presence; verify local agricultural programme availability."],
-["HEED Bangladesh","https://heed-bangladesh.com/","Development and livelihood support; confirm current agriculture programmes."],
+["Gram Unnayan Karma (GUK)","https://guk.org.bd/","Publishes microfinance and livelihood support; verify current agriculture-specific product availability."],
+["HEED Bangladesh","https://www.heed-bangladesh.com/","Development and livelihood support; confirm current agriculture programmes."],
 ["Dhaka Ahsania Mission","https://www.ahsaniamission.org.bd/","Development organisation; confirm active agriculture/livelihood projects."],
 ["Swanirvar Bangladesh","https://swanirvar.org/","Rural development organisation; confirm local agriculture support."],
 ["Jagorani Social Development Foundation","https://jsdf.org.bd/","Development/microfinance presence; verify current agricultural finance."],
 ["SUS","https://sus.org.bd/","Development organisation; confirm local agriculture/livelihood support."],
-["Ghashful","https://ghashful.org/","Development organisation; confirm current agriculture/microfinance services."],
-["Dushtha Shasthya Kendra (DSK)","https://dskbangladesh.org/","Microfinance and development services; confirm agriculture-specific terms."],
+["Ghashful","https://www.ghashful-bd.org/","Publishes microfinance, environment-friendly agriculture, green enterprise and livelihoods themes; confirm current product terms."],
+["Dushtha Shasthya Kendra (DSK)","https://www.dskbangladesh.org/microfinance-program/","Publishes Sufalon agriculture loans and specialised microenterprise finance; verify current terms and local eligibility."],
 ["Wave Foundation","https://wavefoundationbd.org/","Development and livelihood programmes; confirm local agriculture services."],
 ["Eco-Social Development Organization (ESDO)","https://esdo.net.bd/","Development and livelihood programmes; confirm current agricultural finance."],
-["Banchte Shekha","https://banchteshekha.org/","Development organisation; confirm active local agriculture/livelihood support."]
+["Banchte Shekha","https://www.banchteshekha.org/","Publishes agriculture, fishery, poultry, livestock, food-security and microfinance activities; confirm current local finance availability."],
+["Community Development Centre (CODEC)","https://codec.org.bd/","Publishes agricultural, fishery, dairy and horticulture value-chain work, an Integrated Agricultural Unit and a microfinance programme; confirm current finance availability."]
 ];
-const all=[...banks,...mfis.map(x=>({name:x[0],type:"mfi",known:x[2],categories:["crop","inputs","livestock","fish","rural","training"],url:x[1],verified:false}))];
+const agriMfiNames=["TMSS","Jagorani Chakra Foundation","RDRS Bangladesh","UDDIPAN","Dushtha Shasthya Kendra (DSK)","Ghashful","Banchte Shekha","Community Development Centre (CODEC)","Gram Unnayan Karma (GUK)","Padakhep Manabik Unnayan Kendra"]; const all=[...banks,...mfis.map(x=>({name:x[0],type:"mfi",known:x[2],categories:agriMfiNames.includes(x[0])?["crop","inputs","livestock","fish","rural","training"]:[],url:x[1],verified:false}))];
 const labels={crop:"Crop cultivation",inputs:"Seeds / fertiliser / pesticide",irrigation:"Irrigation / machinery",livestock:"Livestock / dairy / poultry",fish:"Fisheries / aquaculture",storage:"Storage / processing / marketing",rural:"Rural enterprise",training:"Training / grants / development"};
 const $=id=>document.getElementById(id);let lang="en";
 function renderProviders(){const type=$("type").value;const list=all.filter(x=>type==="all"||x.type===type);$("provider").innerHTML=list.map(x=>'<option value="'+all.indexOf(x)+'">'+x.name+'</option>').join("");showProvider()}
