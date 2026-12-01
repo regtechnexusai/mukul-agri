@@ -1,44 +1,39 @@
-name: MUKUL Preview Deployment
+name: MUKUL Preview Build Validation (No Deployment)
 
 on:
   push:
+    branches:
+      - preview/mukul-pages
+  pull_request:
     branches:
       - preview/mukul-pages
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: mukul-preview-pages
+  group: mukul-preview-build-validation
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build-and-validate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: Checkout preview branch
+      - name: Checkout preview source
         uses: actions/checkout@v4
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Assemble public static site
+      - name: Assemble static site and compatibility paths
         run: |
+          set -eu
           mkdir -p _site
           cp index.html mukul-main.js mukul-image-analysis.js mukul-logo.svg mukul-logo.webp shared-shell.css _site/
           cp -R farm-records international knowledge _site/
           rm -f _site/international/README.md
 
-          # Backward-compatible path alias: existing site links use /mukul-agri/.
-          # The custom domain serves the site at /, so publish the same pages at both paths.
+          # Retain existing /mukul-agri/ URL compatibility in the review artifact.
           mkdir -p _site/mukul-agri
           cp -R _site/index.html _site/mukul-main.js _site/mukul-image-analysis.js _site/mukul-logo.svg _site/mukul-logo.webp _site/shared-shell.css _site/mukul-agri/
           cp -R _site/farm-records _site/international _site/knowledge _site/mukul-agri/
@@ -46,14 +41,22 @@ jobs:
           touch _site/.nojekyll
           touch _site/mukul-agri/.nojekyll
 
-      - name: Upload static site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
-          path: _site
+      - name: Validate required pages and compatibility routes
+        run: |
+          set -eu
+          test -s _site/index.html
+          test -s _site/knowledge/index.html
+          test -s _site/farm-records/index.html
+          test -s _site/international/index.html
+          test -s _site/mukul-agri/index.html
+          test -s _site/mukul-agri/knowledge/index.html
+          test -s _site/mukul-agri/farm-records/index.html
+          test -s _site/mukul-agri/international/index.html
+          echo "MUKUL preview build and compatibility-route validation passed."
 
-      - name: Deploy preview
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Upload preview review artifact (not a Pages deployment)
+        uses: actions/upload-artifact@v4
         with:
-          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          name: mukul-preview-review-${{ github.run_id }}
+          path: _site
+          retention-days: 7
