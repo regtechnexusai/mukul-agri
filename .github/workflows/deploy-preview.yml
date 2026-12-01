@@ -36,7 +36,15 @@ jobs:
           cp index.html mukul-main.js mukul-image-analysis.js mukul-logo.svg mukul-logo.webp shared-shell.css _site/
           cp -R farm-records international knowledge _site/
           rm -f _site/international/README.md
+
+          # Backward-compatible path alias: existing site links use /mukul-agri/.
+          # The custom domain serves the site at /, so publish the same pages at both paths.
+          mkdir -p _site/mukul-agri
+          cp -R _site/index.html _site/mukul-main.js _site/mukul-image-analysis.js _site/mukul-logo.svg _site/mukul-logo.webp _site/shared-shell.css _site/mukul-agri/
+          cp -R _site/farm-records _site/international _site/knowledge _site/mukul-agri/
+
           touch _site/.nojekyll
+          touch _site/mukul-agri/.nojekyll
 
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
