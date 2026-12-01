@@ -27,7 +27,7 @@ jobs:
           set -eu
           mkdir -p _site
           cp index.html mukul-main.js mukul-image-analysis.js mukul-logo.svg mukul-logo.webp shared-shell.css CNAME _site/
-          cp -R farm-records international knowledge vision-module _site/
+          cp -R farm-records international institutional-finance knowledge vision-module _site/
           rm -f _site/international/README.md
           touch _site/.nojekyll
 
@@ -47,10 +47,11 @@ jobs:
           test -s _site/farm-records/privacy.html
           test -s _site/farm-records/source-register.html
           test -s _site/international/index.html
+          test -s _site/institutional-finance/index.html
           test -s _site/vision-module/README.md
           test -s _site/vision-module/config.example.json
           grep -Fq '/vision-module/README.md' _site/index.html
-          echo "MUKUL static build, branding asset and required-page validation passed."
+          echo "MUKUL static build, branding asset, institutional finance page and required-page validation passed."
 
       - name: Upload review artifact (not a Pages deployment)
         uses: actions/upload-artifact@v4
