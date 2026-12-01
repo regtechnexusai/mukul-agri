@@ -1,10 +1,6 @@
-name: MUKUL Build and Manual Pages Deployment (approval-gated)
+name: MUKUL Static Build Validation (No Deployment)
 
 on:
-  push:
-    branches:
-      - preview/mukul-pages
-      - fix/mukul-p1-docs-and-safe-build
   pull_request:
     branches:
       - main
@@ -14,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mukul-pages
+  group: mukul-static-validation
   cancel-in-progress: true
 
 jobs:
@@ -56,22 +52,9 @@ jobs:
           grep -Fq '/vision-module/README.md' _site/index.html
           echo "MUKUL static build, branding asset and required-page validation passed."
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload review artifact (not a Pages deployment)
+        uses: actions/upload-artifact@v4
         with:
+          name: mukul-static-site-review-${{ github.run_id }}
           path: _site
-
-  deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: build-and-validate
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          retention-days: 7
