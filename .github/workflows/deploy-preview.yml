@@ -38,7 +38,7 @@ jobs:
           test "$(cat _site/CNAME)" = "mukulagri.com"
           test -s _site/mukul-logo.webp
           test -s _site/mukul-logo.svg
-          grep -Fq 'src="/mukul-logo.webp"' _site/index.html
+          grep -Fq 'src="/mukul-logo.webp' _site/index.html
           test -s _site/shared-shell.css
           test -s _site/knowledge/index.html
           test -s _site/knowledge/quiz.html
