@@ -28,7 +28,7 @@ jobs:
         run: |
           set -eu
           mkdir -p _site
-          cp index.html mukul-main.js mukul-image-analysis.js mukul-logo.svg mukul-logo.webp shared-shell.css _site/
+          cp index.html mukul-main.js mukul-image-analysis.js mukul-logo.svg mukul-logo.webp shared-shell.css CNAME _site/
           cp -R farm-records international knowledge vision-module _site/
           rm -f _site/international/README.md
           touch _site/.nojekyll
@@ -37,6 +37,7 @@ jobs:
         run: |
           set -eu
           test -s _site/index.html
+          test "$(cat _site/CNAME)" = "mukulagri.com"
           test -s _site/knowledge/index.html
           test -s _site/knowledge/quiz.html
           test -s _site/knowledge/crop-quizzes.html
