@@ -35,11 +35,15 @@ jobs:
           rm -f _site/international/README.md
           touch _site/.nojekyll
 
-      - name: Validate required pages and referenced documentation
+      - name: Validate required pages, branding assets and referenced documentation
         run: |
           set -eu
           test -s _site/index.html
           test "$(cat _site/CNAME)" = "mukulagri.com"
+          test -s _site/mukul-logo.webp
+          test -s _site/mukul-logo.svg
+          grep -Fq 'src="/mukul-logo.webp"' _site/index.html
+          test -s _site/shared-shell.css
           test -s _site/knowledge/index.html
           test -s _site/knowledge/quiz.html
           test -s _site/knowledge/crop-quizzes.html
@@ -50,7 +54,7 @@ jobs:
           test -s _site/vision-module/README.md
           test -s _site/vision-module/config.example.json
           grep -Fq '/vision-module/README.md' _site/index.html
-          echo "MUKUL static build validation passed."
+          echo "MUKUL static build, branding asset and required-page validation passed."
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
