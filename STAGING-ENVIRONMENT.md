@@ -31,3 +31,11 @@ When separately approved, configure a **new and independent** Cloudflare Pages p
 This branch and its review PR do not authorise deployment, Cloudflare configuration, DNS changes, merging into `main`, or production release. Each requires separate explicit approval.
 
 Before a first staging deployment, verify route and asset behaviour, mobile layout, Farm Records create/edit/export, Knowledge Hub pages, International page, image-analysis loading, browser console errors, and privacy/SEO headers.
+
+## Deployment connection verification — 2026-12-01
+
+- The Cloudflare GitHub App repository access was updated to include `regtechnexusai/mukul-agri`.
+- The separate Cloudflare Pages project is configured to use `staging/cloudflare-pages` as its production branch, with automatic deployments enabled.
+- This documentation-only commit is intended to prompt a fresh automatic staging build after the Git integration was restored.
+- Confirm the resulting Cloudflare deployment's commit SHA and status in the Cloudflare dashboard. A successful GitHub static-validation check is not evidence of a Cloudflare deployment.
+- This record does not authorise or perform a merge to `main`, custom-domain configuration, DNS changes, or production deployment.
