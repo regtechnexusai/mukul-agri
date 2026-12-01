@@ -1,48 +1,55 @@
-name: MUKUL Preview Deployment
+name: MUKUL Preview Build (no public deployment)
 
 on:
   push:
     branches:
       - preview/mukul-pages
+      - fix/mukul-p1-docs-and-safe-build
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: mukul-preview-pages
+  group: mukul-preview-build
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build-and-validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout preview branch
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Assemble public static site
+      - name: Assemble static site
         run: |
+          set -eu
           mkdir -p _site
           cp index.html mukul-main.js mukul-image-analysis.js mukul-logo.svg mukul-logo.webp shared-shell.css _site/
-          cp -R farm-records international knowledge _site/
+          cp -R farm-records international knowledge vision-module _site/
           rm -f _site/international/README.md
           touch _site/.nojekyll
 
-      - name: Upload static site
+      - name: Validate required pages and referenced documentation
+        run: |
+          set -eu
+          test -s _site/index.html
+          test -s _site/knowledge/index.html
+          test -s _site/knowledge/quiz.html
+          test -s _site/knowledge/crop-quizzes.html
+          test -s _site/farm-records/index.html
+          test -s _site/farm-records/privacy.html
+          test -s _site/farm-records/source-register.html
+          test -s _site/international/index.html
+          test -s _site/vision-module/README.md
+          test -s _site/vision-module/config.example.json
+          grep -Fq '/mukul-agri/vision-module/README.md' _site/index.html
+          echo "MUKUL static build validation passed."
+
+      - name: Upload build artifact for review
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-
-      - name: Deploy preview
-        id: deployment
-        uses: actions/deploy-pages@v4
