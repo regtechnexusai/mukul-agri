@@ -54,6 +54,18 @@
 @media(max-width:760px){.finance-module{margin:22px 0 18px;padding:13px;border-left-width:6px}.finance-module-heading{margin-bottom:12px}}
 @media print{.finance-module{break-inside:avoid;background:white;border:1px solid #999;box-shadow:none}.finance-module-kicker{background:white;color:#111;border:1px solid #777}}
 
+
+.finance-live-summary{margin:18px 0 2px;padding:16px;border:1px solid #b8d5c2;border-radius:14px;background:#f5faf6}
+.finance-live-summary h4{margin:0 0 5px;color:#145b3b}
+.finance-total-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.finance-total{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #d7e6dc;border-radius:10px;background:#fff}
+.finance-total span{font-size:.84rem;color:#52675a}
+.finance-total strong{font-size:1.08rem;color:#174d33;font-variant-numeric:tabular-nums}
+.finance-total-net{grid-column:1/-1;background:#eaf4ed;border-color:#9fc5ab}
+.finance-total-net strong{font-size:1.3rem}
+@media(max-width:520px){.finance-total-grid{grid-template-columns:1fr}.finance-total-net{grid-column:auto}}
+@media print{.finance-live-summary{break-inside:avoid;background:white;border:1px solid #999}}
+
 .finance-section{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 18px;background:#fbfdfb}
 .finance-section h4{color:var(--green);margin:12px 0 8px;font-size:1rem}
 .finance-section h4:first-child{margin-top:0}
@@ -134,6 +146,19 @@
 <p class="small" data-bn="একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।" data-en="Units are not automatically converted. Maund, kg, tonne and other units are not interchangeable; select the correct unit.">একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।</p>
 
 </div>
+
+<div id="finance-live-summary" class="finance-live-summary" aria-live="polite">
+  <h4 data-bn="তাৎক্ষণিক আর্থিক উপমোট" data-en="Live financial subtotals">তাৎক্ষণিক আর্থিক উপমোট</h4>
+  <p class="small" data-bn="তথ্য লিখলে নিচের হিসাব স্বয়ংক্রিয়ভাবে আপডেট হবে।" data-en="Figures update automatically as you enter data.">তথ্য লিখলে নিচের হিসাব স্বয়ংক্রিয়ভাবে আপডেট হবে।</p>
+  <div class="finance-total-grid">
+    <div class="finance-total"><span data-bn="মোট উৎপাদন খরচ" data-en="Total production costs">মোট উৎপাদন খরচ</span><strong id="live-cost-total">৳0.00</strong></div>
+    <div class="finance-total"><span data-bn="বিক্রয় রাজস্ব" data-en="Sales revenue">বিক্রয় রাজস্ব</span><strong id="live-sales-revenue">—</strong></div>
+    <div class="finance-total"><span data-bn="অন্যান্য আয়" data-en="Other income">অন্যান্য আয়</span><strong id="live-other-income">—</strong></div>
+    <div class="finance-total"><span data-bn="মোট রেকর্ডকৃত আয়" data-en="Total recorded revenue">মোট রেকর্ডকৃত আয়</span><strong id="live-total-revenue">—</strong></div>
+    <div class="finance-total finance-total-net"><span data-bn="রেকর্ডকৃত নিট ফল" data-en="Net result on recorded figures">রেকর্ডকৃত নিট ফল</span><strong id="live-net-result">—</strong></div>
+  </div>
+  <p id="live-finance-note" class="small" data-bn="পূর্ণ নিট ফল দেখাতে সব উৎপাদন খরচ সম্পূর্ণ বলে নিশ্চিত করুন এবং বিক্রির পরিমাণ ও একক মূল্য অথবা অন্যান্য আয় লিখুন।" data-en="To show a net result, confirm all production costs are recorded and enter quantity sold plus unit price, or other income.">পূর্ণ নিট ফল দেখাতে সব উৎপাদন খরচ সম্পূর্ণ বলে নিশ্চিত করুন এবং বিক্রির পরিমাণ ও একক মূল্য অথবা অন্যান্য আয় লিখুন।</p>
+</div>
 </section>
 <div class="actions"><button type="submit" data-bn="এই ডিভাইসে সংরক্ষণ" data-en="Save on this device">এই ডিভাইসে সংরক্ষণ</button><button type="button" class="secondary" id="clear-form" data-bn="ফর্ম খালি করুন" data-en="Clear form">ফর্ম খালি করুন</button></div></form><p id="status" class="status" aria-live="polite"></p></section>
 <aside class="panel"><h3 data-bn="রেকর্ডের সারাংশ" data-en="Record summary">রেকর্ডের সারাংশ</h3><div id="summary" class="small" data-bn="এখনো কোনো রেকর্ড সংরক্ষিত হয়নি।" data-en="No record saved yet.">এখনো কোনো রেকর্ড সংরক্ষিত হয়নি।</div>
@@ -162,6 +187,33 @@ function stored(){try{return JSON.parse(localStorage.getItem('mukulFarmRecord')|
 function populate(d){if(!d)return;for(const [k,v] of Object.entries(d)){if(k.startsWith('_'))continue;const el=form.elements.namedItem(k);if(el){if(el.type==='checkbox')el.checked=String(v)==='yes';else el.value=v}}}
 function addLine(list,label,value){if(value===undefined||value===null||String(value).trim()==='')return;const li=document.createElement('li'),b=document.createElement('strong');b.textContent=label+': ';li.append(b,document.createTextNode(String(value)));list.append(li)}
 function makeBlock(title,items){const section=document.createElement('section');section.className='report-block';const h=document.createElement('h4');h.textContent=title;section.append(h);const ul=document.createElement('ul');for(const item of items){const li=document.createElement('li');li.textContent=item;ul.append(li)}section.append(ul);return section}
+
+function renderFinanceLiveSummary(){
+ const d=read();
+ const costKeys=['seed','fertiliser','protection','labour','irrigation','machinery','land','transport','packaging','other_cost'];
+ const value=k=>String(d[k]??'').trim()===''?null:Number(d[k]);
+ const costs=costKeys.reduce((sum,k)=>sum+(value('finance_cost_'+k)??0),0);
+ const sold=value('finance_sold_qty'),price=value('finance_selling_price'),other=value('finance_other_revenue');
+ const salesEntered=sold!==null&&(price!==null||sold===0);
+ const sales=salesEntered?sold*(price??0):null;
+ const revenueKnown=sales!==null||other!==null;
+ const revenue=(sales??0)+(other??0);
+ const money=n=>new Intl.NumberFormat(lang==='bn'?'bn-BD':'en-BD',{style:'currency',currency:'BDT',maximumFractionDigits:2}).format(n);
+ document.querySelector('#live-cost-total').textContent=money(costs);
+ document.querySelector('#live-sales-revenue').textContent=sales===null?'—':money(sales);
+ document.querySelector('#live-other-income').textContent=other===null?'—':money(other);
+ document.querySelector('#live-total-revenue').textContent=revenueKnown?money(revenue):'—';
+ const netEl=document.querySelector('#live-net-result'),note=document.querySelector('#live-finance-note');
+ if(d.finance_cost_complete==='yes'&&revenueKnown){
+  const net=revenue-costs;
+  netEl.textContent=money(net)+(net<0?' · '+msg('ক্ষতি','Loss'):net>0?' · '+msg('উদ্বৃত্ত','Surplus'):'');
+  note.textContent=msg('নিট ফল = মোট রেকর্ডকৃত আয় − মোট উৎপাদন খরচ। অবিক্রীত ফসলের মূল্য এতে অন্তর্ভুক্ত নয়।','Net result = total recorded revenue − total production costs. Unsold harvest is not valued in this figure.');
+ }else{
+  netEl.textContent='—';
+  note.textContent=msg('নিট ফল দেখাতে সব উৎপাদন খরচ সম্পূর্ণ বলে নিশ্চিত করুন এবং বিক্রির পরিমাণ ও একক মূল্য অথবা অন্যান্য আয় লিখুন।','To show a net result, confirm all production costs are recorded and enter quantity sold plus unit price, or other income.');
+ }
+}
+
 function render(){const d=stored(),box=document.querySelector('#summary'),report=document.querySelector('#report');box.replaceChildren();report.replaceChildren();if(!d){box.textContent=msg('এখনো কোনো রেকর্ড সংরক্ষিত হয়নি।','No record saved yet.');report.append(document.createTextNode(msg('রেকর্ড সংরক্ষণ করলে এখানে তথ্যের সারাংশ, অসম্পূর্ণতা এবং পরবর্তী করণীয় দেখানো হবে।','Save a record to see a summary, missing information and next steps here.')));return}
  const labels={district:msg('জেলা','District'),upazila:msg('উপজেলা','Upazila'),crop:msg('ফসল','Crop'),season:msg('মৌসুম','Season'),area:msg('জমির পরিমাণ','Plot area'),areaUnit:msg('একক','Unit'),lab:msg('ল্যাব / রিপোর্ট','Lab / report'),notes:msg('নোট','Notes')};
  const ul=document.createElement('ul');ul.className='summary-list';for(const [k,v] of Object.entries(d)){if(!v||k.startsWith('_'))continue;const li=document.createElement('li'),strong=document.createElement('strong');strong.textContent=(labels[k]||keyName(k.replace('soil_','')))+': ';li.append(strong,document.createTextNode(v));ul.append(li)}box.append(ul);
@@ -236,14 +288,16 @@ function render(){const d=stored(),box=document.querySelector('#summary'),report
  const source=document.createElement('p');source.className='report-meta';source.append(document.createTextNode(msg('তথ্যসূত্র: ','References: ')));const a=document.createElement('a');a.href='https://czis.cropzoning.gov.bd/';a.target='_blank';a.rel='noopener noreferrer';a.textContent='BARC Crop Zoning';source.append(a,document.createTextNode(' · '));const b=document.createElement('a');b.href='https://apps.barc.gov.bd/fertilizer_recommendation/FRG%20English%2030.10.2024.pdf';b.target='_blank';b.rel='noopener noreferrer';b.textContent=msg('সার সুপারিশমালা ২০২৪','Fertilizer Recommendation Guide 2024');source.append(b);report.append(source);
  const caveat=document.createElement('p');caveat.className='report-meta';caveat.textContent=msg('সীমা: এটি নথিভিত্তিক সারাংশ, কৃষিবিদ-যাচাইকৃত সুপারিশ নয়। রোগ নির্ণয়, ফলনের পূর্বাভাস বা সার/কীটনাশকের মাত্রা দেয় না।','Limitation: This is a record-based summary, not an agronomist-validated recommendation. It does not diagnose disease, forecast yield or prescribe fertilizer/pesticide dosages.');report.append(caveat);
 }
-document.querySelector('#language').addEventListener('change',e=>{const d=read();lang=e.target.value;document.querySelectorAll('[data-bn][data-en]').forEach(el=>{if(el.matches('input,textarea'))return;el.textContent=lang==='bn'?el.dataset.bn:el.dataset.en});document.documentElement.lang=lang;buildFields();populate(d);render();});
+document.querySelector('#language').addEventListener('change',e=>{const d=read();lang=e.target.value;document.querySelectorAll('[data-bn][data-en]').forEach(el=>{if(el.matches('input,textarea'))return;el.textContent=lang==='bn'?el.dataset.bn:el.dataset.en});document.documentElement.lang=lang;buildFields();populate(d);render();renderFinanceLiveSummary();});
 document.querySelector('.menu-toggle').addEventListener('click',()=>{const btn=document.querySelector('.menu-toggle'),nav=document.querySelector('#main-nav'),open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'×':'☰';btn.setAttribute('aria-label',msg('মেনু বন্ধ করুন','Close menu'));nav.classList.toggle('open',open)});
 document.querySelectorAll('#main-nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('#main-nav').classList.remove('open');document.querySelector('.menu-toggle').setAttribute('aria-expanded','false');document.querySelector('.menu-toggle').textContent='☰'}));
+form.addEventListener('input',renderFinanceLiveSummary);
+form.addEventListener('change',renderFinanceLiveSummary);
 form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const d=read();if(!Object.entries(d).some(([k,v])=>k!=='areaUnit'&&String(v||'').trim()!=='')){statusEl.textContent=msg('সংরক্ষণের জন্য জমি, ফসল বা মাটির পরীক্ষার অন্তত একটি তথ্য দিন।','Enter at least one farm, crop or soil-test detail before saving.');return}d._savedAt=new Date().toISOString();try{localStorage.setItem('mukulFarmRecord',JSON.stringify(d));statusEl.textContent=msg('এই ডিভাইসে রেকর্ড সংরক্ষিত হয়েছে এবং প্রতিবেদন তৈরি হয়েছে।','Record saved on this device and report generated.');render()}catch{statusEl.textContent=msg('ব্রাউজারে সংরক্ষণ সম্ভব হয়নি।','Could not save in this browser.')}});
 document.querySelector('#clear-form').addEventListener('click',()=>{form.reset();buildFields();statusEl.textContent=msg('ফর্ম খালি করা হয়েছে।','Form cleared.')});
 document.querySelector('#delete').addEventListener('click',()=>{if(!confirm(msg('এই ডিভাইসের সংরক্ষিত রেকর্ড মুছবেন?','Delete the record stored on this device?')))return;try{localStorage.removeItem('mukulFarmRecord');form.reset();render();statusEl.textContent=msg('রেকর্ড মুছে ফেলা হয়েছে।','Record deleted.')}catch{statusEl.textContent=msg('রেকর্ড মুছতে সমস্যা হয়েছে।','Could not delete record.')}});
 document.querySelector('#print').addEventListener('click',()=>window.print());
 document.querySelector('#export').addEventListener('click',()=>{const d=stored();if(!d){statusEl.textContent=msg('কোনো রেকর্ড নেই।','No record available.');return}const rows=[['field','value'],...Object.entries(d)];const csv=rows.map(r=>r.map(x=>{let v=String(x??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='mukul-farm-record.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-buildFields();populate(stored());render();document.querySelector('#year').textContent=new Date().getFullYear();
+buildFields();populate(stored());render();renderFinanceLiveSummary();document.querySelector('#year').textContent=new Date().getFullYear();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
 </script></body></html>
