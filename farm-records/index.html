@@ -125,17 +125,6 @@
 <p class="small" data-bn="এই অংশটি জমি ও মাটির রেকর্ড থেকে আলাদা। একই ফসল ও মৌসুমের উৎপাদন খরচ, সংগ্রহ ও বিক্রির তথ্য এখানে লিখুন।" data-en="This section is separate from land and soil records. Enter production costs, harvest and sales for the same crop and season here.">এই অংশটি জমি ও মাটির রেকর্ড থেকে আলাদা। একই ফসল ও মৌসুমের উৎপাদন খরচ, সংগ্রহ ও বিক্রির তথ্য এখানে লিখুন।</p></div>
 
 <p class="small" data-bn="একই ফসল ও মৌসুমের খরচ লিখুন। অজানা খরচ ফাঁকা রাখুন; সব খরচ লিখে থাকলে নিচের ঘরটি নির্বাচন করুন।" data-en="Record costs for this crop and season. Leave unknown costs blank; tick the box only when all production costs have been recorded.">একই ফসল ও মৌসুমের খরচ লিখুন। অজানা খরচ ফাঁকা রাখুন; সব খরচ লিখে থাকলে নিচের ঘরটি নির্বাচন করুন।</p>
-<div class="finance-live-summary" id="finance-live-summary" aria-live="polite">
- <div class="finance-live-title"><strong data-bn="তাৎক্ষণিক আর্থিক হিসাব" data-en="Live financial subtotals">তাৎক্ষণিক আর্থিক হিসাব</strong><span data-bn="আপনার দেওয়া সংখ্যার ভিত্তিতে" data-en="Based on figures entered">আপনার দেওয়া সংখ্যার ভিত্তিতে</span></div>
- <div class="finance-live-grid">
-  <div><span data-bn="মোট উৎপাদন খরচ" data-en="Total production costs">মোট উৎপাদন খরচ</span><strong id="live-cost-total">৳0.00</strong></div>
-  <div><span data-bn="বিক্রয় রাজস্ব" data-en="Sales revenue">বিক্রয় রাজস্ব</span><strong id="live-sales-revenue">—</strong></div>
-  <div><span data-bn="অন্যান্য আয়" data-en="Other income">অন্যান্য আয়</span><strong id="live-other-income">৳0.00</strong></div>
-  <div><span data-bn="মোট রেকর্ড করা আয়" data-en="Total recorded income">মোট রেকর্ড করা আয়</span><strong id="live-total-income">—</strong></div>
-  <div class="finance-live-net"><span data-bn="প্রাথমিক নিট ফল (আয় − খরচ)" data-en="Indicative net result (income − costs)">প্রাথমিক নিট ফল (আয় − খরচ)</span><strong id="live-net-result">—</strong></div>
- </div>
- <p class="small" id="live-finance-note" data-bn="উদাহরণ সংখ্যা হালকা রঙে দেখানো হয়েছে; এগুলো সংরক্ষিত হয় না। প্রকৃত হিসাবের জন্য নিজের তথ্য লিখুন।" data-en="Example figures appear as faint placeholders and are not saved. Enter your own figures for an actual calculation.">উদাহরণ সংখ্যা হালকা রঙে দেখানো হয়েছে; এগুলো সংরক্ষিত হয় না। প্রকৃত হিসাবের জন্য নিজের তথ্য লিখুন।</p>
-</div>
 <div class="finance-section">
 <h4 data-bn="ক. উৎপাদন খরচ (টাকা)" data-en="A. Production costs (BDT)">ক. উৎপাদন খরচ (টাকা)</h4>
 <div class="fields">
@@ -160,6 +149,17 @@
 <label class="field"><span data-bn="বিক্রয়/আয়ের তথ্য" data-en="Sales/income figures are">বিক্রয়/আয়ের তথ্য</span><select name="finance_sales_status"><option value="actual" data-bn="প্রকৃত" data-en="Actual">প্রকৃত</option><option value="estimated" data-bn="আনুমানিক" data-en="Estimated">আনুমানিক</option></select></label>
 </div>
 <p class="small" data-bn="একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।" data-en="Units are not automatically converted. Maund, kg, tonne and other units are not interchangeable; select the correct unit.">একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।</p>
+<div class="finance-live-summary" id="finance-live-summary" aria-live="polite">
+ <div class="finance-live-title"><strong data-bn="তাৎক্ষণিক আর্থিক হিসাব" data-en="Live financial subtotals">তাৎক্ষণিক আর্থিক হিসাব</strong><span data-bn="আপনার দেওয়া সংখ্যার ভিত্তিতে" data-en="Based on figures entered">আপনার দেওয়া সংখ্যার ভিত্তিতে</span></div>
+ <div class="finance-live-grid">
+  <div><span data-bn="মোট উৎপাদন খরচ" data-en="Total production costs">মোট উৎপাদন খরচ</span><strong id="live-cost-total">৳0.00</strong></div>
+  <div><span data-bn="বিক্রয় রাজস্ব" data-en="Sales revenue">বিক্রয় রাজস্ব</span><strong id="live-sales-revenue">—</strong></div>
+  <div><span data-bn="অন্যান্য আয়" data-en="Other income">অন্যান্য আয়</span><strong id="live-other-income">৳0.00</strong></div>
+  <div><span data-bn="মোট রেকর্ড করা আয়" data-en="Total recorded income">মোট রেকর্ড করা আয়</span><strong id="live-total-income">—</strong></div>
+  <div class="finance-live-net"><span data-bn="প্রাথমিক নিট ফল (আয় − খরচ)" data-en="Indicative net result (income − costs)">প্রাথমিক নিট ফল (আয় − খরচ)</span><strong id="live-net-result">—</strong></div>
+ </div>
+ <p class="small" id="live-finance-note" data-bn="উদাহরণ সংখ্যা হালকা রঙে দেখানো হয়েছে; এগুলো সংরক্ষিত হয় না। প্রকৃত হিসাবের জন্য নিজের তথ্য লিখুন।" data-en="Example figures appear as faint placeholders and are not saved. Enter your own figures for an actual calculation.">উদাহরণ সংখ্যা হালকা রঙে দেখানো হয়েছে; এগুলো সংরক্ষিত হয় না। প্রকৃত হিসাবের জন্য নিজের তথ্য লিখুন।</p>
+</div>
 <div class="finance-profit-loss" aria-live="polite">
  <div class="finance-profit-heading"><span data-bn="চূড়ান্ত হিসাব" data-en="Final calculation">চূড়ান্ত হিসাব</span><strong data-bn="লাভ / ক্ষতি" data-en="Profit / Loss">লাভ / ক্ষতি</strong></div>
  <div class="finance-profit-grid">
