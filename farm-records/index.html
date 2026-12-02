@@ -46,6 +46,20 @@
 
 /* Visually separate farm economics from land and soil records */
 .finance-module{margin:28px 0 22px;padding:20px;border:2px solid #b7d8c5;border-left:8px solid #176b45;border-radius:18px;background:linear-gradient(145deg,#f0f8f2 0%,#f8fbf8 58%,#eef6f8 100%);box-shadow:0 10px 28px #163f2b12;position:relative}
+
+.finance-live-summary{margin:14px 0 18px;padding:15px 16px;border:1px solid #d9e8de;border-radius:14px;background:linear-gradient(135deg,#f8fbf8,#f2f8f4);box-shadow:0 5px 16px rgba(28,76,48,.06)}
+.finance-live-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:11px;color:#185b3b}
+.finance-live-title span{font-size:.78rem;color:#7b8b80}
+.finance-live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.finance-live-grid>div{padding:10px 12px;border:1px solid #e2ece5;border-radius:10px;background:rgba(255,255,255,.82);box-shadow:inset 0 1px 2px rgba(30,70,45,.025)}
+.finance-live-grid>div span{display:block;font-size:.8rem;color:#65776b}
+.finance-live-grid>div strong{display:block;margin-top:3px;font-size:1.06rem;color:#204c35;font-variant-numeric:tabular-nums}
+.finance-live-grid .finance-live-net{grid-column:1/-1;background:#edf6ef;border-color:#cfe3d4}
+.finance-live-grid .finance-live-net strong{font-size:1.25rem;color:#145b3b}
+.finance-module input::placeholder{color:#b4bdb7;opacity:1}
+.finance-live-summary .small{margin:10px 0 0;color:#7c8980;font-size:.78rem}
+@media(max-width:560px){.finance-live-summary{padding:12px}.finance-live-grid{grid-template-columns:1fr}.finance-live-grid .finance-live-net{grid-column:auto}.finance-live-title{align-items:flex-start;flex-direction:column;gap:2px}}
+
 .finance-module-heading{padding:0 0 14px;margin:0 0 16px;border-bottom:1px dashed #a8c9b5}
 .finance-module-heading h3{margin:8px 0 5px;color:#145b3b;font-size:clamp(1.2rem,2.4vw,1.55rem)}
 .finance-module-heading p{margin:0;max-width:850px}
@@ -110,25 +124,36 @@
 <p class="small" data-bn="এই অংশটি জমি ও মাটির রেকর্ড থেকে আলাদা। একই ফসল ও মৌসুমের উৎপাদন খরচ, সংগ্রহ ও বিক্রির তথ্য এখানে লিখুন।" data-en="This section is separate from land and soil records. Enter production costs, harvest and sales for the same crop and season here.">এই অংশটি জমি ও মাটির রেকর্ড থেকে আলাদা। একই ফসল ও মৌসুমের উৎপাদন খরচ, সংগ্রহ ও বিক্রির তথ্য এখানে লিখুন।</p></div>
 
 <p class="small" data-bn="একই ফসল ও মৌসুমের খরচ লিখুন। অজানা খরচ ফাঁকা রাখুন; সব খরচ লিখে থাকলে নিচের ঘরটি নির্বাচন করুন।" data-en="Record costs for this crop and season. Leave unknown costs blank; tick the box only when all production costs have been recorded.">একই ফসল ও মৌসুমের খরচ লিখুন। অজানা খরচ ফাঁকা রাখুন; সব খরচ লিখে থাকলে নিচের ঘরটি নির্বাচন করুন।</p>
+<div class="finance-live-summary" id="finance-live-summary" aria-live="polite">
+ <div class="finance-live-title"><strong data-bn="তাৎক্ষণিক আর্থিক হিসাব" data-en="Live financial subtotals">তাৎক্ষণিক আর্থিক হিসাব</strong><span data-bn="আপনার দেওয়া সংখ্যার ভিত্তিতে" data-en="Based on figures entered">আপনার দেওয়া সংখ্যার ভিত্তিতে</span></div>
+ <div class="finance-live-grid">
+  <div><span data-bn="মোট উৎপাদন খরচ" data-en="Total production costs">মোট উৎপাদন খরচ</span><strong id="live-cost-total">৳0.00</strong></div>
+  <div><span data-bn="বিক্রয় রাজস্ব" data-en="Sales revenue">বিক্রয় রাজস্ব</span><strong id="live-sales-revenue">—</strong></div>
+  <div><span data-bn="অন্যান্য আয়" data-en="Other income">অন্যান্য আয়</span><strong id="live-other-income">৳0.00</strong></div>
+  <div><span data-bn="মোট রেকর্ড করা আয়" data-en="Total recorded income">মোট রেকর্ড করা আয়</span><strong id="live-total-income">—</strong></div>
+  <div class="finance-live-net"><span data-bn="প্রাথমিক নিট ফল (আয় − খরচ)" data-en="Indicative net result (income − costs)">প্রাথমিক নিট ফল (আয় − খরচ)</span><strong id="live-net-result">—</strong></div>
+ </div>
+ <p class="small" id="live-finance-note" data-bn="উদাহরণ সংখ্যা হালকা রঙে দেখানো হয়েছে; এগুলো সংরক্ষিত হয় না। প্রকৃত হিসাবের জন্য নিজের তথ্য লিখুন।" data-en="Example figures appear as faint placeholders and are not saved. Enter your own figures for an actual calculation.">উদাহরণ সংখ্যা হালকা রঙে দেখানো হয়েছে; এগুলো সংরক্ষিত হয় না। প্রকৃত হিসাবের জন্য নিজের তথ্য লিখুন।</p>
+</div>
 <div class="finance-section">
 <h4 data-bn="ক. উৎপাদন খরচ (টাকা)" data-en="A. Production costs (BDT)">ক. উৎপাদন খরচ (টাকা)</h4>
 <div class="fields">
-<label class="field"><span data-bn="বীজ ও চারা" data-en="Seeds and seedlings">বীজ ও চারা</span><input name="finance_cost_seed" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label><label class="field"><span data-bn="সার ও মাটির উপকরণ" data-en="Fertiliser and soil inputs">সার ও মাটির উপকরণ</span><input name="finance_cost_fertiliser" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label><label class="field"><span data-bn="বালাই দমন উপকরণ" data-en="Crop-protection inputs">বালাই দমন উপকরণ</span><input name="finance_cost_protection" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label><label class="field"><span data-bn="শ্রমিকের খরচ" data-en="Labour">শ্রমিকের খরচ</span><input name="finance_cost_labour" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label><label class="field"><span data-bn="সেচ" data-en="Irrigation">সেচ</span><input name="finance_cost_irrigation" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label><label class="field"><span data-bn="যন্ত্রপাতি ও যন্ত্রভাড়া" data-en="Machinery and equipment">যন্ত্রপাতি ও যন্ত্রভাড়া</span><input name="finance_cost_machinery" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label><label class="field"><span data-bn="জমি ভাড়া" data-en="Land rent">জমি ভাড়া</span><input name="finance_cost_land" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label><label class="field"><span data-bn="পরিবহন" data-en="Transport">পরিবহন</span><input name="finance_cost_transport" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label><label class="field"><span data-bn="প্যাকেজিং" data-en="Packaging">প্যাকেজিং</span><input name="finance_cost_packaging" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label><label class="field"><span data-bn="অন্যান্য খরচ" data-en="Other costs">অন্যান্য খরচ</span><input name="finance_cost_other_cost" type="number" min="0" step="any" inputmode="decimal" placeholder="৳"></label>
+<label class="field"><span data-bn="বীজ ও চারা" data-en="Seeds and seedlings">বীজ ও চারা</span><input name="finance_cost_seed" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="1500"></label><label class="field"><span data-bn="সার ও মাটির উপকরণ" data-en="Fertiliser and soil inputs">সার ও মাটির উপকরণ</span><input name="finance_cost_fertiliser" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="4500"></label><label class="field"><span data-bn="বালাই দমন উপকরণ" data-en="Crop-protection inputs">বালাই দমন উপকরণ</span><input name="finance_cost_protection" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="1200"></label><label class="field"><span data-bn="শ্রমিকের খরচ" data-en="Labour">শ্রমিকের খরচ</span><input name="finance_cost_labour" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="5000"></label><label class="field"><span data-bn="সেচ" data-en="Irrigation">সেচ</span><input name="finance_cost_irrigation" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="1800"></label><label class="field"><span data-bn="যন্ত্রপাতি ও যন্ত্রভাড়া" data-en="Machinery and equipment">যন্ত্রপাতি ও যন্ত্রভাড়া</span><input name="finance_cost_machinery" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="1500"></label><label class="field"><span data-bn="জমি ভাড়া" data-en="Land rent">জমি ভাড়া</span><input name="finance_cost_land" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="3000"></label><label class="field"><span data-bn="পরিবহন" data-en="Transport">পরিবহন</span><input name="finance_cost_transport" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="800"></label><label class="field"><span data-bn="প্যাকেজিং" data-en="Packaging">প্যাকেজিং</span><input name="finance_cost_packaging" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="500"></label><label class="field"><span data-bn="অন্যান্য খরচ" data-en="Other costs">অন্যান্য খরচ</span><input name="finance_cost_other_cost" type="number" min="0" step="any" inputmode="decimal" placeholder="৳" placeholder="700"></label>
 <label class="field"><span data-bn="খরচের ধরন" data-en="Cost figures are">খরচের ধরন</span><select name="finance_cost_status"><option value="actual" data-bn="প্রকৃত" data-en="Actual">প্রকৃত</option><option value="estimated" data-bn="আনুমানিক" data-en="Estimated">আনুমানিক</option></select></label>
 <label class="field full finance-check"><span><input type="checkbox" name="finance_cost_complete" value="yes"> <span data-bn="এই ফসলের সব উৎপাদন খরচ লিখেছি" data-en="I have recorded all production costs for this crop">এই ফসলের সব উৎপাদন খরচ লিখেছি</span></span></label>
 </div>
 <h4 data-bn="খ. ফসল সংগ্রহ" data-en="B. Harvest">খ. ফসল সংগ্রহ</h4>
 <div class="fields">
-<label class="field"><span data-bn="মোট সংগ্রহের পরিমাণ" data-en="Total harvested quantity">মোট সংগ্রহের পরিমাণ</span><input name="finance_harvest_qty" type="number" min="0" step="any" inputmode="decimal"></label>
+<label class="field"><span data-bn="মোট সংগ্রহের পরিমাণ" data-en="Total harvested quantity">মোট সংগ্রহের পরিমাণ</span><input name="finance_harvest_qty" type="number" min="0" step="any" inputmode="decimal" placeholder="1200"></label>
 <label class="field"><span data-bn="সংগ্রহের একক" data-en="Harvest unit">সংগ্রহের একক</span><select name="finance_harvest_unit"><option value="kg">কেজি / kg</option><option value="tonne">মেট্রিক টন / metric tonne</option><option value="maund">মণ / maund</option><option value="piece">টি / piece</option><option value="other">অন্যান্য / other</option></select></label>
 <label class="field"><span data-bn="সংগ্রহের তথ্য" data-en="Harvest figures are">সংগ্রহের তথ্য</span><select name="finance_harvest_status"><option value="actual" data-bn="প্রকৃত" data-en="Actual">প্রকৃত</option><option value="estimated" data-bn="আনুমানিক" data-en="Estimated">আনুমানিক</option></select></label>
 </div>
 <h4 data-bn="গ. বিক্রয় ও অন্যান্য আয়" data-en="C. Sales and other income">গ. বিক্রয় ও অন্যান্য আয়</h4>
 <div class="fields">
-<label class="field"><span data-bn="বিক্রির পরিমাণ" data-en="Quantity sold">বিক্রির পরিমাণ</span><input name="finance_sold_qty" type="number" min="0" step="any" inputmode="decimal"></label>
+<label class="field"><span data-bn="বিক্রির পরিমাণ" data-en="Quantity sold">বিক্রির পরিমাণ</span><input name="finance_sold_qty" type="number" min="0" step="any" inputmode="decimal" placeholder="1000"></label>
 <label class="field"><span data-bn="বিক্রির একক" data-en="Sales unit">বিক্রির একক</span><select name="finance_sold_unit"><option value="kg">কেজি / kg</option><option value="tonne">মেট্রিক টন / metric tonne</option><option value="maund">মণ / maund</option><option value="piece">টি / piece</option><option value="other">অন্যান্য / other</option></select></label>
-<label class="field"><span data-bn="প্রতি এককের বিক্রয়মূল্য (টাকা)" data-en="Selling price per unit (BDT)">প্রতি এককের বিক্রয়মূল্য (টাকা)</span><input name="finance_selling_price" type="number" min="0" step="any" inputmode="decimal"></label>
-<label class="field"><span data-bn="অন্যান্য আয় (টাকা)" data-en="Other income (BDT)">অন্যান্য আয় (টাকা)</span><input name="finance_other_revenue" type="number" min="0" step="any" inputmode="decimal"></label>
+<label class="field"><span data-bn="প্রতি এককের বিক্রয়মূল্য (টাকা)" data-en="Selling price per unit (BDT)">প্রতি এককের বিক্রয়মূল্য (টাকা)</span><input name="finance_selling_price" type="number" min="0" step="any" inputmode="decimal" placeholder="35"></label>
+<label class="field"><span data-bn="অন্যান্য আয় (টাকা)" data-en="Other income (BDT)">অন্যান্য আয় (টাকা)</span><input name="finance_other_revenue" type="number" min="0" step="any" inputmode="decimal" placeholder="500"></label>
 <label class="field"><span data-bn="বিক্রয়/আয়ের তথ্য" data-en="Sales/income figures are">বিক্রয়/আয়ের তথ্য</span><select name="finance_sales_status"><option value="actual" data-bn="প্রকৃত" data-en="Actual">প্রকৃত</option><option value="estimated" data-bn="আনুমানিক" data-en="Estimated">আনুমানিক</option></select></label>
 </div>
 <p class="small" data-bn="একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।" data-en="Units are not automatically converted. Maund, kg, tonne and other units are not interchangeable; select the correct unit.">একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।</p>
@@ -158,6 +183,22 @@ function msg(bn,en){return lang==='bn'?bn:en}
 function keyName(k){const p=params.find(x=>x[0]===k);return p?(lang==='bn'?p[2]:p[1]):k}
 function buildFields(){const old={};if(fields)fields.querySelectorAll('input').forEach(i=>old[i.name]=i.value);fields.replaceChildren();for(const [k,en,bn] of params){const label=document.createElement('label');label.className='field';const span=document.createElement('span');span.textContent=lang==='bn'?bn:en;const input=document.createElement('input');input.type='number';input.step='any';input.inputMode='decimal';input.name='soil_'+k;input.setAttribute('aria-label',span.textContent);input.value=old['soil_'+k]||'';const small=document.createElement('small');small.textContent=msg('একক: রিপোর্ট অনুযায়ী','Unit: follow lab report');label.append(span,input,small);fields.append(label)}}
 function read(){const d={};for(const [k,v] of new FormData(form).entries())d[k]=String(v).trim();return d}
+function updateFinancePreview(){
+ const val=name=>{const raw=String(form.elements.namedItem(name)?.value??'').trim();return raw===''?null:Number(raw)};
+ const costs=['seed','fertiliser','protection','labour','irrigation','machinery','land','transport','packaging','other_cost'].reduce((sum,k)=>sum+(val('finance_cost_'+k)??0),0);
+ const qty=val('finance_sold_qty'),price=val('finance_selling_price'),other=val('finance_other_revenue');
+ const sales=qty!==null&&price!==null?qty*price:null;
+ const income=(sales??0)+(other??0);
+ const money=n=>new Intl.NumberFormat(lang==='bn'?'bn-BD':'en-BD',{style:'currency',currency:'BDT',maximumFractionDigits:2}).format(n);
+ const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ put('live-cost-total',money(costs));
+ put('live-sales-revenue',sales===null?'—':money(sales));
+ put('live-other-income',money(other??0));
+ put('live-total-income',sales===null&&other===null?'—':money(income));
+ put('live-net-result',sales===null&&other===null?'—':money(income-costs));
+ const note=document.getElementById('live-finance-note');
+ if(note)note.textContent=lang==='bn'?'এটি প্রবেশ করা অঙ্কের তাৎক্ষণিক উপমোট; খালি ঘর শূন্য ধরা হয়েছে। পূর্ণ লাভ/ক্ষতি হিসেবে ধরার আগে সব খরচ লিখে সম্পূর্ণতার ঘরটি নির্বাচন করুন। হালকা রঙের নম্বরগুলো শুধু উদাহরণ, সংরক্ষিত হয় না।':'Live subtotal of entered figures; blank fields are treated as zero. Before treating the result as full profit/loss, record all costs and tick the completeness box. Faint numbers are examples only and are not saved.';
+}
 function stored(){try{return JSON.parse(localStorage.getItem('mukulFarmRecord')||'null')}catch{return null}}
 function populate(d){if(!d)return;for(const [k,v] of Object.entries(d)){if(k.startsWith('_'))continue;const el=form.elements.namedItem(k);if(el){if(el.type==='checkbox')el.checked=String(v)==='yes';else el.value=v}}}
 function addLine(list,label,value){if(value===undefined||value===null||String(value).trim()==='')return;const li=document.createElement('li'),b=document.createElement('strong');b.textContent=label+': ';li.append(b,document.createTextNode(String(value)));list.append(li)}
@@ -241,6 +282,9 @@ document.querySelector('.menu-toggle').addEventListener('click',()=>{const btn=d
 document.querySelectorAll('#main-nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('#main-nav').classList.remove('open');document.querySelector('.menu-toggle').setAttribute('aria-expanded','false');document.querySelector('.menu-toggle').textContent='☰'}));
 form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const d=read();if(!Object.entries(d).some(([k,v])=>k!=='areaUnit'&&String(v||'').trim()!=='')){statusEl.textContent=msg('সংরক্ষণের জন্য জমি, ফসল বা মাটির পরীক্ষার অন্তত একটি তথ্য দিন।','Enter at least one farm, crop or soil-test detail before saving.');return}d._savedAt=new Date().toISOString();try{localStorage.setItem('mukulFarmRecord',JSON.stringify(d));statusEl.textContent=msg('এই ডিভাইসে রেকর্ড সংরক্ষিত হয়েছে এবং প্রতিবেদন তৈরি হয়েছে।','Record saved on this device and report generated.');render()}catch{statusEl.textContent=msg('ব্রাউজারে সংরক্ষণ সম্ভব হয়নি।','Could not save in this browser.')}});
 document.querySelector('#clear-form').addEventListener('click',()=>{form.reset();buildFields();statusEl.textContent=msg('ফর্ম খালি করা হয়েছে।','Form cleared.')});
+form.addEventListener('input',updateFinancePreview);
+form.addEventListener('change',updateFinancePreview);
+updateFinancePreview();
 document.querySelector('#delete').addEventListener('click',()=>{if(!confirm(msg('এই ডিভাইসের সংরক্ষিত রেকর্ড মুছবেন?','Delete the record stored on this device?')))return;try{localStorage.removeItem('mukulFarmRecord');form.reset();render();statusEl.textContent=msg('রেকর্ড মুছে ফেলা হয়েছে।','Record deleted.')}catch{statusEl.textContent=msg('রেকর্ড মুছতে সমস্যা হয়েছে।','Could not delete record.')}});
 document.querySelector('#print').addEventListener('click',()=>window.print());
 document.querySelector('#export').addEventListener('click',()=>{const d=stored();if(!d){statusEl.textContent=msg('কোনো রেকর্ড নেই।','No record available.');return}const rows=[['field','value'],...Object.entries(d)];const csv=rows.map(r=>r.map(x=>{let v=String(x??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='mukul-farm-record.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
