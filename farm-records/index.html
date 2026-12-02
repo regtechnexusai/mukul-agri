@@ -288,13 +288,14 @@ function render(){const d=stored(),box=document.querySelector('#summary'),report
  costItems.push(msg('রেকর্ড করা খরচের উপমোট: ','Recorded cost subtotal: ')+money(recordedCost));
  costItems.push(msg('খরচের তথ্য: ','Cost data: ')+(d.finance_cost_status==='estimated'?msg('আনুমানিক','Estimated'):msg('প্রকৃত','Actual')));
  costItems.push(costComplete?msg('ব্যবহারকারী নিশ্চিত করেছেন: সব উৎপাদন খরচ লেখা হয়েছে।','User marked all production costs as recorded.'):msg('খরচের তালিকা অসম্পূর্ণ হতে পারে; নিট ফলকে পূর্ণ লাভ/ক্ষতি হিসেবে ধরবেন না।','Cost list may be incomplete; do not treat the net result as full profit/loss.'));
+ const unsoldQty=harvestQty!==null&&soldQty!==null&&d.finance_harvest_unit===d.finance_sold_unit&&harvestQty>=soldQty?harvestQty-soldQty:null;
  const harvestItems=[];
  if(harvestQty!==null)harvestItems.push(msg('সংগ্রহ: ','Harvest: ')+harvestQty+' '+(d.finance_harvest_unit||''));
  if(unsoldQty!==null){harvestItems.push(msg('অবিক্রীত পরিমাণ: ','Unsold quantity: ')+unsoldQty+' '+(d.finance_harvest_unit||''));if(price!==null)harvestItems.push(msg('অবিক্রীত মজুদের সম্ভাব্য মূল্য (একই বিক্রয়মূল্য ধরে): ','Indicative unsold inventory value (using the same unit price): ')+money(unsoldQty*price)+msg(' — এটি আনুমানিক মজুদমূল্য; বিক্রয়-আয় বা নিট ফলে যোগ করা হয়নি।',' — an indicative inventory estimate; excluded from sales revenue and net result.'));}
  else harvestItems.push(msg('সংগ্রহের পরিমাণ লেখা হয়নি।','Harvest quantity not entered.'));
  harvestItems.push(msg('তথ্যের ধরন: ','Data type: ')+(d.finance_harvest_status==='estimated'?msg('আনুমানিক','Estimated'):msg('প্রকৃত','Actual')));
  const salesItems=[];
- const unsoldQty=harvestQty!==null&&soldQty!==null&&d.finance_harvest_unit===d.finance_sold_unit&&harvestQty>=soldQty?harvestQty-soldQty:null;
+
  if(salesEntered)salesItems.push(msg('বিক্রির আয়: ','Sales revenue: ')+money(salesRevenue));
  else salesItems.push(msg('বিক্রির পরিমাণ ও একক মূল্য—দুটিই লিখুন; বিক্রির আয় গণনা করা হয়নি।','Enter both quantity sold and unit price; sales revenue has not been calculated.'));
  if(otherRevenue!==null)salesItems.push(msg('অন্যান্য আয়: ','Other income: ')+money(otherRevenue));
