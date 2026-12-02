@@ -43,6 +43,17 @@
 @media(max-width:760px){.header-inner{min-height:70px;padding:10px 16px}.site-header .brand{min-width:0;max-width:52%;flex:0 0 auto}.brand-logo{width:176px;max-height:60px}.menu-toggle{display:block;margin-left:auto}.header-actions{margin-left:0}.main-nav{display:none;position:absolute;top:70px;left:12px;right:12px;margin:0;padding:17px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px #163f2b1c;flex-direction:column;align-items:stretch;gap:0;font-size:14px}.main-nav.open{display:flex}.main-nav a{padding:10px 5px;border-bottom:1px solid #edf2ed;white-space:normal}.main-nav a:last-child{border-bottom:0}.header-actions .language-select{max-width:95px;padding:8px 5px}.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.site-footer{padding:28px 18px 16px}}
 @media(max-width:420px){.brand-logo{width:130px}.site-header .brand{max-width:45%}.header-inner{gap:8px}.header-actions .language-select{max-width:86px;font-size:11px}.footer-grid{grid-template-columns:1fr}}
 
+
+/* Visually separate farm economics from land and soil records */
+.finance-module{margin:28px 0 22px;padding:20px;border:2px solid #b7d8c5;border-left:8px solid #176b45;border-radius:18px;background:linear-gradient(145deg,#f0f8f2 0%,#f8fbf8 58%,#eef6f8 100%);box-shadow:0 10px 28px #163f2b12;position:relative}
+.finance-module-heading{padding:0 0 14px;margin:0 0 16px;border-bottom:1px dashed #a8c9b5}
+.finance-module-heading h3{margin:8px 0 5px;color:#145b3b;font-size:clamp(1.2rem,2.4vw,1.55rem)}
+.finance-module-heading p{margin:0;max-width:850px}
+.finance-module-kicker{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#176b45;color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.04em}
+.finance-module .finance-section{margin:0;background:#fff;border-color:#c9dfd0}
+@media(max-width:760px){.finance-module{margin:22px 0 18px;padding:13px;border-left-width:6px}.finance-module-heading{margin-bottom:12px}}
+@media print{.finance-module{break-inside:avoid;background:white;border:1px solid #999;box-shadow:none}.finance-module-kicker{background:white;color:#111;border:1px solid #777}}
+
 .finance-section{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 18px;background:#fbfdfb}
 .finance-section h4{color:var(--green);margin:12px 0 8px;font-size:1rem}
 .finance-section h4:first-child{margin-top:0}
@@ -93,7 +104,11 @@
 </div><h3 data-bn="মাটির পরীক্ষার ফল (ঐচ্ছিক)" data-en="Soil test results (optional)">মাটির পরীক্ষার ফল (ঐচ্ছিক)</h3><p class="small" data-bn="শুধু ল্যাব রিপোর্টে থাকা মান লিখুন। একক রিপোর্ট অনুযায়ী দিন; অ্যাপ কোনো একক ধরে নেয় না।" data-en="Enter only values shown on the lab report. Follow the report's units; the app assumes no units.">শুধু ল্যাব রিপোর্টে থাকা মান লিখুন। একক রিপোর্ট অনুযায়ী দিন; অ্যাপ কোনো একক ধরে নেয় না।</p>
 <div class="soil" id="soil-fields"></div><div class="fields" style="margin-top:14px"><label class="field full"><span data-bn="ল্যাব / রিপোর্টের উৎস ও তারিখ" data-en="Lab / report source and date">ল্যাব / রিপোর্টের উৎস ও তারিখ</span><input name="lab" maxlength="180"></label><label class="field full"><span data-bn="নোট (ঐচ্ছিক)" data-en="Notes (optional)">নোট (ঐচ্ছিক)</span><textarea name="notes" rows="3" maxlength="1200"></textarea></label></div>
 
-<h3 data-bn="উৎপাদন খরচ ও আয় (ঐচ্ছিক)" data-en="Production costs and income (optional)">উৎপাদন খরচ ও আয় (ঐচ্ছিক)</h3>
+<section class="finance-module" aria-labelledby="finance-module-title">
+<div class="finance-module-heading"><span class="finance-module-kicker" data-bn="আলাদা হিসাব বিভাগ" data-en="SEPARATE FARM ACCOUNTING SECTION">আলাদা হিসাব বিভাগ</span>
+<h3 id="finance-module-title" data-bn="উৎপাদন খরচ ও আয় (ঐচ্ছিক)" data-en="Production costs and income (optional)">উৎপাদন খরচ ও আয় (ঐচ্ছিক)</h3>
+<p class="small" data-bn="এই অংশটি জমি ও মাটির রেকর্ড থেকে আলাদা। একই ফসল ও মৌসুমের উৎপাদন খরচ, সংগ্রহ ও বিক্রির তথ্য এখানে লিখুন।" data-en="This section is separate from land and soil records. Enter production costs, harvest and sales for the same crop and season here.">এই অংশটি জমি ও মাটির রেকর্ড থেকে আলাদা। একই ফসল ও মৌসুমের উৎপাদন খরচ, সংগ্রহ ও বিক্রির তথ্য এখানে লিখুন।</p></div>
+
 <p class="small" data-bn="একই ফসল ও মৌসুমের খরচ লিখুন। অজানা খরচ ফাঁকা রাখুন; সব খরচ লিখে থাকলে নিচের ঘরটি নির্বাচন করুন।" data-en="Record costs for this crop and season. Leave unknown costs blank; tick the box only when all production costs have been recorded.">একই ফসল ও মৌসুমের খরচ লিখুন। অজানা খরচ ফাঁকা রাখুন; সব খরচ লিখে থাকলে নিচের ঘরটি নির্বাচন করুন।</p>
 <div class="finance-section">
 <h4 data-bn="ক. উৎপাদন খরচ (টাকা)" data-en="A. Production costs (BDT)">ক. উৎপাদন খরচ (টাকা)</h4>
@@ -117,7 +132,9 @@
 <label class="field"><span data-bn="বিক্রয়/আয়ের তথ্য" data-en="Sales/income figures are">বিক্রয়/আয়ের তথ্য</span><select name="finance_sales_status"><option value="actual" data-bn="প্রকৃত" data-en="Actual">প্রকৃত</option><option value="estimated" data-bn="আনুমানিক" data-en="Estimated">আনুমানিক</option></select></label>
 </div>
 <p class="small" data-bn="একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।" data-en="Units are not automatically converted. Maund, kg, tonne and other units are not interchangeable; select the correct unit.">একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।</p>
+
 </div>
+</section>
 <div class="actions"><button type="submit" data-bn="এই ডিভাইসে সংরক্ষণ" data-en="Save on this device">এই ডিভাইসে সংরক্ষণ</button><button type="button" class="secondary" id="clear-form" data-bn="ফর্ম খালি করুন" data-en="Clear form">ফর্ম খালি করুন</button></div></form><p id="status" class="status" aria-live="polite"></p></section>
 <aside class="panel"><h3 data-bn="রেকর্ডের সারাংশ" data-en="Record summary">রেকর্ডের সারাংশ</h3><div id="summary" class="small" data-bn="এখনো কোনো রেকর্ড সংরক্ষিত হয়নি।" data-en="No record saved yet.">এখনো কোনো রেকর্ড সংরক্ষিত হয়নি।</div>
 <section id="report-panel" class="report-panel" aria-labelledby="report-title"><h3 id="report-title" data-bn="আপনার জমির প্রতিবেদন" data-en="Your farm report">আপনার জমির প্রতিবেদন</h3><div id="report" aria-live="polite"><p class="small" data-bn="রেকর্ড সংরক্ষণ করলে এখানে তথ্যের সারাংশ, অসম্পূর্ণতা এবং পরবর্তী করণীয় দেখানো হবে।" data-en="Save a record to see a summary, missing information and suggested next steps here.">রেকর্ড সংরক্ষণ করলে এখানে তথ্যের সারাংশ, অসম্পূর্ণতা এবং পরবর্তী করণীয় দেখানো হবে।</p></div></section><div class="actions"><button id="print" data-bn="প্রিন্ট / PDF" data-en="Print / PDF">প্রিন্ট / PDF</button><button id="export" class="secondary" data-bn="CSV ডাউনলোড" data-en="Download CSV">CSV ডাউনলোড</button><button id="delete" class="danger" data-bn="রেকর্ড মুছুন" data-en="Delete record">রেকর্ড মুছুন</button></div><p class="small" data-bn="তথ্য শুধু এই ব্রাউজারে থাকে; ক্লাউডে আপলোড হয় না। ব্রাউজারের ডেটা মুছে গেলে রেকর্ড হারাতে পারেন।" data-en="Data stays in this browser and is not uploaded to the cloud. Clearing browser data may erase it.">তথ্য শুধু এই ব্রাউজারে থাকে; ক্লাউডে আপলোড হয় না। ব্রাউজারের ডেটা মুছে গেলে রেকর্ড হারাতে পারেন।</p><p><a href="privacy.html" data-bn="গোপনীয়তা ও ব্যবহারের সীমা" data-en="Privacy and use limitations">গোপনীয়তা ও ব্যবহারের সীমা</a></p></aside></div>
