@@ -47,6 +47,7 @@
 /* Visually separate farm economics from land and soil records */
 .finance-module{margin:28px 0 22px;padding:20px;border:2px solid #b7d8c5;border-left:8px solid #176b45;border-radius:18px;background:linear-gradient(145deg,#f0f8f2 0%,#f8fbf8 58%,#eef6f8 100%);box-shadow:0 10px 28px #163f2b12;position:relative}
 
+.finance-subtotal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 18px;padding:13px 16px;border:1px solid #c9dfd0;border-left:6px solid #176b45;border-radius:12px;background:#f1f8f2;box-shadow:0 4px 14px rgba(28,76,48,.07)}.finance-subtotal span{font-weight:700;color:#245b3b}.finance-subtotal strong{font-size:1.2rem;color:#145b3b;font-variant-numeric:tabular-nums}.harvest-subtotal{border-left-color:#2679a5;background:#f1f7fb;border-color:#d1e2ed}.harvest-subtotal span,.harvest-subtotal strong{color:#245b78}.finance-profit-loss{margin:22px 0 8px;padding:18px;border:2px solid #c9dfd0;border-radius:16px;background:linear-gradient(135deg,#f5faf5,#edf6ef);box-shadow:0 8px 22px rgba(28,76,48,.08)}.finance-profit-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;color:#245b3b}.finance-profit-heading span{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700}.finance-profit-heading strong{font-size:1.25rem}.finance-profit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.finance-profit-grid>div{padding:12px;border:1px solid #dfeae1;border-radius:10px;background:#fff}.finance-profit-grid span{display:block;color:#66776b;font-size:.82rem}.finance-profit-grid strong{display:block;margin-top:5px;color:#244c35;font-size:1.15rem;font-variant-numeric:tabular-nums}.finance-profit-result{margin-top:12px;padding:14px;border-radius:12px;background:#e6f3e9;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#176b45}.finance-profit-result span{font-weight:700}.finance-profit-result strong{font-size:1.55rem;font-variant-numeric:tabular-nums}.finance-profit-result.is-loss{background:#fff0ed;color:#a53b2b}.finance-profit-result.is-neutral{background:#f1f3f2;color:#52615a}@media(max-width:560px){.finance-subtotal{align-items:flex-start;flex-direction:column;gap:4px}.finance-profit-grid{grid-template-columns:1fr}.finance-profit-result{align-items:flex-start;flex-direction:column}}@media print{.finance-subtotal,.finance-profit-loss{break-inside:avoid;box-shadow:none;background:white;border:1px solid #999}.finance-profit-result,.finance-profit-result.is-loss,.finance-profit-result.is-neutral{background:white;color:#111;border:1px solid #999}}
 .finance-live-summary{margin:14px 0 18px;padding:15px 16px;border:1px solid #d9e8de;border-radius:14px;background:linear-gradient(135deg,#f8fbf8,#f2f8f4);box-shadow:0 5px 16px rgba(28,76,48,.06)}
 .finance-live-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:11px;color:#185b3b}
 .finance-live-title span{font-size:.78rem;color:#7b8b80}
@@ -142,12 +143,14 @@
 <label class="field"><span data-bn="খরচের ধরন" data-en="Cost figures are">খরচের ধরন</span><select name="finance_cost_status"><option value="actual" data-bn="প্রকৃত" data-en="Actual">প্রকৃত</option><option value="estimated" data-bn="আনুমানিক" data-en="Estimated">আনুমানিক</option></select></label>
 <label class="field full finance-check"><span><input type="checkbox" name="finance_cost_complete" value="yes"> <span data-bn="এই ফসলের সব উৎপাদন খরচ লিখেছি" data-en="I have recorded all production costs for this crop">এই ফসলের সব উৎপাদন খরচ লিখেছি</span></span></label>
 </div>
+<div class="finance-subtotal" aria-live="polite"><span data-bn="ক. মোট উৎপাদন খরচ" data-en="A. Total production costs">ক. মোট উৎপাদন খরচ</span><strong id="section-a-total">৳0.00</strong></div>
 <h4 data-bn="খ. ফসল সংগ্রহ" data-en="B. Harvest">খ. ফসল সংগ্রহ</h4>
 <div class="fields">
 <label class="field"><span data-bn="মোট সংগ্রহের পরিমাণ" data-en="Total harvested quantity">মোট সংগ্রহের পরিমাণ</span><input name="finance_harvest_qty" type="number" min="0" step="any" inputmode="decimal" placeholder="1200"></label>
 <label class="field"><span data-bn="সংগ্রহের একক" data-en="Harvest unit">সংগ্রহের একক</span><select name="finance_harvest_unit"><option value="kg">কেজি / kg</option><option value="tonne">মেট্রিক টন / metric tonne</option><option value="maund">মণ / maund</option><option value="piece">টি / piece</option><option value="other">অন্যান্য / other</option></select></label>
 <label class="field"><span data-bn="সংগ্রহের তথ্য" data-en="Harvest figures are">সংগ্রহের তথ্য</span><select name="finance_harvest_status"><option value="actual" data-bn="প্রকৃত" data-en="Actual">প্রকৃত</option><option value="estimated" data-bn="আনুমানিক" data-en="Estimated">আনুমানিক</option></select></label>
 </div>
+<div class="finance-subtotal harvest-subtotal" aria-live="polite"><span data-bn="খ. মোট ফসল সংগ্রহ" data-en="B. Total harvest">খ. মোট ফসল সংগ্রহ</span><strong id="section-b-total">—</strong></div>
 <h4 data-bn="গ. বিক্রয় ও অন্যান্য আয়" data-en="C. Sales and other income">গ. বিক্রয় ও অন্যান্য আয়</h4>
 <div class="fields">
 <label class="field"><span data-bn="বিক্রির পরিমাণ" data-en="Quantity sold">বিক্রির পরিমাণ</span><input name="finance_sold_qty" type="number" min="0" step="any" inputmode="decimal" placeholder="1000"></label>
@@ -157,6 +160,15 @@
 <label class="field"><span data-bn="বিক্রয়/আয়ের তথ্য" data-en="Sales/income figures are">বিক্রয়/আয়ের তথ্য</span><select name="finance_sales_status"><option value="actual" data-bn="প্রকৃত" data-en="Actual">প্রকৃত</option><option value="estimated" data-bn="আনুমানিক" data-en="Estimated">আনুমানিক</option></select></label>
 </div>
 <p class="small" data-bn="একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।" data-en="Units are not automatically converted. Maund, kg, tonne and other units are not interchangeable; select the correct unit.">একক রূপান্তর স্বয়ংক্রিয়ভাবে করা হয় না। মণ, কেজি, টন বা অন্যান্য একক একই নয়—সঠিক একক নির্বাচন করুন।</p>
+<div class="finance-profit-loss" aria-live="polite">
+ <div class="finance-profit-heading"><span data-bn="চূড়ান্ত হিসাব" data-en="Final calculation">চূড়ান্ত হিসাব</span><strong data-bn="লাভ / ক্ষতি" data-en="Profit / Loss">লাভ / ক্ষতি</strong></div>
+ <div class="finance-profit-grid">
+  <div><span data-bn="মোট উৎপাদন খরচ (A)" data-en="Total production costs (A)">মোট উৎপাদন খরচ (A)</span><strong id="final-total-cost">৳0.00</strong></div>
+  <div><span data-bn="মোট বিক্রয় ও অন্যান্য আয় (C)" data-en="Total sales and other income (C)">মোট বিক্রয় ও অন্যান্য আয় (C)</span><strong id="final-total-income">—</strong></div>
+ </div>
+ <div class="finance-profit-result" id="profit-loss-card"><span id="profit-loss-label" data-bn="প্রাথমিক লাভ / ক্ষতি" data-en="Indicative profit / loss">প্রাথমিক লাভ / ক্ষতি</span><strong id="profit-loss-value">—</strong></div>
+ <p class="small" data-bn="হিসাব: মোট বিক্রয় রাজস্ব + অন্যান্য আয় − মোট উৎপাদন খরচ। এটি রেকর্ড করা অঙ্কের ভিত্তিতে প্রাথমিক ফল; সব খরচ লিখুন এবং অবিক্রীত ফসলের মূল্য আলাদাভাবে বিবেচনা করুন।" data-en="Calculation: sales revenue + other income − total production costs. This is an indicative result based on recorded figures; enter all costs and consider the value of unsold harvest separately.">হিসাব: মোট বিক্রয় রাজস্ব + অন্যান্য আয় − মোট উৎপাদন খরচ। এটি রেকর্ড করা অঙ্কের ভিত্তিতে প্রাথমিক ফল; সব খরচ লিখুন এবং অবিক্রীত ফসলের মূল্য আলাদাভাবে বিবেচনা করুন।</p>
+</div>
 
 </div>
 </section>
@@ -196,6 +208,19 @@ function updateFinancePreview(){
  put('live-other-income',money(other??0));
  put('live-total-income',sales===null&&other===null?'—':money(income));
  put('live-net-result',sales===null&&other===null?'—':money(income-costs));
+ const harvest=val('finance_harvest_qty');
+ const harvestUnit=form.elements.namedItem('finance_harvest_unit')?.selectedOptions?.[0]?.textContent?.trim()||'';
+ put('section-a-total',money(costs));
+ put('section-b-total',harvest===null?'—':new Intl.NumberFormat(lang==='bn'?'bn-BD':'en-BD',{maximumFractionDigits:2}).format(harvest)+' '+harvestUnit);
+ put('final-total-cost',money(costs));
+ put('final-total-income',sales===null&&other===null?'—':money(income));
+ const pl=document.getElementById('profit-loss-card'),plLabel=document.getElementById('profit-loss-label'),plValue=document.getElementById('profit-loss-value');
+ if(pl&&plLabel&&plValue){
+  const available=sales!==null||other!==null,net=income-costs;
+  pl.classList.toggle('is-loss',available&&net<0);pl.classList.toggle('is-neutral',available&&net===0);
+  plLabel.textContent=lang==='bn'?(net>0?'প্রাথমিক লাভ':net<0?'প্রাথমিক ক্ষতি':'সমতা / লাভ-ক্ষতি নেই'):(net>0?'Indicative profit':net<0?'Indicative loss':'Break-even');
+  plValue.textContent=available?money(Math.abs(net)):'—';
+ }
  const note=document.getElementById('live-finance-note');
  if(note)note.textContent=lang==='bn'?'এটি প্রবেশ করা অঙ্কের তাৎক্ষণিক উপমোট; খালি ঘর শূন্য ধরা হয়েছে। পূর্ণ লাভ/ক্ষতি হিসেবে ধরার আগে সব খরচ লিখে সম্পূর্ণতার ঘরটি নির্বাচন করুন। হালকা রঙের নম্বরগুলো শুধু উদাহরণ, সংরক্ষিত হয় না।':'Live subtotal of entered figures; blank fields are treated as zero. Before treating the result as full profit/loss, record all costs and tick the completeness box. Faint numbers are examples only and are not saved.';
 }
