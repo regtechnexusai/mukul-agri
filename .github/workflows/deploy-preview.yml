@@ -43,6 +43,16 @@ jobs:
           test -s _site/knowledge/index.html
           test -s _site/knowledge/quiz.html
           test -s _site/knowledge/crop-quizzes.html
+          test -s _site/knowledge/soil-fertilizer.html
+          test -s _site/knowledge/weather-aware.html
+          test -s _site/knowledge/responsible-ai.html
+          test -s _site/knowledge/trusted-sources.html
+          grep -Fq '/knowledge/soil-fertilizer.html' _site/knowledge/index.html
+          grep -Fq '/knowledge/weather-aware.html' _site/knowledge/index.html
+          grep -Fq '/knowledge/responsible-ai.html' _site/knowledge/index.html
+          grep -Fq '/knowledge/trusted-sources.html' _site/knowledge/index.html
+          grep -Fq '/knowledge/responsible-ai.html' _site/index.html
+          grep -Fq '/knowledge/trusted-sources.html' _site/index.html
           test -s _site/farm-records/index.html
           test -s _site/farm-records/privacy.html
           test -s _site/farm-records/source-register.html
