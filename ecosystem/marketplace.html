@@ -23,11 +23,52 @@
 .footer{background:#123b2a;color:#e8f0e9;padding:25px 0;font-size:11px}.footer .wrap{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer a{text-decoration:underline}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr .65fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.quickcats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:650px){.topbar .wrap{font-size:10px}.headrow{flex-wrap:wrap;padding-top:12px;padding-bottom:12px;gap:12px}.logo{width:150px}.nav{order:3;width:100%;overflow:auto;margin:0;gap:16px;font-size:11px}.sell-link{margin-left:auto}.hero{padding:34px 0 28px}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:135px}.basket{font-size:52px}.search{margin-top:16px}.search button{padding:10px 13px}.quickcats{gap:8px;padding:15px 0 20px}.quickcat{padding:10px 5px}.market-layout{grid-template-columns:1fr}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filters h3{grid-column:1/-1;margin:0}.filter-group{padding:8px 0}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-visual{height:112px;font-size:43px}.product-body{padding:10px}.product h3{font-size:12px}.price{font-size:14px}.detail{padding:7px}.split-cta{grid-template-columns:1fr}.section-head h2{font-size:22px}}
+
+/* Match the MUKUL main-page shell: stacked brand/navigation header and full global footer. */
+.header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.headbrand{min-height:94px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 0}
+.logo{display:block;width:clamp(190px,30vw,260px);max-height:82px;object-fit:contain}
+.sell-link{display:inline-flex;align-items:center;justify-content:center;background:#174c35;color:#fff;padding:15px 23px;border-radius:16px;font-size:14px;font-weight:850;white-space:nowrap}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0;padding:13px 0 15px;border-top:1px solid #edf2ed;font-size:14px;font-weight:800;color:#365345}
+.nav a{padding:7px 4px}
+.nav a[aria-current="page"]{color:#174c35}
+.site-footer{background:#143c2b;color:#e6f0e9;padding:42px 22px 22px}
+.footer-grid{max-width:1190px;margin:auto;display:grid;grid-template-columns:minmax(230px,1.35fr) repeat(4,minmax(0,1fr));gap:24px;align-items:start}
+.footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.footer-logo-link{display:block;width:min(100%,280px);max-width:100%}
+.footer-logo{display:block;width:100%;height:auto;object-fit:contain}
+.footer-brand p,.footer-col p{font-size:12px;line-height:1.7;color:#d4e4d9;margin:0}
+.footer-brand p a{display:inline}
+.footer-col{min-width:0}
+.footer-col h3{font-size:12px;margin:4px 0 12px;color:#e4f2d6}
+.footer-col a{display:block;font-size:12px;color:#e0eee4;margin:8px 0;overflow-wrap:anywhere}
+.footer-col a:hover{color:#fff}
+.footer-bottom{max-width:1190px;margin:28px auto 0;padding-top:17px;border-top:1px solid #ffffff26;font-size:10px;color:#d0e0d5;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.footer-legal-links{display:flex;gap:14px;flex-wrap:wrap}
+.footer-bottom a{text-decoration:underline}
+@media(max-width:900px){.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.footer-brand{grid-column:1/-1}}
+@media(max-width:650px){
+ .headbrand{min-height:82px;padding:10px 0;gap:10px}
+ .logo{width:clamp(155px,43vw,205px);max-height:65px}
+ .sell-link{padding:13px 15px;border-radius:14px;font-size:12px}
+ .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 0}
+ .nav a{font-size:11px;line-height:1.45;text-align:left;padding:5px 2px;overflow-wrap:anywhere}
+ .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+ .footer-brand{grid-column:1/-1}
+ .footer-col a{padding:7px 0;line-height:1.5}
+ .footer-bottom{line-height:1.6}
+}
+@media(max-width:390px){.sell-link{padding:11px 10px;font-size:11px}.nav{gap:3px}.nav a{font-size:10px}.footer-grid{grid-template-columns:minmax(0,1fr)}.footer-brand{grid-column:auto}}
+
 </style>
 </head>
 <body>
 <div class="topbar"><div class="wrap"><span>🌱 MUKUL Agri Market · Concept preview</span><span>বাংলাদেশ-কেন্দ্রিক কৃষিপণ্য আবিষ্কার ও বাজার সংযোগ</span></div></div>
-<header class="header"><div class="wrap headrow"><a href="/" aria-label="MUKUL home"><img class="logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub"></a><nav class="nav"><a href="/">Home</a><a href="/knowledge/">Knowledge Hub</a><a href="/ecosystem/">Agricultural ecosystem</a><a href="/institutional-finance/">Institutional finance</a></nav><a class="sell-link" href="#seller">Sell on MUKUL ↗</a></div></header>
+<header class="header">
+<div class="wrap">
+ <div class="headbrand"><a href="/" aria-label="MUKUL Agriculture Hub home"><img class="logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="400" height="154"></a><a class="sell-link" href="#seller">Sell on MUKUL ↗</a></div>
+ <nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/knowledge/">Knowledge Hub</a><a href="/ecosystem/" aria-current="page">Agricultural ecosystem</a><a href="/institutional-finance/">Institutional finance</a></nav>
+</div></header>
 <main>
 <section class="hero"><div class="wrap hero-grid"><div><span class="eyebrow">BUY · SELL · SOURCE · CONNECT</span><h1>From farm to market,<br>in one place.</h1><p>Discover agricultural products, explore supplier profiles and understand buyer requirements. A marketplace concept designed around the people and businesses that move agriculture forward.</p><p lang="bn">কৃষিপণ্য খুঁজুন, সরবরাহকারীর তথ্য জানুন এবং ক্রেতার চাহিদা বুঝুন—কৃষক, ব্যবসায়ী ও কৃষি প্রতিষ্ঠানের জন্য একটি সমন্বিত বাজার-সংযোগের ধারণা।</p><div class="search"><input id="searchInput" type="search" placeholder="Search rice, vegetables, seeds, machinery..." aria-label="Search demo products"><button id="searchBtn">Search</button></div></div><div class="hero-art" aria-hidden="true"><span class="basket">🧺</span><span class="hero-sticker">A smarter way to discover agri products</span></div></div></section>
 <div class="wrap"><div class="quickcats" aria-label="Product categories">
@@ -51,7 +92,16 @@
 <p class="footnote">Design reference: marketplace discovery and category navigation inspired by common Amazon-style retail browsing; supplier discovery, structured buyer requests and supplier due-diligence concepts informed by Alibaba.com. MUKUL is an independent concept and is not affiliated with either company.</p>
 </div></section>
 </main>
-<footer class="footer"><div class="wrap"><span>© 2026 MUKUL Agriculture Hub · Marketplace concept preview</span><span><a href="/ecosystem/">Back to Agricultural Ecosystem</a> · <a href="/">Home</a></span></div></footer>
+<footer class="site-footer mukul-global-footer">
+ <div class="footer-grid">
+  <div class="footer-brand"><a class="footer-logo-link" href="/" aria-label="MUKUL Agriculture Hub home"><img class="footer-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="1186" height="376"></a><p>Agricultural knowledge and responsible market connections.</p><p>Project initiative by <a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer"><strong>RegTech Nexus AI</strong></a></p></div>
+  <div class="footer-col"><h3>Platform</h3><a href="/">Home</a><a href="/knowledge/">Knowledge Hub</a><a href="/institutional-finance/">Institutional finance</a><a href="/international/">International readiness</a><a href="/ecosystem/">Agricultural ecosystem</a></div>
+  <div class="footer-col"><h3>Marketplace</h3><a href="/ecosystem/marketplace.html">Agri Market concept</a><a href="/ecosystem/buyer-seller.html">Buyer & seller information</a><a href="/ecosystem/logistics.html">Supply chain & logistics</a><a href="/ecosystem/storage-quality.html">Storage & quality</a></div>
+  <div class="footer-col"><h3>Principles</h3><a href="/ecosystem/partnerships.html">Partnership framework</a><a href="/farm-records/privacy.html">Privacy and limitations</a><a href="/farm-records/source-register.html">Source register</a></div>
+  <div class="footer-col"><h3>Connect</h3><a href="mailto:info@regtechnexusai.com">Email the project team</a><a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer">RegTech Nexus AI ↗</a><p>Concept preview only. No live listings or transactions.</p></div>
+ </div>
+ <div class="footer-bottom"><span>© 2026 MUKUL Agriculture Hub · Marketplace concept preview</span><span>Information only · No seller registration, order or payment service</span><span class="footer-legal-links"><a href="/farm-records/privacy.html">Privacy</a><a href="/ecosystem/">Agricultural ecosystem</a><a href="/">Home</a></span></div>
+</footer>
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="close" id="modalClose" aria-label="Close">×</button><h3 id="modalTitle">Details</h3><p id="modalInfo"></p><div class="modal-actions"><button id="modalOk">Got it</button></div></div></div>
 <script>
 (function(){
