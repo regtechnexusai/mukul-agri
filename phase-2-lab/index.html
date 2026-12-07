@@ -7,8 +7,12 @@
 <meta name="theme-color" content="#174c35">
 <title>Phase 2 Offline Lab | MUKUL Agriculture Hub</title>
 <link rel="icon" href="/mukul-logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/shared-shell.css?v=20261207">
+<link rel="stylesheet" href="/shared-shell.css?v=20261207-phase2-home-shell">
 <style>
+/* Phase 2 uses the same homepage shell; page-specific content styles remain isolated. */
+.site-header .main-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 9px;border:1px solid #e0e9e1;border-radius:10px;background:linear-gradient(180deg,#fff,#f5f9f2);white-space:nowrap;text-decoration:none}
+.site-header .main-nav a:hover{background:#eaf4df;border-color:#c7ddba;color:#174c35}
+@media(max-width:760px){.site-header .main-nav.open{display:flex}.site-header .main-nav a{display:flex;width:100%;justify-content:flex-start;min-height:40px;padding:10px 11px;border-radius:9px;background:#fff;border:0;border-bottom:1px solid #eef2ee;box-shadow:none}}
 :root{--green:#174c35;--green2:#246b49;--ink:#172820;--muted:#607168;--line:#dce6df;--soft:#f4f8f2;--amber:#fff6df;--amber-line:#e8d39a}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Inter,Arial,sans-serif;line-height:1.6;background:#fff}
 a{color:var(--green2)}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}
@@ -45,11 +49,31 @@ footer{background:#0a1b36;color:#dce7f0;padding:30px 20px;margin-top:20px}.foote
 </head>
 <body>
 <header class="site-header">
- <div class="header-inner">
-  <a href="/" aria-label="MUKUL Agriculture Hub home"><img class="brand-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="400" height="132"></a>
-  <nav class="main-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/knowledge/">Learning guides</a><a href="#data">Data preview</a><a href="#sources">Source candidates</a></nav>
-  <label class="sr-only" for="language">Language</label><select class="lang" id="language" aria-label="Choose language"><option value="en">English</option><option value="bn">বাংলা</option></select>
- </div>
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="MUKUL Agriculture Hub home">
+      <img class="brand-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="400" height="154" decoding="async">
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a href="/#mission"><span data-en="Our mission" data-bn="আমাদের লক্ষ্য">Our mission</span></a>
+      <a href="/#platform"><span data-en="Platform" data-bn="প্ল্যাটফর্ম">Platform</span></a>
+      <a href="/#market"><span data-en="Market" data-bn="বাজার">Market</span></a>
+      <a href="/#knowledge"><span data-en="Knowledge" data-bn="জ্ঞান">Knowledge</span></a>
+      <a href="/knowledge/"><span data-en="Learning guides" data-bn="শেখার নির্দেশিকা">Learning guides</span></a>
+      <a href="/farm-records/"><span data-en="Farm records" data-bn="খামার রেকর্ড">Farm records</span></a>
+      <a href="/institutional-finance/"><span data-en="Bank & NGO support" data-bn="ব্যাংক ও এনজিও সহায়তা">Bank & NGO support</span></a>
+      <a href="/international/"><span data-en="International" data-bn="আন্তর্জাতিক">International</span></a>
+      <a href="/#trade"><span data-en="Global trade" data-bn="বৈশ্বিক বাণিজ্য">Global trade</span></a>
+      <a href="/#sources"><span data-en="Sources" data-bn="তথ্যসূত্র">Sources</span></a>
+    </nav>
+    <div class="header-actions">
+      <label class="skip-link" for="language">Choose language</label>
+      <select class="language-select" id="language" aria-label="Choose language / ভাষা নির্বাচন">
+        <option value="en">English</option><option value="bn">বাংলা</option>
+      </select>
+      <a class="btn" href="/#contact"><span data-en="Get involved ↗" data-bn="যুক্ত হোন ↗">Get involved ↗</span></a>
+    </div>
+  </div>
 </header>
 <section class="hero"><div class="wrap">
  <span class="eyebrow" data-en="PHASE 2 · OFFLINE PROTOTYPE" data-bn="ফেজ ২ · অফলাইন প্রোটোটাইপ">PHASE 2 · OFFLINE PROTOTYPE</span>
@@ -92,6 +116,16 @@ footer{background:#0a1b36;color:#dce7f0;padding:30px 20px;margin-top:20px}.foote
    <div class="callout" data-en="A displayed price must always retain its market, date, quality basis, unit, currency and source. A single observation is not a guaranteed transaction price." data-bn="প্রদর্শিত মূল্যের সঙ্গে বাজার, তারিখ, গুণগত ভিত্তি, একক, মুদ্রা ও তথ্যসূত্র রাখতে হবে। একটি পর্যবেক্ষণ নিশ্চিত লেনদেনমূল্য নয়।">A displayed price must always retain its market, date, quality basis, unit, currency and source. A single observation is not a guaranteed transaction price.</div>
   </article>
  </div>
+ <section class="sources" id="quality-tests" style="margin-top:34px">
+  <h2 class="section-title" data-en="Data-quality and failure-state demonstrations" data-bn="ডেটার গুণমান ও ব্যর্থতার পরিস্থিতির নমুনা">Data-quality and failure-state demonstrations</h2>
+  <p class="section-intro" data-en="These fixed examples show how a production service must behave when data is stale, missing, conflicting or withdrawn. They are illustrative states, not live provider results." data-bn="তথ্য পুরোনো, অনুপস্থিত, পরস্পরবিরোধী বা প্রত্যাহার করা হলে বাস্তব সেবায় কীভাবে দেখাতে হবে, এই উদাহরণগুলো তা দেখায়। এগুলো নমুনা অবস্থা, লাইভ তথ্য নয়।">These fixed examples show how a production service must behave when data is stale, missing, conflicting or withdrawn. They are illustrative states, not live provider results.</p>
+  <div class="grid">
+   <article class="panel"><span class="pill">STALE · SAMPLE</span><h3 data-en="Stale observation" data-bn="পুরোনো পর্যবেক্ষণ">Stale observation</h3><p class="sub" data-en="Last received: 72 hours ago · sample threshold: 24 hours" data-bn="সর্বশেষ প্রাপ্তি: ৭২ ঘণ্টা আগে · নমুনা সীমা: ২৪ ঘণ্টা">Last received: 72 hours ago · sample threshold: 24 hours</p><div class="callout" data-en="Display as STALE. Suppress current-condition claims and action prompts. Show the source timestamp and request a fresh official update." data-bn="STALE হিসেবে দেখান। বর্তমান অবস্থার দাবি ও করণীয় নির্দেশনা বন্ধ রাখুন। তথ্যসূত্রের সময় দেখিয়ে নতুন সরকারি তথ্যের অপেক্ষা করুন।">Display as STALE. Suppress current-condition claims and action prompts. Show the source timestamp and request a fresh official update.</div></article>
+   <article class="panel"><span class="pill">MISSING · SAMPLE</span><h3 data-en="Provider unavailable" data-bn="তথ্যসূত্র অনুপলব্ধ">Provider unavailable</h3><p class="sub" data-en="No response / no valid observation" data-bn="কোনো উত্তর বা বৈধ পর্যবেক্ষণ নেই">No response / no valid observation</p><div class="callout" data-en="Display UNAVAILABLE. Do not substitute fabricated, cached-as-current or neighbouring-location values. Link to the official source portal." data-bn="UNAVAILABLE দেখান। বানানো, বর্তমান বলে দেখানো পুরোনো বা পাশের এলাকার তথ্য দিয়ে প্রতিস্থাপন করবেন না। সরকারি উৎসের লিংক দিন।">Display UNAVAILABLE. Do not substitute fabricated, cached-as-current or neighbouring-location values. Link to the official source portal.</div></article>
+   <article class="panel"><span class="pill">CONFLICT · SAMPLE</span><h3 data-en="Conflicting source values" data-bn="তথ্যসূত্রে অমিল">Conflicting source values</h3><p class="sub" data-en="Two records disagree on date, unit or value" data-bn="দুটি রেকর্ডে তারিখ, একক বা মানে অমিল">Two records disagree on date, unit or value</p><div class="callout" data-en="Display CONFLICT / REVIEW REQUIRED. Preserve both original records and units; do not average or silently choose one." data-bn="CONFLICT / REVIEW REQUIRED দেখান। উভয় মূল রেকর্ড ও একক সংরক্ষণ করুন; গড় করবেন না বা নীরবে একটি বেছে নেবেন না।">Display CONFLICT / REVIEW REQUIRED. Preserve both original records and units; do not average or silently choose one.</div></article>
+   <article class="panel"><span class="pill">WITHDRAWN · SAMPLE</span><h3 data-en="Withdrawn or superseded bulletin" data-bn="প্রত্যাহার করা বা প্রতিস্থাপিত বুলেটিন">Withdrawn or superseded bulletin</h3><p class="sub" data-en="Provider has replaced or withdrawn a publication" data-bn="প্রদানকারী প্রকাশনা প্রতিস্থাপন বা প্রত্যাহার করেছে">Provider has replaced or withdrawn a publication</p><div class="callout" data-en="Mark the prior record withdrawn, retain the audit trail and point only to the replacement after verifying its version and applicability." data-bn="আগের রেকর্ড প্রত্যাহৃত হিসেবে চিহ্নিত করুন, audit trail রাখুন এবং নতুন সংস্করণ ও প্রযোজ্যতা যাচাইয়ের পরই প্রতিস্থাপনটির লিংক দিন।">Mark the prior record withdrawn, retain the audit trail and point only to the replacement after verifying its version and applicability.</div></article>
+  </div>
+ </section>
  <section class="sources" id="sources">
   <h2 class="section-title" data-en="Official source candidates" data-bn="সরকারি তথ্যসূত্রের সম্ভাব্য তালিকা">Official source candidates</h2>
   <p class="section-intro" data-en="These institutions are candidates for source assessment only. No API endpoint, reuse licence, data feed or technical approval has been verified by this prototype." data-bn="এগুলো কেবল তথ্যসূত্র যাচাইয়ের সম্ভাব্য প্রতিষ্ঠান। এই প্রোটোটাইপে কোনো API endpoint, পুনঃব্যবহারের অনুমতি, data feed বা কারিগরি অনুমোদন যাচাই করা হয়নি।">These institutions are candidates for source assessment only. No API endpoint, reuse licence, data feed or technical approval has been verified by this prototype.</p>
@@ -110,9 +144,18 @@ footer{background:#0a1b36;color:#dce7f0;padding:30px 20px;margin-top:20px}.foote
   <div class="step"><b data-en="3 · Controlled release" data-bn="৩ · নিয়ন্ত্রিত প্রকাশ">3 · Controlled release</b><p data-en="Require privacy, security, cost, human-review, monitoring and explicit release approval." data-bn="গোপনীয়তা, নিরাপত্তা, ব্যয়, মানব পর্যালোচনা, monitoring ও স্পষ্ট release approval আবশ্যক।">Require privacy, security, cost, human-review, monitoring and explicit release approval.</p></div>
  </div>
 </div></main>
-<footer><div class="footer-inner"><div class="footer-brand"><a href="/" aria-label="MUKUL home"><img src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub"></a><p data-en="A RegTech Nexus AI initiative" data-bn="RegTech Nexus AI-এর একটি উদ্যোগ">A RegTech Nexus AI initiative</p></div><p data-en="Offline prototype · Synthetic data only · Not for operational decisions" data-bn="অফলাইন প্রোটোটাইপ · কৃত্রিম তথ্য · কার্যকরী সিদ্ধান্তের জন্য নয়">Offline prototype · Synthetic data only · Not for operational decisions</p><a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer">RegTech Nexus AI</a></div></footer>
+<footer class="site-footer mukul-global-footer">
+ <div class="footer-grid">
+  <div class="footer-brand"><a class="footer-logo-link" href="/" aria-label="MUKUL Agriculture Hub home"><img class="footer-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="1186" height="376"></a><p data-en="Agricultural knowledge, farm records and responsible decision support." data-bn="কৃষিজ্ঞান, জমির রেকর্ড এবং দায়িত্বশীল সিদ্ধান্ত সহায়তা।">Agricultural knowledge, farm records and responsible decision support.</p><p><span data-en="Project initiative by" data-bn="প্রকল্প উদ্যোগ">Project initiative by</span> <a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer"><strong>RegTech Nexus AI</strong></a></p></div>
+  <div class="footer-col"><h3 data-en="Platform" data-bn="প্ল্যাটফর্ম">Platform</h3><a href="/#platform">Platform</a><a href="/#market">Market</a><a href="/farm-records/">Farm records</a><a href="/institutional-finance/" data-en="Bank & NGO support" data-bn="ব্যাংক ও এনজিও সহায়তা">Bank & NGO support</a><a href="/international/" data-en="International readiness" data-bn="আন্তর্জাতিক প্রস্তুতি">International readiness</a><a href="/#trade">Global trade</a></div>
+  <div class="footer-col"><h3 data-en="Principles" data-bn="নীতিমালা">Principles</h3><a href="/#sources">Trusted sources</a><a href="/farm-records/source-register.html">Source verification register</a><a href="/farm-records/privacy.html">Privacy and limitations</a></div>
+  <div class="footer-col"><h3 data-en="Knowledge" data-bn="জ্ঞান">Knowledge</h3><a href="/#knowledge">Knowledge hub</a><a href="/knowledge/">Learning guides</a><a href="/#mission">Our mission</a><a href="/#sources">Evidence and references</a></div>
+  <div class="footer-col"><h3 data-en="Connect" data-bn="যোগাযোগ">Connect</h3><a href="mailto:info@regtechnexusai.com">Email the project team</a><a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer">RegTech Nexus AI ↗</a><p data-en="Offline prototype. Not a substitute for professional agricultural advice." data-bn="অফলাইন প্রোটোটাইপ। পেশাদার কৃষি পরামর্শের বিকল্প নয়।">Offline prototype. Not a substitute for professional agricultural advice.</p></div>
+ </div>
+ <div class="footer-bottom"><span>© <span id="year">2026</span> MUKUL · Project concept and prototype</span><span data-en="Synthetic data only. Verify local guidance; this platform does not diagnose disease or prescribe input dosages." data-bn="শুধু কৃত্রিম তথ্য। স্থানীয় নির্দেশনা যাচাই করুন; এই প্ল্যাটফর্ম রোগ নির্ণয় বা উপকরণের মাত্রা নির্ধারণ করে না।">Synthetic data only. Verify local guidance; this platform does not diagnose disease or prescribe input dosages.</span><span class="footer-legal-links"><a href="/farm-records/privacy.html">Privacy</a><a href="/farm-records/source-register.html">Source register</a><a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer">RegTech Nexus AI</a></span></div>
+</footer>
 <script>
-(()=>{const el=document.getElementById('language');function setLang(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-en][data-bn]').forEach(n=>{n.textContent=n.dataset[lang]||n.dataset.en});}el.addEventListener('change',()=>setLang(el.value));setLang('en');})();
+(()=>{const el=document.getElementById('language');const menu=document.querySelector('.menu-toggle');const nav=document.getElementById('main-nav');function setLang(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-en][data-bn]').forEach(n=>{n.textContent=n.dataset[lang]||n.dataset.en});try{localStorage.setItem('mukul-language',lang)}catch(e){}}let initial='en';try{const saved=localStorage.getItem('mukul-language');if(saved==='bn'||saved==='en')initial=saved}catch(e){}el.value=initial;el.addEventListener('change',()=>setLang(el.value));setLang(initial);if(menu&&nav){menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰';nav.classList.toggle('open',open)});nav.addEventListener('click',e=>{if(e.target.closest('a')){menu.setAttribute('aria-expanded','false');menu.textContent='☰';nav.classList.remove('open')}})}const year=document.getElementById('year');if(year)year.textContent=new Date().getFullYear()})();
 </script>
 </body>
 </html>
