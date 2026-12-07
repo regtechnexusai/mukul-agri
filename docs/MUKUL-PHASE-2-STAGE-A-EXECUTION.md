@@ -1,0 +1,98 @@
+# MUKUL Phase 2 — Stage A and Offline Prototype Execution
+
+**Status:** Staging-only proposal and offline demonstration  
+**Date:** 7 December 2026  
+**Repository:** regtechnexusai/mukul-agri  
+**Production impact:** None intended by this branch
+
+## 1. Objective
+
+Move from the Phase 1 knowledge library toward source-grounded agricultural information without introducing unverified live feeds or changing existing platform behaviour.
+
+This branch contains an isolated offline demonstration at `/phase-2-lab/`. Every displayed value, provider ID, location and timestamp is synthetic. The page is deliberately not added to the production navigation or sitemap.
+
+## 2. Work completed in this stage
+
+- Defined a visible weather/agrometeorology record shape: provider, source type, issue time, validity, geography, variable, value, unit and status.
+- Defined a visible market observation shape: commodity, market, location, price, currency, unit, observation date, price type and verification state.
+- Demonstrated explicit synthetic-data and non-operational warnings.
+- Listed Bangladesh government institutions as **candidate sources only**; no endpoint, API, licence, reuse permission or data feed is represented as verified.
+- Kept the demonstration static: no network calls, credentials, external AI, location collection, database, cookies or local farm data.
+
+## 3. Candidate source register — discovery only
+
+| Candidate institution | Potential relevance | Required verification before use |
+|---|---|---|
+| Bangladesh Meteorological Department (BMD) | Weather observations, forecasts and warnings | Official endpoint, access terms, attribution, coverage, timestamps and reuse permission |
+| Bangladesh Agro-Meteorological Information Service (BAMIS) | Agro-meteorological bulletins and crop-weather information | Bulletin authority, issue/validity dates, geography, archive access and reuse permission |
+| Department of Agricultural Marketing (DAM) | Agricultural market observations | Market coverage, price type, grade, unit, update cadence, methodology and reuse permission |
+| Department of Agricultural Extension (DAE) | Official extension publications | Exact document, version, crop/area applicability, reviewer and current status |
+| Bangladesh Rice Research Institute (BRRI) | Rice research and technical publications | Document version, variety/season applicability, technical approval and reuse terms |
+| Bangladesh Agricultural Research Council (BARC) | Research references and technical guidance | Exact publication, methodology, applicable geography and technical approval |
+| Soil Resource Development Institute (SRDI) | Soil survey and soil-test references | Dataset/document version, spatial scale, units, access and reuse conditions |
+
+The institution's existence or homepage listing is not equivalent to approval of an individual dataset or publication.
+
+## 4. Mandatory data rules
+
+### Weather / agro-meteorology
+- Distinguish observation, forecast, warning and agro-meteorological bulletin.
+- Preserve provider issue time, MUKUL retrieval time and validity interval, including timezone.
+- Preserve original geography and spatial resolution; do not imply unsupported upazila-level precision.
+- Preserve original value and unit. Any conversion must be explicit and reproducible.
+- Define freshness thresholds by data type. Stale, delayed, withdrawn, disputed or unavailable data must never appear current.
+- Do not derive crop actions from a generic weather value without crop, growth-stage and local context.
+
+### Agricultural market observations
+- Display commodity, market, location, observation date, price type, grade/quality basis, currency and unit together.
+- Preserve original provider value and unit.
+- Never interpolate missing prices or present a single observation as a guaranteed transaction price.
+- Do not claim a trader, buyer or seller is verified without a separate due-diligence process.
+
+### Approved knowledge
+- A homepage link is not an approved technical source.
+- Record the exact document title, issuing institution, canonical URL, version, publication/access/review dates, crop, variety, geography, season, growth stage, units, methodology, limitations, reviewer and approval state.
+- Only technically approved documents may support prescriptive decision-support content.
+
+## 5. Responsible AI and human review
+
+- No public diagnosis or treatment recommendation is introduced in this stage.
+- No fertilizer/pesticide dose, seed rate or irrigation quantity is generated from incomplete context or image scores.
+- High-impact advice requires qualified agronomy review and escalation.
+- No user image, precise farm location or personal farm data is sent to an external model.
+- Any future assistant must retrieve only from the technically approved knowledge register and expose source/date/geography context.
+
+## 6. Security, privacy and cost gates
+
+Before any live connection:
+- Confirm provider authority, contract/terms, permitted reuse and attribution.
+- Keep secrets server-side; never put keys in static HTML or public JavaScript.
+- Separate development, staging and production credentials and datasets.
+- Complete privacy purpose, consent, retention, deletion and access-control review.
+- Define rate limits, quotas, cost ceiling, outage handling, monitoring and incident response.
+- Review provider data residency, subprocessors and onward transfer where relevant.
+
+## 7. Layout audit findings from main branch
+
+A code-level audit of all 14 HTML pages identified inconsistent legacy shells:
+- `knowledge/bangladesh-smart-agriculture.html` uses a minimal legacy footer instead of the global MUKUL footer.
+- `institutional-finance/index.html` uses a standalone header and compact footer.
+- `farm-records/privacy.html`, `knowledge/crop-quizzes.html` and `knowledge/quiz.html` use different header markup conventions, although their logo asset paths are consistent.
+- The homepage, Knowledge Hub, most learning guides, Farm Records index/source register and International page use the MUKUL logo in the shared header/footer pattern.
+
+This was a source-code audit, not a live visual/browser test. Any shell normalization should be isolated, tested across desktop/mobile and kept separate from the Phase 2 data work.
+
+## 8. Phase 2 delivery gates
+
+| Gate | Deliverable | Release condition |
+|---|---|---|
+| A — Source governance | Verified source/document register, terms, ownership and reviewers | Every selected source has evidence and an accountable reviewer |
+| B — Offline prototype | Synthetic sample records, provenance UI, freshness and failure-state tests | No live calls; test cases pass; demo clearly labelled |
+| C — Controlled pilot proposal | Narrow crop/district scope, consent, human review, rollback and monitoring plan | Separate explicit approval for exact providers and pilot |
+| D — Live integration | Server-side connector, secrets, quotas, monitoring and tested data pipeline | Security/privacy/cost review plus separate written implementation and release approval |
+
+## 9. Explicit exclusions
+
+No live weather API, live market feed, external AI inference, Gemini Vision change, database, Farm Records, calculators, classifier, algorithm, authentication, payment, DNS, Cloudflare configuration or production workflow change is included or authorized by this branch.
+
+**Release rule:** The offline lab is a design/UX prototype only. No displayed sample value may be used as agricultural or market advice.
