@@ -54,7 +54,7 @@ jobs:
           grep -Fq 'DEMO-WX-001' _site/phase-2-lab/index.html
           grep -Fq 'DEMO-MKT-001' _site/phase-2-lab/index.html
           grep -Fq 'noindex,nofollow' _site/phase-2-lab/index.html
-          ! grep -Eq 'fetch[[:space:]]*\\(|XMLHttpRequest|WebSocket' _site/phase-2-lab/index.html
+          ! grep -Eq 'fetch[[:space:]]*\(|XMLHttpRequest|WebSocket' _site/phase-2-lab/index.html
           grep -Fq 'data-en="Eleven practical learning paths"' _site/knowledge/index.html
           grep -Fq 'data-bn="এগারোটি ব্যবহারিক শেখার পথ"' _site/knowledge/index.html
           grep -Fq 'বাংলাদেশের কৃষক' _site/knowledge/bangladesh-smart-agriculture.html
