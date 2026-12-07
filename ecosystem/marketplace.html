@@ -185,7 +185,7 @@ function bindLocalPreview(formId,resultId,titleText,fields){
   const lines=[titleText];
   fields.forEach(([key,label])=>{const value=String(data.get(key)||'').trim();if(value)lines.push(label+': '+value);});
   lines.push('DEMO PREVIEW ONLY — not submitted, saved, verified or shared.');
-  result.textContent=lines.join('\\n');
+  result.textContent=lines.join('\n');
   result.classList.add('visible');
  });
  form.addEventListener('input',()=>{result.classList.remove('visible');});
