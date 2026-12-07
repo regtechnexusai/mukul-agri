@@ -48,14 +48,23 @@ jobs:
           test -s _site/knowledge/weather-aware.html
           test -s _site/knowledge/responsible-ai.html
           test -s _site/knowledge/trusted-sources.html
+          test -s _site/knowledge/bangladesh-smart-agriculture.html
+          grep -Fq 'data-en="Eleven practical learning paths"' _site/knowledge/index.html
+          grep -Fq 'data-bn="এগারোটি ব্যবহারিক শেখার পথ"' _site/knowledge/index.html
+          grep -Fq 'বাংলাদেশের কৃষক' _site/knowledge/bangladesh-smart-agriculture.html
+          grep -Fq 'Bangladesh-first' _site/knowledge/bangladesh-smart-agriculture.html
+          grep -Fq 'does not prescribe seed rates' _site/knowledge/bangladesh-smart-agriculture.html
           grep -Fq '/knowledge/soil-fertilizer.html' _site/knowledge/index.html
           grep -Fq '/knowledge/weather-aware.html' _site/knowledge/index.html
           grep -Fq '/knowledge/responsible-ai.html' _site/knowledge/index.html
           grep -Fq '/knowledge/trusted-sources.html' _site/knowledge/index.html
+          grep -Fq '/knowledge/bangladesh-smart-agriculture.html' _site/knowledge/index.html
+          grep -Fq 'data-lang-choice="bn"' _site/knowledge/bangladesh-smart-agriculture.html
           grep -Fq 'https://mukulagri.com/knowledge/soil-fertilizer.html' _site/sitemap.xml
           grep -Fq 'https://mukulagri.com/knowledge/weather-aware.html' _site/sitemap.xml
           grep -Fq 'https://mukulagri.com/knowledge/responsible-ai.html' _site/sitemap.xml
           grep -Fq 'https://mukulagri.com/knowledge/trusted-sources.html' _site/sitemap.xml
+          grep -Fq 'https://mukulagri.com/knowledge/bangladesh-smart-agriculture.html' _site/sitemap.xml
           grep -Fq '/knowledge/responsible-ai.html' _site/index.html
           grep -Fq '/knowledge/trusted-sources.html' _site/index.html
           test -s _site/farm-records/index.html
