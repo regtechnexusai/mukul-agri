@@ -41,6 +41,10 @@ jobs:
           test -s _site/ecosystem/storage-quality.html
           test -s _site/ecosystem/export-readiness.html
           test -s _site/ecosystem/partnerships.html
+          test -s _site/ecosystem/workbench.html
+          grep -Fq 'checks evidenced' _site/ecosystem/workbench.html
+          grep -Fq 'No submission endpoint' _site/ecosystem/workbench.html
+          ! grep -Eq 'fetch[[:space:]]*\\(|XMLHttpRequest|localStorage|sessionStorage' _site/ecosystem/workbench.html
           touch _site/.nojekyll
           test -s _site/institutional-finance/index.html
           test "$(cat _site/CNAME)" = "mukulagri.com"

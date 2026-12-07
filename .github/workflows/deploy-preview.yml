@@ -36,6 +36,10 @@ jobs:
           test -s _site/ecosystem/storage-quality.html
           test -s _site/ecosystem/export-readiness.html
           test -s _site/ecosystem/partnerships.html
+          test -s _site/ecosystem/workbench.html
+          grep -Fq 'checks evidenced' _site/ecosystem/workbench.html
+          grep -Fq 'No submission endpoint' _site/ecosystem/workbench.html
+          ! grep -Eq 'fetch[[:space:]]*\\(|XMLHttpRequest|localStorage|sessionStorage' _site/ecosystem/workbench.html
           grep -Fq '/ecosystem/' _site/index.html
           grep -Fq 'https://mukulagri.com/ecosystem/' _site/sitemap.xml
           touch _site/.nojekyll
