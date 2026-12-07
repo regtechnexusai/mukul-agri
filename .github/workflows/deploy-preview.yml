@@ -27,6 +27,7 @@ jobs:
           set -eu
           mkdir -p _site
           cp index.html mukul-main.js mukul-image-analysis.js mukul-logo.svg mukul-logo.webp shared-shell.css CNAME _site/
+          cp robots.txt sitemap.xml _site/
           cp -R farm-records international institutional-finance knowledge vision-module _site/
           rm -f _site/international/README.md
           touch _site/.nojekyll
@@ -51,6 +52,10 @@ jobs:
           grep -Fq '/knowledge/weather-aware.html' _site/knowledge/index.html
           grep -Fq '/knowledge/responsible-ai.html' _site/knowledge/index.html
           grep -Fq '/knowledge/trusted-sources.html' _site/knowledge/index.html
+          grep -Fq 'https://mukulagri.com/knowledge/soil-fertilizer.html' _site/sitemap.xml
+          grep -Fq 'https://mukulagri.com/knowledge/weather-aware.html' _site/sitemap.xml
+          grep -Fq 'https://mukulagri.com/knowledge/responsible-ai.html' _site/sitemap.xml
+          grep -Fq 'https://mukulagri.com/knowledge/trusted-sources.html' _site/sitemap.xml
           grep -Fq '/knowledge/responsible-ai.html' _site/index.html
           grep -Fq '/knowledge/trusted-sources.html' _site/index.html
           test -s _site/farm-records/index.html
