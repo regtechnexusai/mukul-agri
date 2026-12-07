@@ -33,6 +33,17 @@ This branch contains an isolated offline demonstration at `/phase-2-lab/`. Every
 
 The institution's existence or homepage listing is not equivalent to approval of an individual dataset or publication.
 
+### Source discovery evidence reviewed on 7 December 2026
+
+| Source | Evidence observed | Integration status |
+|---|---|---|
+| BMD — https://www.bmd.gov.bd/web/en/ | Official portal lists forecast, warnings and an online data-purchase service. | Candidate confirmed; access, price, reuse and attribution terms still require written verification. |
+| BAMIS — https://www.bamis.gov.bd/en/bulletin/ | Official BAMIS portal identifies itself as a Department of Agricultural Extension service and provides national and district agrometeorological bulletins. Its national archive showed 25 November 2026 as the latest visible bulletin in the search snapshot reviewed on 7 December 2026. | Candidate confirmed; bulletin freshness, update cadence, archive completeness and reuse terms require verification. |
+| DAM — https://market.dam.gov.bd/market_daily_price_report/ | Official daily market-price portal exposes division, district, upazila, market, wholesale/retail and date filters. | Candidate confirmed; methodology, units/quality basis, data export/API availability and reuse terms require verification. |
+| Ministry of Agriculture directory — https://moa.gov.bd/pages/static-pages/694032a535ce18e1c055fe07 | Lists DAE, BARC, BARI, BRRI, DAM and SRDI as Ministry-related offices/institutions. | Institutional relationship cross-check only; not dataset approval. |
+
+No API endpoint, machine-readable feed, commercial reuse licence or permission to republish was established by this discovery review. Treat all three operational data sources as human-accessed reference portals until the owner confirms permitted technical access in writing.
+
 ## 4. Mandatory data rules
 
 ### Weather / agro-meteorology
