@@ -17,7 +17,7 @@ This branch contains an isolated offline demonstration at `/phase-2-lab/`. Every
 - Defined a visible market observation shape: commodity, market, location, price, currency, unit, observation date, price type and verification state.
 - Demonstrated explicit synthetic-data and non-operational warnings.
 - Listed Bangladesh government institutions as **candidate sources only**; no endpoint, API, licence, reuse permission or data feed is represented as verified.
-- Kept the demonstration static: no network calls, credentials, external AI, location collection, database, cookies or local farm data.
+- Kept the demonstration static: no network calls, credentials, external AI, location collection, database, cookies or local farm data; the language selector stores only the user's display-language preference locally.
 
 ## 3. Candidate source register — discovery only
 
@@ -143,6 +143,6 @@ No live weather API, live market feed, external AI inference, Gemini Vision chan
 A controlled pilot may proceed only after an accountable owner verifies exact provider datasets, terms/reuse permission, freshness thresholds, geographical granularity, units, technical access, privacy/security/cost controls and named agronomy reviewer. The pilot proposal must specify crop(s), geography, user group, success measures, human escalation, rollback and incident handling.
 
 ### Remaining release gate — live integration
-No live provider integration is included. The public BMD/BAMIS/DAM portals do not, by themselves, prove a supported API, licence or permission to republish. Stage D remains blocked until provider-specific evidence and explicit release approval exist. Do not add API keys to this static page, and do not connect live services based solely on a general Phase 2 completion request.
+The language selector persists only the selected display language in browser local storage; no farm, location or personal data is stored by the lab. No live provider integration is included. The public BMD/BAMIS/DAM portals do not, by themselves, prove a supported API, licence or permission to republish. Stage D remains blocked until provider-specific evidence and explicit release approval exist. Do not add API keys to this static page, and do not connect live services based solely on a general Phase 2 completion request.
 
 **Release classification:** Offline Phase 2 prototype/readiness deliverables complete for staging review; live integration is not authorised or represented as complete.
