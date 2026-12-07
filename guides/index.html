@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -29,7 +29,7 @@ h1,h2,h3{color:var(--g);line-height:1.25}.hero h1{font-size:clamp(32px,5vw,54px)
 .meta{font-size:11px;color:var(--muted)}@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){main{padding:18px 14px 44px}.grid{grid-template-columns:1fr}.card{padding:18px}}
 </style>
 </head>
-<body data-lang="en">
+<body data-lang="bn">
 <header class="site-header"><div class="header-inner">
 <a class="brand" href="/" aria-label="MUKUL Agriculture Hub home"><img class="brand-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub" width="400" height="132"></a>
 <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
@@ -37,7 +37,7 @@ h1,h2,h3{color:var(--g);line-height:1.25}.hero h1{font-size:clamp(32px,5vw,54px)
 <a href="/">Home</a><a href="/knowledge/">Learning guides</a><a href="/guides/" aria-current="page">Crop guides</a><a href="/knowledge/trusted-sources.html">Trusted sources</a><a href="/ecosystem/">Agricultural ecosystem</a>
 </nav></div></header>
 <main>
-<div class="lang" aria-label="Language selection"><button type="button" data-lang-choice="en" aria-pressed="true">English</button><button type="button" data-lang-choice="bn" aria-pressed="false">বাংলা</button></div>
+<div class="lang" aria-label="Language selection"><button type="button" data-lang-choice="en" aria-pressed="false">English</button><button type="button" data-lang-choice="bn" aria-pressed="true">বাংলা</button></div>
 <section class="hero">
 <div class="eyebrow en">MUKUL 2.0 · AGRICULTURAL KNOWLEDGE</div><div class="eyebrow bn">MUKUL 2.0 · কৃষি জ্ঞানভান্ডার</div>
 <h1 class="en">Practical crop knowledge, with sources.</h1><h1 class="bn">তথ্যসূত্রসহ ব্যবহারিক ফসল জ্ঞান।</h1>
@@ -63,7 +63,7 @@ h1,h2,h3{color:var(--g);line-height:1.25}.hero h1{font-size:clamp(32px,5vw,54px)
   function apply(lang){lang=lang==="bn"?"bn":"en";body.setAttribute("data-lang",lang);document.documentElement.lang=lang;buttons.forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-lang-choice")===lang));});try{localStorage.setItem("mukul-language",lang);}catch(e){}}
   buttons.forEach(function(b){b.addEventListener("click",function(){apply(b.getAttribute("data-lang-choice"));});});
   var saved=null;try{saved=localStorage.getItem("mukul-language");}catch(e){}
-  apply(saved||"en");
+  apply(saved||"bn");
   var menu=document.querySelector(".menu-toggle"),nav=document.getElementById("main-nav");
   if(menu&&nav)menu.addEventListener("click",function(){var open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close menu":"Open menu");});
 })();
