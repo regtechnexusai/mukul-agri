@@ -107,3 +107,42 @@ This was a source-code audit, not a live visual/browser test. Any shell normaliz
 No live weather API, live market feed, external AI inference, Gemini Vision change, database, Farm Records, calculators, classifier, algorithm, authentication, payment, DNS, Cloudflare configuration or production workflow change is included or authorized by this branch.
 
 **Release rule:** The offline lab is a design/UX prototype only. No displayed sample value may be used as agricultural or market advice.
+
+
+## 10. Phase 2 completion status — offline/readiness scope
+
+**Status as of 7 December 2026:** Phase 2 offline prototype and source-governance/readiness package completed for controlled review. This is not a live agricultural intelligence service and does not complete the separately gated live-provider integration stage.
+
+### Completed prototype improvements
+- Homepage-aligned MUKUL header and footer, including responsive mobile menu, homepage navigation, bilingual selector and original logo.
+- Bilingual presentation retained for English and Bangla.
+- Visible synthetic weather and market observation records retain provider, source type, geography, timestamp, validity, units and verification status.
+- Added explicit offline failure-state examples for stale data, unavailable providers, conflicting source values and withdrawn/superseded bulletins.
+- Failure-state examples instruct the interface to suppress current-condition claims, preserve source values and avoid fabricated substitutions or silent averaging.
+- Source candidates link to official portals; candidate status and permission limitations remain visible.
+- Page remains noindex/nofollow and is not included in production navigation or sitemap.
+
+### Acceptance test matrix
+
+| Test | Expected result | Status |
+|---|---|---|
+| Desktop header/footer shell | Same structure and brand assets as MUKUL homepage | Implemented; staging visual review required |
+| Mobile navigation | Menu opens/closes, ARIA state and labels update | Implemented; viewport review required |
+| English/Bangla selector | All labelled content changes without destroying nested markup | Implemented; manual browser test required |
+| Synthetic data disclosure | Warning visible; values marked synthetic/not live | Implemented |
+| Stale observation | Stale status; no current-action recommendation | Demonstrated |
+| Provider unavailable | Unavailable status; no substitution with invented/current-looking data | Demonstrated |
+| Conflicting observations | Conflict/review state; original records retained | Demonstrated |
+| Withdrawn bulletin | Withdrawn status and audit-trail requirement | Demonstrated |
+| External calls and secrets | No fetch/XHR/WebSocket, credentials or provider calls in static lab | Static source check passed |
+| Search indexing | noindex/nofollow and no production sitemap entry | Preserved |
+| Farm Records/calculators/models | No changes | Preserved by scope |
+| Live data rights | Provider access/reuse approval required | Not approved; intentionally blocked |
+
+### Pilot-readiness package
+A controlled pilot may proceed only after an accountable owner verifies exact provider datasets, terms/reuse permission, freshness thresholds, geographical granularity, units, technical access, privacy/security/cost controls and named agronomy reviewer. The pilot proposal must specify crop(s), geography, user group, success measures, human escalation, rollback and incident handling.
+
+### Remaining release gate — live integration
+No live provider integration is included. The public BMD/BAMIS/DAM portals do not, by themselves, prove a supported API, licence or permission to republish. Stage D remains blocked until provider-specific evidence and explicit release approval exist. Do not add API keys to this static page, and do not connect live services based solely on a general Phase 2 completion request.
+
+**Release classification:** Offline Phase 2 prototype/readiness deliverables complete for staging review; live integration is not authorised or represented as complete.
