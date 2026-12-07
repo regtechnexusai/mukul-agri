@@ -48,14 +48,17 @@ jobs:
           test -s _site/knowledge/weather-aware.html
           test -s _site/knowledge/responsible-ai.html
           test -s _site/knowledge/trusted-sources.html
+          test -s _site/knowledge/bangladesh-smart-agriculture.html
           grep -Fq '/knowledge/soil-fertilizer.html' _site/knowledge/index.html
           grep -Fq '/knowledge/weather-aware.html' _site/knowledge/index.html
           grep -Fq '/knowledge/responsible-ai.html' _site/knowledge/index.html
           grep -Fq '/knowledge/trusted-sources.html' _site/knowledge/index.html
+          grep -Fq '/knowledge/bangladesh-smart-agriculture.html' _site/knowledge/index.html
           grep -Fq 'https://mukulagri.com/knowledge/soil-fertilizer.html' _site/sitemap.xml
           grep -Fq 'https://mukulagri.com/knowledge/weather-aware.html' _site/sitemap.xml
           grep -Fq 'https://mukulagri.com/knowledge/responsible-ai.html' _site/sitemap.xml
           grep -Fq 'https://mukulagri.com/knowledge/trusted-sources.html' _site/sitemap.xml
+          grep -Fq 'https://mukulagri.com/knowledge/bangladesh-smart-agriculture.html' _site/sitemap.xml
           grep -Fq '/knowledge/responsible-ai.html' _site/index.html
           grep -Fq '/knowledge/trusted-sources.html' _site/index.html
           test -s _site/farm-records/index.html
