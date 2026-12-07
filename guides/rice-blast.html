@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,14 +24,14 @@ li{margin:8px 0}a{color:#176b45}.sources{padding:17px 20px;border:1px solid var(
 @media(max-width:600px){main{padding:16px 14px 44px}.hero{padding:20px}section.content h2{font-size:21px}}
 </style>
 </head>
-<body data-lang="en">
+<body data-lang="bn">
 <header class="site-header"><div class="header-inner">
 <a class="brand" href="/" aria-label="MUKUL Agriculture Hub home"><img class="brand-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub" width="400" height="132"></a>
 <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
 <nav class="main-nav" id="main-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/knowledge/">Learning guides</a><a href="/guides/">Crop guides</a><a href="/knowledge/trusted-sources.html">Trusted sources</a></nav>
 </div></header>
 <main>
-<div class="lang" aria-label="Language selection"><button type="button" data-lang-choice="en" aria-pressed="true">English</button><button type="button" data-lang-choice="bn" aria-pressed="false">বাংলা</button></div>
+<div class="lang" aria-label="Language selection"><button type="button" data-lang-choice="en" aria-pressed="false">English</button><button type="button" data-lang-choice="bn" aria-pressed="true">বাংলা</button></div>
 <section class="hero">
 <div class="eyebrow en">RICE · FIELD OBSERVATION · BANGLADESH</div><div class="eyebrow bn">ধান · মাঠ পর্যবেক্ষণ · বাংলাদেশ</div>
 <h1 class="en">Rice blast: an educational field guide</h1><h1 class="bn">ধানের ব্লাস্ট: শিক্ষামূলক মাঠ নির্দেশিকা</h1>
@@ -59,8 +59,8 @@ li{margin:8px 0}a{color:#176b45}.sources{padding:17px 20px;border:1px solid var(
 <div class="alert bn"><strong>দ্রুত স্থানীয় সহায়তা নিন:</strong> লক্ষণ দ্রুত ছড়ালে, শীষের গোড়া/গলা আক্রান্ত মনে হলে বা ফসলের উল্লেখযোগ্য ক্ষতির আশঙ্কা থাকলে কৃষি কর্মকর্তার সঙ্গে যোগাযোগ করুন অথবা কৃষি কল সেন্টারে কথা বলুন। AIS-এর সরকারি সিটিজেন চার্টারে ১৬১২৩ নম্বর, সেবার সময় ও কল চার্জ উল্লেখ আছে; কল করার আগে বর্তমান শর্ত যাচাই করুন।</div>
 <h2 class="en">5. Sources and verification</h2><h2 class="bn">৫. তথ্যসূত্র ও যাচাই</h2>
 <div class="sources"><ul>
-<li><a href="https://www.bamis.gov.bd/en/diseases/1/all/76/" target="_blank" rel="noopener noreferrer">Bangladesh Agro-Meteorological Information Service (BAMIS / DAE) — Rice disease information</a> <span class="meta">· portal reference; check update date and local applicability</span></li>
-<li><a href="https://brri.gov.bd/" target="_blank" rel="noopener noreferrer">Bangladesh Rice Research Institute (BRRI)</a> <span class="meta">· locate the current crop/variety-specific publication</span></li>
+<li><a href="https://riceprofile.brri.gov.bd/cultivation/disease" target="_blank" rel="noopener noreferrer">BRRI Rice Profile — Disease management library (includes a rice blast document)</a> <span class="meta">· select the specific current document and check its date and applicability</span></li>
+<li><a href="https://brri.gov.bd/pages/static-pages/6922dff0933eb65569e24bf8" target="_blank" rel="noopener noreferrer">BRRI — Major harmful rice diseases and management references</a> <span class="meta">· includes dated blast-related notices and publications</span></li>
 <li><a href="https://www.knowledgebank.irri.org/" target="_blank" rel="noopener noreferrer">IRRI Rice Knowledge Bank</a> <span class="meta">· international technical reference; check the specific topic and version</span></li>
 <li><a href="https://ais.gov.bd/pages/static-pages/6922dd33933eb65569e13e93" target="_blank" rel="noopener noreferrer">Agricultural Information Service (AIS) — Citizen Charter</a> <span class="meta">· 16123 service information; verify current hours/charges</span></li>
 <li><a href="https://apps.barc.gov.bd/fertilizer_recommendation/FRG%20English%2030.10.2024.pdf" target="_blank" rel="noopener noreferrer">BARC — Fertilizer Recommendation Guide 2024</a> <span class="meta">· fertilizer reference only; not a disease treatment guide</span></li>
@@ -75,7 +75,7 @@ li{margin:8px 0}a{color:#176b45}.sources{padding:17px 20px;border:1px solid var(
  var body=document.body,buttons=document.querySelectorAll("[data-lang-choice]");
  function apply(lang){lang=lang==="bn"?"bn":"en";body.setAttribute("data-lang",lang);document.documentElement.lang=lang;buttons.forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-lang-choice")===lang));});try{localStorage.setItem("mukul-language",lang);}catch(e){}}
  buttons.forEach(function(b){b.addEventListener("click",function(){apply(b.getAttribute("data-lang-choice"));});});
- var saved=null;try{saved=localStorage.getItem("mukul-language");}catch(e){}apply(saved||"en");
+ var saved=null;try{saved=localStorage.getItem("mukul-language");}catch(e){}apply(saved||"bn");
  var menu=document.querySelector(".menu-toggle"),nav=document.getElementById("main-nav");
  if(menu&&nav)menu.addEventListener("click",function(){var open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close menu":"Open menu");});
 })();
