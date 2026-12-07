@@ -54,6 +54,14 @@ jobs:
           grep -Fq 'DEMO-WX-001' _site/phase-2-lab/index.html
           grep -Fq 'DEMO-MKT-001' _site/phase-2-lab/index.html
           grep -Fq 'noindex,nofollow' _site/phase-2-lab/index.html
+          grep -Fq 'class="site-footer mukul-global-footer"' _site/phase-2-lab/index.html
+          grep -Fq 'class="brand-logo"' _site/phase-2-lab/index.html
+          grep -Fq 'id="main-nav"' _site/phase-2-lab/index.html
+          grep -Fq 'id="language"' _site/phase-2-lab/index.html
+          grep -Fq 'STALE · SAMPLE' _site/phase-2-lab/index.html
+          grep -Fq 'MISSING · SAMPLE' _site/phase-2-lab/index.html
+          grep -Fq 'CONFLICT · SAMPLE' _site/phase-2-lab/index.html
+          grep -Fq 'WITHDRAWN · SAMPLE' _site/phase-2-lab/index.html
           ! grep -Eq 'fetch[[:space:]]*\(|XMLHttpRequest|WebSocket' _site/phase-2-lab/index.html
           grep -Fq 'data-en="Eleven practical learning paths"' _site/knowledge/index.html
           grep -Fq 'data-bn="এগারোটি ব্যবহারিক শেখার পথ"' _site/knowledge/index.html
