@@ -50,6 +50,7 @@
 
   var speaking = false;
   var activeLanguage = language();
+  var utteranceSequence = 0;
 
   function label() {
     var lang = language();
@@ -64,6 +65,7 @@
   }
 
   function stopReading(showMessage) {
+    utteranceSequence += 1;
     if (speech && typeof speech.cancel === 'function') speech.cancel();
     speaking = false;
     label();
@@ -80,7 +82,7 @@
       if (!node.classList.contains(lang)) node.remove();
     });
 
-    return (clone.innerText || clone.textContent || '').replace(/\s+/g, ' ').trim();
+    return (clone.innerText || clone.textContent || '').replace(/\\s+/g, ' ').trim();
   }
 
   function startReading() {
@@ -102,17 +104,21 @@
     utterance.pitch = 1;
 
     var voices = typeof speech.getVoices === 'function' ? speech.getVoices() : [];
+    if (!Array.isArray(voices)) voices = [];
     var voice = voices.find(function (item) {
       return (item.lang || '').toLowerCase().indexOf(lang) === 0;
     });
     if (voice) utterance.voice = voice;
 
+    var sequence = ++utteranceSequence;
     utterance.onend = function () {
+      if (sequence !== utteranceSequence) return;
       speaking = false;
       label();
       message('Finished reading this guide.', 'এই নির্দেশিকাটি পড়া শেষ হয়েছে।');
     };
     utterance.onerror = function () {
+      if (sequence !== utteranceSequence) return;
       speaking = false;
       label();
       message('Audio playback could not continue. Check your device speech settings.', 'অডিও চালানো যায়নি। ডিভাইসের স্পিচ সেটিংস পরীক্ষা করুন।');
@@ -147,16 +153,18 @@
   }
 
   label();
-  var observer = new MutationObserver(function () {
-    var nextLanguage = language();
-    if (nextLanguage !== activeLanguage) {
-      activeLanguage = nextLanguage;
-      if (speaking) stopReading(false);
-      label();
-      message('Language changed. Press Listen to hear this guide in the selected language.', 'ভাষা পরিবর্তিত হয়েছে। নির্বাচিত ভাষায় শুনতে নির্দেশিকা শুনুন চাপুন।');
-    }
-  });
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  if (document.body) observer.observe(document.body, { attributes: true, attributeFilter: ['data-lang'] });
+  if (typeof MutationObserver === 'function') {
+    var observer = new MutationObserver(function () {
+      var nextLanguage = language();
+      if (nextLanguage !== activeLanguage) {
+        activeLanguage = nextLanguage;
+        if (speaking) stopReading(false);
+        label();
+        message('Language changed. Press Listen to hear this guide in the selected language.', 'ভাষা পরিবর্তিত হয়েছে। নির্বাচিত ভাষায় শুনতে নির্দেশিকা শুনুন চাপুন।');
+      }
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    if (document.body) observer.observe(document.body, { attributes: true, attributeFilter: ['data-lang'] });
+  }
   window.addEventListener('pagehide', function () { if (speaking) stopReading(false); });
 })();
