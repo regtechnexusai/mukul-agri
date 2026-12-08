@@ -33,7 +33,14 @@ jobs:
           cp robots.txt sitemap.xml _site/
           test -s _site/robots.txt
           test -s _site/sitemap.xml
-          cp -R farm-records international institutional-finance knowledge vision-module ecosystem _site/
+          cp -R farm-records international institutional-finance knowledge vision-module ecosystem guides about _site/
+          test -s _site/index.html
+          test -s _site/guides/index.html
+          test -s _site/guides/rice-blast.html
+          test -s _site/guides/rice-bacterial-leaf-blight.html
+          test -s _site/guides/rice-brown-spot.html
+          test -s _site/guides/rice-tungro.html
+          test -s _site/about/editorial-policy.html
           rm -f _site/international/README.md
           test -s _site/ecosystem/index.html
           test -s _site/ecosystem/buyer-seller.html
