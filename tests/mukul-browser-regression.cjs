@@ -1,4 +1,5 @@
 'use strict';
+// Baseline suite: execute against the unchanged main branch before product enhancements.
 
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
