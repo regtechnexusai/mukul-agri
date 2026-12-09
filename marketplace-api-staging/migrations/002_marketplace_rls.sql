@@ -35,6 +35,17 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO marketplace_app;
 -- Remove broad UPDATE privileges and grant only ordinary user-editable fields.
 -- Role, verification, account/seller/listing/order status and approval timestamps
 -- must be changed only by separately reviewed administrative workflows.
+REVOKE INSERT ON marketplace_accounts FROM marketplace_app;
+REVOKE INSERT ON marketplace_reviews, marketplace_listing_reviews FROM marketplace_app;
+REVOKE INSERT ON marketplace_orders FROM marketplace_app;
+REVOKE UPDATE ON marketplace_orders, marketplace_order_events FROM marketplace_app;
+REVOKE INSERT ON marketplace_order_events FROM marketplace_app;
+
+GRANT INSERT (account_id, buyer_type, district_code, organization_name)
+  ON marketplace_buyer_profiles TO marketplace_app;
+GRANT INSERT (account_id, seller_type, legal_or_trading_name, district_code)
+  ON marketplace_seller_profiles TO marketplace_app;
+
 REVOKE UPDATE ON
   marketplace_accounts,
   marketplace_buyer_profiles,
@@ -167,7 +178,7 @@ CREATE POLICY rfqs_buyer_or_staff_read ON marketplace_rfqs
   USING (buyer_account_id = marketplace_current_account_id() OR marketplace_is_staff());
 CREATE POLICY rfqs_buyer_insert ON marketplace_rfqs
   FOR INSERT TO marketplace_app
-  WITH CHECK (buyer_account_id = marketplace_current_account_id());
+  WITH CHECK (buyer_account_id = marketplace_current_account_id() AND status = 'draft');
 CREATE POLICY rfqs_buyer_update_draft_or_staff ON marketplace_rfqs
   FOR UPDATE TO marketplace_app
   USING (
@@ -235,7 +246,7 @@ CREATE POLICY orders_parties_or_staff_read ON marketplace_orders
   );
 CREATE POLICY orders_buyer_or_staff_insert ON marketplace_orders
   FOR INSERT TO marketplace_app
-  WITH CHECK (buyer_account_id = marketplace_current_account_id() OR marketplace_is_staff());
+  WITH CHECK ((buyer_account_id = marketplace_current_account_id() AND order_status = 'confirmed') OR marketplace_is_staff());
 CREATE POLICY orders_parties_or_staff_update ON marketplace_orders
   FOR UPDATE TO marketplace_app
   USING (
