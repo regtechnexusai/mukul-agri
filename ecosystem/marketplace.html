@@ -60,6 +60,25 @@
 }
 @media(max-width:390px){.sell-link{padding:11px 10px;font-size:11px}.nav{gap:3px}.nav a{font-size:10px}.footer-grid{grid-template-columns:minmax(0,1fr)}.footer-brand{grid-column:auto}}
 
+
+/* Browser-only workflow previews: no network, account, storage or submission. */
+.workflow-lab{margin:0 0 34px;padding:24px;border:1px solid var(--line);border-radius:20px;background:#f8fbf6}
+.workflow-lab>h2{margin:0;color:var(--g);font-size:24px}.workflow-intro{margin:6px 0 18px;color:var(--muted);font-size:12px}
+.workflow-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.workflow-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px}
+.workflow-card h3{margin:0 0 5px;color:var(--g);font-size:17px}.workflow-card>p{margin:0 0 14px;color:var(--muted);font-size:11px}
+.workflow-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.workflow-form label{display:flex;flex-direction:column;gap:5px;color:#45594d;font-size:11px;font-weight:750}
+.workflow-form label.full{grid-column:1/-1}
+.workflow-form input,.workflow-form select,.workflow-form textarea{width:100%;min-width:0;border:1px solid #d8e3d9;border-radius:8px;padding:10px;background:#fff;color:var(--ink);font:inherit;font-weight:400}
+.workflow-form textarea{min-height:72px;resize:vertical}
+.workflow-form button{grid-column:1/-1;border:0;border-radius:9px;padding:11px 14px;background:var(--g);color:#fff;font-weight:800;cursor:pointer}
+.workflow-result{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#eff7e9;border:1px solid #d3e5d0;color:#355544;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.workflow-result.visible{display:block}
+.workflow-safety{margin:14px 0 0;color:#6d6246;font-size:11px}
+@media(max-width:650px){.workflow-lab{padding:16px}.workflow-grid{grid-template-columns:1fr}.workflow-form{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.workflow-form{grid-template-columns:1fr}.workflow-form label.full,.workflow-form button{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -87,6 +106,45 @@
 <article class="product" data-cat="services" data-type="wholesale" data-price="0" data-search="cold storage post harvest service logistics"><div class="product-visual">📦<span class="demo-tag">Demo listing</span></div><div class="product-body"><h3>Cold storage service · concept</h3><p class="meta">Agri services · Service example</p><div class="price">Request details <span class="unit">· no live quote</span></div><div class="product-foot"><span class="origin">📍 Location not specified</span><button class="detail" data-name="Cold storage service · concept" data-info="Service-category example only. No facility, capacity, availability, location or service provider is represented.">View details</button></div></div></article>
 </div><div class="empty" id="emptyState">No example listings match these filters. Try another category or search term.</div>
 </div></div>
+
+<section class="workflow-lab" aria-labelledby="workflowTitle">
+ <h2 id="workflowTitle">Try the marketplace workflows</h2>
+ <p class="workflow-intro">Explore how a buyer request or seller product draft could look. These are local previews only—not live forms.</p>
+ <div class="workflow-grid">
+  <article class="workflow-card">
+   <h3>Buyer sourcing request · Preview</h3>
+   <p>Build a sample requirement to understand the information a buyer may need to specify.</p>
+   <form class="workflow-form" id="buyerPreviewForm">
+    <label>Commodity or product<input name="commodity" required maxlength="70" placeholder="e.g. Potato"></label>
+    <label>Quantity<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 5"></label>
+    <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option></select></label>
+    <label>Destination district<select name="district"><option value="">Select district</option><option>Dhaka</option><option>Chattogram</option><option>Jashore</option><option>Bogura</option><option>Rajshahi</option><option>Rangpur</option><option>Other / to be agreed</option></select></label>
+    <label>Required grade / specification<input name="grade" maxlength="90" placeholder="e.g. size, variety, quality"></label>
+    <label>Required by<input name="date" type="date"></label>
+    <label class="full">Additional requirement<textarea name="notes" maxlength="240" placeholder="Packaging, delivery or handling preferences"></textarea></label>
+    <button type="submit">Generate sample request preview</button>
+   </form>
+   <div class="workflow-result" id="buyerPreviewResult" aria-live="polite"></div>
+  </article>
+  <article class="workflow-card">
+   <h3>Seller product draft · Preview</h3>
+   <p>See the basic information a future seller listing could contain before any verification or approval.</p>
+   <form class="workflow-form" id="sellerPreviewForm">
+    <label>Product name<input name="product" required maxlength="70" placeholder="e.g. Fresh potato"></label>
+    <label>Category<select name="category"><option>Grains & pulses</option><option>Fresh produce</option><option>Seeds & inputs</option><option>Machinery</option><option>Agri services</option></select></label>
+    <label>Available quantity<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 2"></label>
+    <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option><option>Units</option></select></label>
+    <label>District<select name="district"><option value="">Select district</option><option>Dhaka</option><option>Chattogram</option><option>Jashore</option><option>Bogura</option><option>Rajshahi</option><option>Rangpur</option><option>Other / to be agreed</option></select></label>
+    <label>Availability<select name="availability"><option>Ready / current stock</option><option>Upcoming harvest</option><option>Seasonal availability</option><option>To be confirmed</option></select></label>
+    <label class="full">Product details<textarea name="details" maxlength="240" placeholder="Variety, grade, packaging or other relevant details"></textarea></label>
+    <button type="submit">Generate sample listing preview</button>
+   </form>
+   <div class="workflow-result" id="sellerPreviewResult" aria-live="polite"></div>
+  </article>
+ </div>
+ <p class="workflow-safety">Privacy boundary: entries remain in this page's current browser session and are not sent, saved, uploaded, or shared. Refreshing or closing the page clears them. Do not enter personal, financial or confidential information.</p>
+</section>
+
 <div class="split-cta"><article class="cta" id="seller"><h3>Are you a farmer or seller?</h3><p>In a future release, sellers could present product details, quantities, location, harvest timing and supporting evidence through a reviewed seller profile.</p><button class="preview-btn" data-title="Seller journey preview" data-info="Future concept: seller registration, identity and business checks, product specification, evidence review and listing approval. No seller registration is active in this demo.">Preview seller journey</button></article><article class="cta"><h3>Buying for a business?</h3><p>A buyer could describe the commodity, grade, quantity, delivery point and required date to receive structured supplier quotations.</p><button class="preview-btn" data-title="Buyer sourcing preview" data-info="Future concept: a buyer request (RFQ), specification review, supplier matching and comparison of quotations. No RFQ is submitted and no supplier is contacted in this demo.">Preview buyer journey</button></article></div>
 <div class="notice"><strong>Important · Concept demo only</strong><p>All product cards, prices, locations and seller references on this page are synthetic examples for interface demonstration. They are not real offers, market prices, available stock or verified sellers. MUKUL does not currently accept seller registrations, publish real listings, connect buyers and sellers, process enquiries, place orders, arrange delivery or accept payments.</p><p lang="bn">এই পৃষ্ঠার সব পণ্য, মূল্য, অবস্থান ও বিক্রেতার তথ্য কেবল নমুনা—বাস্তব অফার, বাজারদর, মজুত বা যাচাইকৃত বিক্রেতা নয়। MUKUL বর্তমানে বিক্রেতা নিবন্ধন, বাস্তব পণ্য তালিকা, ক্রেতা-বিক্রেতা সংযোগ, অর্ডার, ডেলিভারি বা পেমেন্ট পরিচালনা করে না।</p></div>
 <p class="footnote">Design reference: marketplace discovery and category navigation inspired by common Amazon-style retail browsing; supplier discovery, structured buyer requests and supplier due-diligence concepts informed by Alibaba.com. MUKUL is an independent concept and is not affiliated with either company.</p>
@@ -118,6 +176,28 @@ document.querySelectorAll('input[name="type"]').forEach(x=>x.addEventListener('c
 document.getElementById('searchBtn').addEventListener('click',update);search.addEventListener('input',update);
 document.getElementById('clearFilters').addEventListener('click',()=>{activeCat='all';activeType='all';search.value='';document.querySelector('input[name="category"][value="all"]').checked=true;document.querySelector('input[name="type"][value="all"]').checked=true;document.querySelectorAll('.quickcat').forEach(b=>b.classList.toggle('active',b.dataset.cat==='all'));update();});
 document.getElementById('sortSelect').addEventListener('change',e=>{const sorted=[...cards].sort((a,b)=>e.target.value==='low'?Number(a.dataset.price)-Number(b.dataset.price):e.target.value==='high'?Number(b.dataset.price)-Number(a.dataset.price):cards.indexOf(a)-cards.indexOf(b));sorted.forEach(c=>grid.appendChild(c));});
+
+function bindLocalPreview(formId,resultId,titleText,fields){
+ const form=document.getElementById(formId),result=document.getElementById(resultId);
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const data=new FormData(form);
+  const lines=[titleText];
+  fields.forEach(([key,label])=>{const value=String(data.get(key)||'').trim();if(value)lines.push(label+': '+value);});
+  lines.push('DEMO PREVIEW ONLY — not submitted, saved, verified or shared.');
+  result.textContent=lines.join('\n');
+  result.classList.add('visible');
+ });
+ form.addEventListener('input',()=>{result.classList.remove('visible');});
+ form.addEventListener('change',()=>{result.classList.remove('visible');});
+}
+bindLocalPreview('buyerPreviewForm','buyerPreviewResult','Sample buyer sourcing request',[
+ ['commodity','Product'],['quantity','Quantity'],['unit','Unit'],['district','Destination'],['grade','Specification'],['date','Required by'],['notes','Additional requirement']
+]);
+bindLocalPreview('sellerPreviewForm','sellerPreviewResult','Sample seller product draft',[
+ ['product','Product'],['category','Category'],['quantity','Quantity'],['unit','Unit'],['district','District'],['availability','Availability'],['details','Product details']
+]);
+
 const modal=document.getElementById('infoModal'),title=document.getElementById('modalTitle'),info=document.getElementById('modalInfo');
 function openModal(t,i){title.textContent=t;info.textContent=i;modal.classList.add('open');document.getElementById('modalClose').focus();}
 function closeModal(){modal.classList.remove('open');}
