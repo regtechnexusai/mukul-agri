@@ -149,7 +149,7 @@ jobs:
                WHERE schemaname = 'public'
                  AND tablename = 'marketplace_order_events'
                  AND policyname = 'order_events_party_or_staff_insert'
-                 AND qual LIKE '%marketplace_orders%'
+                 AND (COALESCE(qual, '') || COALESCE(with_check, '')) LIKE '%marketplace_orders%'
             ) THEN
               RAISE EXCEPTION 'Order-event INSERT must enforce order-party ownership';
             END IF;
