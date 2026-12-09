@@ -256,3 +256,6 @@ jobs:
             END IF;
           END $$;
           SQL
+
+      - name: Test atomic OTP verification against disposable PostgreSQL
+        run: python -m pytest -q integration/auth_repository_integration.py
