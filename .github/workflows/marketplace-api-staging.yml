@@ -110,61 +110,61 @@ jobs:
           psql -v ON_ERROR_STOP=1 <<'SQL'
           DO $
           DECLARE
-            buyer_id UUID;
-            other_buyer_id UUID;
-            seller_id UUID;
-            other_seller_id UUID;
-            rfq_id UUID;
-            quotation_id UUID;
-            rejected BOOLEAN;
+            v_buyer_id UUID;
+            v_other_buyer_id UUID;
+            v_seller_id UUID;
+            v_other_seller_id UUID;
+            v_rfq_id UUID;
+            v_quotation_id UUID;
+            v_rejected BOOLEAN;
           BEGIN
             INSERT INTO marketplace_accounts (account_role, display_name, mobile_e164)
             VALUES ('buyer', 'Test buyer', '+8801700000001')
-            RETURNING account_id INTO buyer_id;
+            RETURNING account_id INTO v_buyer_id;
 
             INSERT INTO marketplace_accounts (account_role, display_name, mobile_e164)
             VALUES ('buyer', 'Other buyer', '+8801700000002')
-            RETURNING account_id INTO other_buyer_id;
+            RETURNING account_id INTO v_other_buyer_id;
 
             INSERT INTO marketplace_accounts (account_role, display_name, mobile_e164)
             VALUES ('seller', 'Test seller', '+8801700000003')
-            RETURNING account_id INTO seller_id;
+            RETURNING account_id INTO v_seller_id;
 
             INSERT INTO marketplace_accounts (account_role, display_name, mobile_e164)
             VALUES ('seller', 'Other seller', '+8801700000004')
-            RETURNING account_id INTO other_seller_id;
+            RETURNING account_id INTO v_other_seller_id;
 
             INSERT INTO marketplace_rfqs (buyer_account_id, district_code)
-            VALUES (buyer_id, 'DHK')
-            RETURNING rfq_id INTO rfq_id;
+            VALUES (v_buyer_id, 'DHK')
+            RETURNING v_rfq_id INTO v_rfq_id;
 
             INSERT INTO marketplace_quotations
-              (rfq_id, seller_account_id, total_amount_bdt)
-            VALUES (rfq_id, seller_id, 1000)
-            RETURNING quotation_id INTO quotation_id;
+              (v_rfq_id, seller_account_id, total_amount_bdt)
+            VALUES (v_rfq_id, v_seller_id, 1000)
+            RETURNING v_quotation_id INTO v_quotation_id;
 
-            rejected := FALSE;
+            v_rejected := FALSE;
             BEGIN
               INSERT INTO marketplace_orders
-                (rfq_id, quotation_id, buyer_account_id, seller_account_id, agreed_amount_bdt)
-              VALUES (rfq_id, quotation_id, other_buyer_id, seller_id, 1000);
+                (v_rfq_id, v_quotation_id, buyer_account_id, seller_account_id, agreed_amount_bdt)
+              VALUES (v_rfq_id, v_quotation_id, v_other_buyer_id, v_seller_id, 1000);
             EXCEPTION WHEN foreign_key_violation THEN
-              rejected := TRUE;
+              v_rejected := TRUE;
             END;
-            IF NOT rejected THEN
-              RAISE EXCEPTION 'Mismatched buyer/RFQ order was not rejected';
+            IF NOT v_rejected THEN
+              RAISE EXCEPTION 'Mismatched buyer/RFQ order was not v_rejected';
             END IF;
 
-            rejected := FALSE;
+            v_rejected := FALSE;
             BEGIN
               INSERT INTO marketplace_orders
-                (rfq_id, quotation_id, buyer_account_id, seller_account_id, agreed_amount_bdt)
-              VALUES (rfq_id, quotation_id, buyer_id, other_seller_id, 1000);
+                (v_rfq_id, v_quotation_id, buyer_account_id, seller_account_id, agreed_amount_bdt)
+              VALUES (v_rfq_id, v_quotation_id, v_buyer_id, v_other_seller_id, 1000);
             EXCEPTION WHEN foreign_key_violation THEN
-              rejected := TRUE;
+              v_rejected := TRUE;
             END;
-            IF NOT rejected THEN
-              RAISE EXCEPTION 'Mismatched seller/quotation order was not rejected';
+            IF NOT v_rejected THEN
+              RAISE EXCEPTION 'Mismatched seller/quotation order was not v_rejected';
             END IF;
           END $;
           SQL
