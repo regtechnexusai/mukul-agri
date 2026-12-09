@@ -133,7 +133,27 @@ jobs:
             IF has_column_privilege(current_user, 'marketplace_accounts', 'account_status', 'UPDATE') THEN
               RAISE EXCEPTION 'Application role must not update account_status';
             END IF;
-          END $$;
+            IF marketplace_is_staff() THEN
+              RAISE EXCEPTION 'Application role spoofed staff access through a session setting';
+            END IF;
+            IF EXISTS (
+              SELECT 1 FROM pg_policies
+               WHERE schemaname = 'public'
+                 AND tablename = 'marketplace_quotations'
+                 AND policyname = 'quotations_seller_insert'
+            ) THEN
+              RAISE EXCEPTION 'Seller quotation INSERT must remain disabled until RFQ matching exists';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_policies
+               WHERE schemaname = 'public'
+                 AND tablename = 'marketplace_order_events'
+                 AND policyname = 'order_events_party_or_staff_insert'
+                 AND qual LIKE '%marketplace_orders%'
+            ) THEN
+              RAISE EXCEPTION 'Order-event INSERT must enforce order-party ownership';
+            END IF;
+          END $;
 
           RESET ROLE;
           SQL
