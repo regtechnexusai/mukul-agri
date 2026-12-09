@@ -212,13 +212,23 @@ def test_session_tokens_are_not_stored_in_plaintext():
 
 
 
-def test_session_rotation_revokes_old_and_issues_new_session():
+def test_session_rotation_revokes_old_and_preserves_absolute_expiry():
     account_id = _active_account()
     sessions = PostgresSessionRepository(_connect)
     old = sessions.create(account_id)
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT absolute_expires_at FROM marketplace_auth_sessions WHERE session_id = %s",
+                (old.session_id,),
+            )
+            original_absolute_expiry = cur.fetchone()[0]
+
     replacement = sessions.rotate(old.session_token)
     assert replacement is not None
     assert replacement.session_token != old.session_token
+    assert replacement.absolute_expires_at == original_absolute_expiry
+    assert replacement.idle_expires_at <= original_absolute_expiry
 
     old_status, _ = sessions.authenticate(old.session_token)
     new_status, principal = sessions.authenticate(replacement.session_token)
