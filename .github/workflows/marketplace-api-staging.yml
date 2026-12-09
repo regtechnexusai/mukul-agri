@@ -220,3 +220,39 @@ jobs:
             END IF;
           END $$;
           SQL
+
+      - name: Apply authentication schema to disposable PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f migrations/003_marketplace_auth.sql
+      - name: Assert authentication storage boundaries
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF to_regclass('public.marketplace_auth_challenges') IS NULL
+               OR to_regclass('public.marketplace_auth_sessions') IS NULL THEN
+              RAISE EXCEPTION 'Authentication persistence tables missing';
+            END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles
+                           WHERE rolname = 'marketplace_auth_service'
+                             AND rolcanlogin = FALSE
+                             AND rolbypassrls = FALSE) THEN
+              RAISE EXCEPTION 'Authentication service role must be NOLOGIN and NOBYPASSRLS';
+            END IF;
+            IF has_table_privilege('marketplace_app',
+                 'marketplace_auth_challenges', 'SELECT')
+               OR has_table_privilege('marketplace_app',
+                 'marketplace_auth_sessions', 'SELECT') THEN
+              RAISE EXCEPTION 'Ordinary marketplace role must not read auth secrets/sessions';
+            END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_policies
+                           WHERE schemaname = 'public'
+                             AND tablename = 'marketplace_auth_challenges'
+                             AND policyname = 'auth_challenge_service_only')
+               OR NOT EXISTS (SELECT 1 FROM pg_policies
+                           WHERE schemaname = 'public'
+                             AND tablename = 'marketplace_auth_sessions'
+                             AND policyname = 'auth_session_service_only') THEN
+              RAISE EXCEPTION 'Authentication service RLS policies missing';
+            END IF;
+          END $$;
+          SQL
