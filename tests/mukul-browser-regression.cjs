@@ -21,6 +21,8 @@ const routes = [
   '/phase-2-lab/weather-intelligence.html',
   '/farm-records/',
   '/ecosystem/marketplace.html',
+  '/ecosystem/marketplace-register.html',
+  '/ecosystem/buyer-seller.html',
 ];
 const voiceRoutes = [
   '/knowledge/bangladesh-smart-agriculture.html',
@@ -132,6 +134,42 @@ const voiceRoutes = [
 
     await button.click();
     await page.waitForFunction(() => document.querySelector('[data-mukul-voice-control] button')?.getAttribute('aria-pressed') === 'false');
+    await page.close();
+  }
+
+
+
+  // Marketplace readiness pages must remain informational and must not collect data.
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    page.on('pageerror', error => failures.push('marketplace-register page error: ' + error.message));
+    const response = await page.goto(base + '/ecosystem/marketplace-register.html', { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), 'Marketplace registration page did not load');
+    assert.match(await page.title(), /MUKUL Agri Market/i);
+    assert.match(await page.locator('body').innerText(), /not yet accepting submissions/i);
+    assert.match(await page.locator('body').innerText(), /no personal information is collected or transmitted/i);
+    const disabledFields = page.locator('.fields input:disabled, .fields select:disabled, .fields textarea:disabled');
+    assert.ok(await disabledFields.count() >= 8, 'Registration preview fields should remain disabled');
+    const forms = page.locator('form');
+    assert.equal(await forms.count(), 0, 'Registration preview must not expose a submitting form');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 1, 'Marketplace registration page has mobile horizontal overflow');
+    await page.close();
+  }
+
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    page.on('pageerror', error => failures.push('buyer-seller page error: ' + error.message));
+    const response = await page.goto(base + '/ecosystem/buyer-seller.html', { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), 'Buyer/seller information page did not load');
+    assert.match(await page.title(), /Buyer & Seller Information/i);
+    const body = await page.locator('body').innerText();
+    assert.match(body, /does not introduce buyers to sellers or verify counterparties/i);
+    assert.match(body, /does not currently verify sellers or buyers/i);
+    assert.match(body, /Do not transfer money/i);
+    assert.ok(await page.locator('#verification').count() === 1, 'Counterparty verification guidance section missing');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 1, 'Buyer/seller guide has mobile horizontal overflow');
     await page.close();
   }
 
