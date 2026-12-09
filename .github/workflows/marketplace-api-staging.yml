@@ -257,5 +257,7 @@ jobs:
           END $$;
           SQL
 
-      - name: Test atomic OTP verification against disposable PostgreSQL
+      - name: Apply OTP rate-limit schema to disposable PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f migrations/004_marketplace_auth_rate_limits.sql
+      - name: Test transactional OTP issuance and verification against disposable PostgreSQL
         run: python -m pytest -q integration/auth_repository_integration.py
