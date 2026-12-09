@@ -6,7 +6,10 @@ import psycopg
 import pytest
 
 from app.auth_core import OTPPurpose, otp_digest
-from app.auth_repository import PostgresOTPRepository, VerificationResult
+from app.auth_repository import (
+    IssueResult, PostgresOTPChallengeIssuer, PostgresOTPRepository,
+    VerificationResult,
+)
 
 
 pytestmark = pytest.mark.skipif(
@@ -64,3 +67,81 @@ def test_purpose_mismatch_does_not_consume_challenge():
     repo = _repo()
     assert repo.verify(challenge_id, OTPPurpose.REGISTRATION, "123456") == VerificationResult.INVALID
     assert repo.verify(challenge_id, OTPPurpose.SIGN_IN, "123456") == VerificationResult.VERIFIED
+
+
+
+def _issuer():
+    return PostgresOTPChallengeIssuer(
+        _connect,
+        lambda version: _SECRET if version == "ci-v1" else None,
+        b"ci-only-phone-rate-key-32-bytes!!",
+        "ci-v1",
+    )
+
+
+def test_challenge_issue_persists_only_keyed_phone_and_enforces_cooldown():
+    phone = "+88017" + str(uuid.uuid4().int % 100_000_000).zfill(8)
+    issuer = _issuer()
+    result, challenge = issuer.issue(phone, OTPPurpose.SIGN_IN)
+    assert result == IssueResult.ISSUED
+    assert challenge is not None and len(challenge.code) == 6
+
+    result, duplicate = issuer.issue(phone, OTPPurpose.SIGN_IN)
+    assert result == IssueResult.COOLDOWN
+    assert duplicate is None
+
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT count(*) FROM marketplace_auth_send_limits WHERE octet_length(phone_hmac) = 32"
+            )
+            assert cur.fetchone()[0] >= 1
+
+
+def test_challenge_issue_enforces_three_sends_per_rolling_30_minutes():
+    phone = "+88018" + str(uuid.uuid4().int % 100_000_000).zfill(8)
+    issuer = _issuer()
+    result, first = issuer.issue(phone, OTPPurpose.REGISTRATION)
+    assert result == IssueResult.ISSUED
+
+    # Advance only this synthetic phone's stored timestamps to just beyond
+    # the resend cooldown while keeping them inside the 30-minute window.
+    for _ in range(2):
+        with _connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE marketplace_auth_send_limits
+                       SET sent_at = ARRAY(
+                         SELECT value - INTERVAL '61 seconds'
+                           FROM unnest(sent_at) AS value
+                       )
+                     WHERE phone_hmac = %s
+                    """,
+                    (__import__("hmac").new(
+                        b"ci-only-phone-rate-key-32-bytes!!",
+                        phone.encode(), __import__("hashlib").sha256
+                    ).digest(),),
+                )
+        result, _ = issuer.issue(phone, OTPPurpose.REGISTRATION)
+        assert result == IssueResult.ISSUED
+
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE marketplace_auth_send_limits
+                   SET sent_at = ARRAY(
+                     SELECT value - INTERVAL '61 seconds'
+                       FROM unnest(sent_at) AS value
+                   )
+                 WHERE phone_hmac = %s
+                """,
+                (__import__("hmac").new(
+                    b"ci-only-phone-rate-key-32-bytes!!",
+                    phone.encode(), __import__("hashlib").sha256
+                ).digest(),),
+            )
+    result, blocked = issuer.issue(phone, OTPPurpose.REGISTRATION)
+    assert result == IssueResult.LIMIT_30M
+    assert blocked is None
