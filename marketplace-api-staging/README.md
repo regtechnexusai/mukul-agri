@@ -54,3 +54,16 @@ Only after written provider approval and seller onboarding:
 5. Implement idempotent payment attempts, reconciliation, refund/dispute controls and tests.
 6. Complete privacy, security, operational and legal reviews.
 7. Obtain separate approval before any production deployment or live payment activation.
+
+
+## Running migrations on Render Free without Shell
+
+Render Free compute does not provide Shell or One-Off Jobs. This repository includes a manual GitHub Actions workflow at **Actions → MUKUL staging database migrations**.
+
+1. In GitHub repository Settings → Secrets and variables → Actions, create the repository secret `MUKUL_STAGING_DATABASE_URL`.
+2. Copy the **Internal Database URL** from the dedicated `mukul-marketplace-free-db` Render PostgreSQL service directly into that secret. Do not put it in source code, workflow inputs, issues, or chat.
+3. In GitHub Actions, select **MUKUL staging database migrations** → **Run workflow** → choose `check`.
+4. Review the output. Only if the check succeeds and the target is confirmed as the dedicated MUKUL staging database, run the workflow again with `apply`.
+5. Confirm all four migrations are recorded as applied in the workflow log. The workflow never prints the database URL.
+
+The workflow is manual-only, serializes runs, defaults to read-only `check`, and does not run during deploys. It does not enable payments or authentication routes. Never use a production or unrelated database URL.
