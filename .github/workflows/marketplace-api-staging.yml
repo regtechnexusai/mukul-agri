@@ -95,12 +95,13 @@ jobs:
               SELECT count(*) FROM pg_constraint
                WHERE conrelid = 'marketplace_orders'::regclass
                  AND contype = 'f'
-                 AND confrelid IN (
-                   'marketplace_rfqs'::regclass,
-                   'marketplace_quotations'::regclass
+                 AND (
+                   (confrelid = 'marketplace_rfqs'::regclass AND cardinality(conkey) = 2)
+                   OR
+                   (confrelid = 'marketplace_quotations'::regclass AND cardinality(conkey) = 3)
                  )
             ) <> 2 THEN
-              RAISE EXCEPTION 'Order buyer/RFQ and seller/quotation consistency constraints missing';
+              RAISE EXCEPTION 'Composite order buyer/RFQ and seller/quotation consistency constraints missing';
             END IF;
           END $$;
           SQL
