@@ -91,7 +91,7 @@
 
   // Android speech engines can stop on long utterances. Queue short sentence-sized parts.
   function splitForSpeech(value) {
-    var sentences = value.match(/[^.!?।]+[.!?।]*/g) || [value];
+    var sentences = value.match(/[^.!?।]+(?:\.(?=\d)[^.!?।]*)*[.!?।]*/g) || [value];
     var chunks = [];
     sentences.forEach(function (sentence) {
       var part = sentence.trim();
