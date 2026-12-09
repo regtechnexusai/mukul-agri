@@ -10,7 +10,7 @@ from enum import Enum
 from typing import Callable
 from uuid import UUID
 
-from .auth_core import OTPPurpose, otp_digest
+from .auth_core import OTPPurpose, verify_otp_digest
 
 
 class VerificationResult(str, Enum):
@@ -102,9 +102,8 @@ class PostgresOTPRepository:
                 secret = self._key_resolver(key_version)
                 valid = False
                 if secret is not None:
-                    valid = (
-                        created_at <= expires_at
-                        and otp_digest(secret, str(row_id), purpose, code) == expected
+                    valid = verify_otp_digest(
+                        secret, str(row_id), purpose, code, expected
                     )
 
                 if valid:
