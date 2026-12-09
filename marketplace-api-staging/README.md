@@ -18,6 +18,9 @@ Reserve the configuration and data-model structure for seller-owned bKash and Na
 - SQL baseline for seller records and seller-owned payment-method references.
 - No provider credentials or merchant account details in source control.
 
+## Authentication direction
+Phone OTP is the primary marketplace sign-in method. Google OpenID Connect sign-in is optional and must not bypass phone verification required for marketplace actions. See [AUTHENTICATION_SPEC.md](./AUTHENTICATION_SPEC.md) for the security model, API contract, test requirements and release gates. No SMS is sent and no authentication endpoint is enabled by this specification.
+
 ## Local run
 Use Python 3.11+:
 ```sh
