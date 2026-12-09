@@ -119,7 +119,7 @@ jobs:
           SELECT set_config('app.account_id', '00000000-0000-0000-0000-000000000101', false);
           SELECT set_config('app.actor_role', 'buyer', false);
 
-          DO $
+          DO $$
           DECLARE
             visible_accounts INTEGER;
           BEGIN
@@ -133,7 +133,7 @@ jobs:
             IF has_column_privilege(current_user, 'marketplace_accounts', 'account_status', 'UPDATE') THEN
               RAISE EXCEPTION 'Application role must not update account_status';
             END IF;
-          END $;
+          END $$;
 
           RESET ROLE;
           SQL
