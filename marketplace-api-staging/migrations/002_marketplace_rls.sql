@@ -1,20 +1,24 @@
 -- MUKUL marketplace row-level security baseline.
 -- Apply only after 001_marketplace_core.sql in a dedicated staging database.
--- The API must set transaction-local app.account_id and app.actor_role only
--- after authenticating the caller. These GUCs are defense-in-depth context,
--- not an independent identity provider or protection against arbitrary SQL
--- execution. Use parameterized SQL and a narrowly privileged application role.
+-- The API must set transaction-local app.account_id only after authenticating
+-- the caller. Staff access uses a separately authenticated database principal
+-- that may SET ROLE marketplace_staff; never grant that membership to the
+-- ordinary application login. Use parameterized SQL and narrow DB privileges.
 
 BEGIN;
 
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'marketplace_app') THEN
-    CREATE ROLE marketplace_app NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+    CREATE ROLE marketplace_app NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'marketplace_staff') THEN
+    CREATE ROLE marketplace_staff NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT NOBYPASSRLS;
   END IF;
 END
 $$;
 
+GRANT marketplace_app TO marketplace_staff;
 GRANT USAGE ON SCHEMA public TO marketplace_app;
 GRANT SELECT, INSERT, UPDATE ON
   marketplace_accounts,
@@ -91,7 +95,7 @@ CREATE OR REPLACE FUNCTION marketplace_is_staff()
 RETURNS BOOLEAN
 LANGUAGE SQL STABLE
 AS $$
-  SELECT COALESCE(current_setting('app.actor_role', true) IN ('admin','reviewer'), FALSE)
+  SELECT current_user = 'marketplace_staff'
 $$;
 
 -- Enable and force RLS so table ownership alone does not silently bypass it.
