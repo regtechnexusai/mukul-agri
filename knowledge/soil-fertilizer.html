@@ -65,4 +65,5 @@
 <script>
 (()=>{const btns=document.querySelectorAll('[data-lang-choice]');function setLang(lang){document.body.dataset.lang=lang;document.documentElement.lang=lang;btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.langChoice===lang)));try{localStorage.setItem('mukul-language',lang)}catch(e){}}let initial='en';try{const s=localStorage.getItem('mukul-language');if(s==='bn'||s==='en')initial=s}catch(e){}setLang(initial);btns.forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.langChoice)));const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('#main-nav');if(menu&&nav){menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)});nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}})}})();
 </script>
+<script src="/knowledge/voice-learning.js" defer></script>
 </body></html>
