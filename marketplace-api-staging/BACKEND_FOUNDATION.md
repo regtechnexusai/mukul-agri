@@ -10,7 +10,7 @@ This is a design decision for the next implementation phase; it does not authori
 
 ## Included in this change
 
-- A PostgreSQL schema foundation for buyer and seller accounts, seller review, listings and listing moderation, RFQs, quotations, orders, order events and audit events.
+- A PostgreSQL schema foundation for buyer and seller accounts, seller review, listings and listing moderation, RFQs, quotations, orders, order events and audit events.\n- A second migration enabling and forcing row-level security across all 12 core tables, with buyer/seller ownership policies and staff-only review/audit access.\n- A non-login `marketplace_app` database role, restricted column-level updates, and blocked direct changes to account roles, verification/approval states and order states.
 - Explicit status constraints and foreign-key relationships.
 - Unique normalized email/mobile constraints where provided.
 - Numeric amount/quantity checks and BDT-only quotation currency.
@@ -21,7 +21,7 @@ This is a design decision for the next implementation phase; it does not authori
 
 1. **Identity and authentication:** select a managed identity provider or implement a reviewed passwordless flow. OTP delivery, expiry, single-use semantics, rate limits, abuse monitoring and account recovery must be server-side. Never store plaintext OTPs.
 2. **Authorization:** enforce role-based and object-level authorization on every endpoint. Sellers may modify only their own drafts; only assigned reviewers/admins may make approval decisions. Privileged roles require MFA. Prevent self-approval.
-3. **Database isolation:** use a dedicated PostgreSQL instance and a non-owner application role with least privilege. Add and test row-level security or equivalent transaction-scoped tenant/ownership enforcement before storing real data.
+3. **Database isolation:** use a dedicated PostgreSQL instance and the non-login `marketplace_app` role through a separately managed login principal. The RLS migration uses transaction-scoped `app.account_id` and `app.actor_role` context; the API must derive these values from a verified server-side identity, never from request fields. These custom settings are defense-in-depth context, not a standalone identity boundary. Parameterized SQL, strict connection-pool transaction cleanup, least privilege and independent API authorization tests remain mandatory. Do not grant the application login membership in owner, superuser, or BYPASSRLS roles.
 4. **API security:** exact-origin CORS, HTTPS, request size limits, schema validation, output encoding, rate limiting, idempotency for state-changing operations, safe error messages and redacted structured logs.
 5. **Evidence handling:** use private object storage with short-lived access grants; store references only. Do not accept identity documents or bank/wallet secrets through the public static page.
 6. **Operational controls:** approved privacy notice and retention/deletion schedule, consent versioning, backup/restore test, incident response, admin access review, complaint and dispute handling.
@@ -36,7 +36,7 @@ This is a design decision for the next implementation phase; it does not authori
 - Production database provisioning, Cloudflare/Render changes, DNS, secrets, payment activation and production release require separate explicit approval.
 - Existing homepage, Farm Records, crop guidance, vision model, calculators and other MUKUL features are out of scope and must remain unchanged.
 
-## Acceptance criteria for the next backend increment
+## RLS limitations and implementation notes\n\n- The RLS context variables are trusted only when set by the authenticated API inside a transaction. They can be changed by a database session that already has arbitrary SQL execution; therefore RLS is defense in depth and does not replace injection prevention or object-level authorization.\n- Account creation, contact verification, seller approval, listing publication, order-state transitions and reviewer assignment remain controlled workflows; direct application writes to sensitive role/status columns are intentionally withheld.\n- RFQ visibility for matched sellers is not enabled yet. A future matching/dispatch model must be implemented and tested before sellers can read buyer RFQ details.\n- The migration is a staging artifact and has not been applied to any persistent database.\n\n## Acceptance criteria for the next backend increment
 
 - Buyer and seller account creation is verified and idempotent.
 - Contact ownership is verified before activation.
