@@ -164,7 +164,7 @@ const voiceRoutes = [
     assert.ok(response && response.ok(), 'Buyer/seller information page did not load');
     assert.match(await page.title(), /Buyer & Seller Information/i);
     const body = await page.locator('body').innerText();
-    assert.match(body, /does not currently verify buyers or sellers/i);
+    assert.match(body, /does not introduce buyers to sellers or verify counterparties/i);
     assert.match(body, /does not currently verify sellers or buyers/i);
     assert.match(body, /Do not transfer money/i);
     assert.ok(await page.locator('#verification').count() === 1, 'Counterparty verification guidance section missing');
