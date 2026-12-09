@@ -442,7 +442,7 @@ class PostgresSessionRepository:
             with conn.cursor() as cur:
                 cur.execute("SET LOCAL ROLE marketplace_auth_service")
                 cur.execute("""
-                    SELECT session_id, account_id,
+                    SELECT session_id, account_id, absolute_expires_at,
                            (idle_expires_at > NOW()) AS idle_valid,
                            (absolute_expires_at > NOW()) AS absolute_valid,
                            revoked_at
@@ -468,9 +468,10 @@ class PostgresSessionRepository:
                       (account_id, token_digest, csrf_token_digest,
                        idle_expires_at, absolute_expires_at)
                     VALUES (%s, %s, %s,
-                            NOW() + INTERVAL '30 minutes',
-                            NOW() + INTERVAL '12 hours')
+                            LEAST(NOW() + INTERVAL '30 minutes', %s),
+                            %s)
                     RETURNING session_id, idle_expires_at, absolute_expires_at
-                """, (account_id, new_digest, new_csrf_digest))
+                """, (account_id, new_digest, new_csrf_digest,
+                      absolute_expiry, absolute_expiry))
                 new_id, idle_expiry, absolute_expiry = cur.fetchone()
         return IssuedSession(new_id, new_token, new_csrf, idle_expiry, absolute_expiry)
