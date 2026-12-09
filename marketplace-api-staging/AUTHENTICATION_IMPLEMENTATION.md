@@ -8,18 +8,21 @@
 - HMAC-SHA-256 digest bound to challenge ID and purpose; minimum 256-bit secret.
 - Constant-time digest comparison.
 - Challenge expiry and attempt-limit guard functions.
+- Transactional PostgreSQL OTP verification repository using row-level locking (`SELECT ... FOR UPDATE`), constant-time HMAC comparison, persisted failed attempts and single-use consumption.
+- Disposable-PostgreSQL integration tests for one-time consumption, five-attempt lockout and purpose binding; CI runs these after applying the migrations.
 - Opaque session-token helper; only a SHA-256 digest is intended for persistence.
 - PostgreSQL migration for OTP challenges and server-side sessions.
 - Unit tests for valid/invalid phone inputs, OTP format, purpose/challenge binding, secret length, expiry, consumed challenges, attempt ceiling and session-token digest.
 
 ## Deliberately not implemented
 - SMS delivery or a real SMS adapter.
-- Challenge/session repository and atomic consume transaction.
+- OTP request/challenge-creation repository, send throttling and SMS outbox delivery.
+- Session creation/rotation/revocation service and authenticated account binding.
 - Persistent IP/device/global rate limiting.
 - OTP request/verify routes, cookies, CSRF or session middleware.
 - Google OIDC routes or account creation/verification workflows.
 
-Pure Python guards are not concurrency controls. The eventual repository must use database transactions and row locking or conditional updates to increment attempts and consume a challenge exactly once. Do not enable endpoints until the SMS gateway, managed secrets, persistent rate-limit store, cookie/CSRF design, privacy retention controls and concurrency tests are completed.
+The verification repository now serializes attempts per challenge using a database row lock. It does not yet implement challenge issuance, phone/IP/global send throttling, SMS delivery, session creation, or account binding. The repository is not wired to HTTP routes. Do not enable endpoints until those controls, managed secrets, cookie/CSRF design, privacy retention controls and broader concurrency/abuse tests are completed.
 
 ## Migration order
 1. 001_marketplace_core.sql
