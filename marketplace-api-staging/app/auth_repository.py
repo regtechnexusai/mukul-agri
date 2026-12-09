@@ -270,3 +270,158 @@ class PostgresOTPChallengeIssuer:
                      self._otp_key_version),
                 )
                 return IssueResult.ISSUED, IssuedChallenge(challenge_id, code)
+
+
+
+class SessionResult(str, Enum):
+    ACTIVE = "active"
+    INVALID = "invalid"
+    EXPIRED = "expired"
+    REVOKED = "revoked"
+    CSRF_INVALID = "csrf_invalid"
+
+
+@dataclass(frozen=True)
+class IssuedSession:
+    session_id: UUID
+    session_token: str       # Set only as a Secure, HttpOnly cookie by a future route.
+    csrf_token: str          # Return only through a CSRF response channel; never HttpOnly cookie.
+    idle_expires_at: object
+    absolute_expires_at: object
+
+
+@dataclass(frozen=True)
+class SessionPrincipal:
+    account_id: UUID
+    session_id: UUID
+    idle_expires_at: object
+    absolute_expires_at: object
+
+
+class PostgresSessionRepository:
+    """Server-side session lifecycle; HTTP cookie/CSRF middleware remains separate."""
+
+    def __init__(self, connect: Callable) -> None:
+        self._connect = connect
+
+    @staticmethod
+    def _token_digest(value: str) -> bytes:
+        if not isinstance(value, str) or len(value) < 40:
+            raise ValueError("invalid opaque token")
+        return hashlib.sha256(value.encode()).digest()
+
+    def create(
+        self, account_id: str | UUID, *, idle_minutes: int = 30,
+        absolute_hours: int = 12,
+    ) -> IssuedSession:
+        account_uuid = UUID(str(account_id))
+        if not (1 <= idle_minutes <= 60 and 1 <= absolute_hours <= 24):
+            raise ValueError("session lifetime outside policy")
+        session_token = secrets.token_urlsafe(48)
+        csrf_token = secrets.token_urlsafe(32)
+        token_digest = self._token_digest(session_token)
+        csrf_digest = self._token_digest(csrf_token)
+
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SET LOCAL ROLE marketplace_auth_service")
+                cur.execute(
+                    """
+                    INSERT INTO marketplace_auth_sessions
+                      (account_id, token_digest, csrf_token_digest,
+                       idle_expires_at, absolute_expires_at)
+                    VALUES (%s, %s, %s,
+                            NOW() + (%s * INTERVAL '1 minute'),
+                            NOW() + (%s * INTERVAL '1 hour'))
+                    RETURNING session_id, idle_expires_at, absolute_expires_at
+                    """,
+                    (account_uuid, token_digest, csrf_digest,
+                     idle_minutes, absolute_hours),
+                )
+                session_id, idle_expiry, absolute_expiry = cur.fetchone()
+        return IssuedSession(
+            session_id, session_token, csrf_token, idle_expiry, absolute_expiry
+        )
+
+    def authenticate(
+        self, session_token: str, csrf_token: str | None = None,
+        *, require_csrf: bool = False,
+    ) -> tuple[SessionResult, SessionPrincipal | None]:
+        try:
+            token_digest = self._token_digest(session_token)
+        except (ValueError, TypeError):
+            return SessionResult.INVALID, None
+
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SET LOCAL ROLE marketplace_auth_service")
+                cur.execute(
+                    """
+                    SELECT session_id, account_id, csrf_token_digest,
+                           idle_expires_at, absolute_expires_at, revoked_at,
+                           (idle_expires_at > NOW()) AS idle_valid,
+                           (absolute_expires_at > NOW()) AS absolute_valid
+                      FROM marketplace_auth_sessions
+                     WHERE token_digest = %s
+                     FOR UPDATE
+                    """,
+                    (token_digest,),
+                )
+                row = cur.fetchone()
+                if row is None:
+                    return SessionResult.INVALID, None
+                (session_id, account_id, expected_csrf, idle_expiry,
+                 absolute_expiry, revoked_at, idle_valid, absolute_valid) = row
+                if revoked_at is not None:
+                    return SessionResult.REVOKED, None
+                if not absolute_valid or not idle_valid:
+                    return SessionResult.EXPIRED, None
+                if require_csrf:
+                    if not isinstance(csrf_token, str):
+                        return SessionResult.CSRF_INVALID, None
+                    try:
+                        supplied = self._token_digest(csrf_token)
+                    except ValueError:
+                        return SessionResult.CSRF_INVALID, None
+                    if not hmac.compare_digest(supplied, expected_csrf):
+                        return SessionResult.CSRF_INVALID, None
+
+                cur.execute(
+                    """
+                    UPDATE marketplace_auth_sessions
+                       SET last_seen_at = NOW(),
+                           idle_expires_at = LEAST(
+                             NOW() + INTERVAL '30 minutes', absolute_expires_at
+                           )
+                     WHERE session_id = %s
+                    RETURNING idle_expires_at
+                    """,
+                    (session_id,),
+                )
+                refreshed_idle = cur.fetchone()[0]
+                return SessionResult.ACTIVE, SessionPrincipal(
+                    account_id, session_id, refreshed_idle, absolute_expiry
+                )
+
+    def revoke(self, session_token: str, reason: str = "logout") -> bool:
+        if reason not in {
+            "logout", "rotation", "account_suspended",
+            "security_event", "admin_action",
+        }:
+            raise ValueError("invalid revocation reason")
+        try:
+            digest = self._token_digest(session_token)
+        except (ValueError, TypeError):
+            return False
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SET LOCAL ROLE marketplace_auth_service")
+                cur.execute(
+                    """
+                    UPDATE marketplace_auth_sessions
+                       SET revoked_at = NOW(), revoke_reason = %s
+                     WHERE token_digest = %s AND revoked_at IS NULL
+                    """,
+                    (reason, digest),
+                )
+                return cur.rowcount == 1
