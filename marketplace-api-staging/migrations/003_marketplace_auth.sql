@@ -13,7 +13,7 @@ $$;
 
 CREATE TABLE IF NOT EXISTS marketplace_auth_challenges (
   challenge_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  phone_e164 TEXT NOT NULL CHECK (phone_e164 ~ '^\\+8801[3-9][0-9]{8}$'),
+  phone_e164 TEXT NOT NULL CHECK (phone_e164 ~ '^\+8801[3-9][0-9]{8}$'),
   purpose TEXT NOT NULL CHECK (purpose IN ('sign_in','registration','phone_change')),
   otp_hmac BYTEA NOT NULL CHECK (octet_length(otp_hmac) = 32),
   hmac_key_version TEXT NOT NULL CHECK (length(hmac_key_version) BETWEEN 1 AND 40),
