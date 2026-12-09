@@ -122,7 +122,8 @@ CREATE TABLE IF NOT EXISTS marketplace_rfqs (
   required_by DATE,
   buyer_notes TEXT CHECK (length(buyer_notes) <= 3000),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (rfq_id, buyer_account_id)
 );
 CREATE INDEX IF NOT EXISTS idx_marketplace_rfqs_buyer
   ON marketplace_rfqs(buyer_account_id, created_at DESC);
@@ -161,7 +162,13 @@ CREATE TABLE IF NOT EXISTS marketplace_orders (
   agreed_amount_bdt NUMERIC(14,2) NOT NULL CHECK (agreed_amount_bdt >= 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (quotation_id)
+  UNIQUE (quotation_id),
+  -- Prevent an order from combining a buyer, seller, RFQ and quotation
+  -- that do not belong together.
+  FOREIGN KEY (rfq_id, buyer_account_id)
+    REFERENCES marketplace_rfqs(rfq_id, buyer_account_id) ON DELETE RESTRICT,
+  FOREIGN KEY (rfq_id, seller_account_id, quotation_id)
+    REFERENCES marketplace_quotations(rfq_id, seller_account_id, quotation_id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS marketplace_order_events (
