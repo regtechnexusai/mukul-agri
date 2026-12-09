@@ -226,16 +226,10 @@ CREATE POLICY quotations_seller_buyer_or_staff_read ON marketplace_quotations
         AND r.buyer_account_id = marketplace_current_account_id()
     )
   );
-CREATE POLICY quotations_seller_insert ON marketplace_quotations
-  FOR INSERT TO marketplace_app
-  WITH CHECK (
-    seller_account_id = marketplace_current_account_id()
-    AND EXISTS (
-      SELECT 1 FROM marketplace_rfqs r
-      WHERE r.rfq_id = marketplace_quotations.rfq_id
-        AND r.status IN ('submitted','matched','quoted')
-    )
-  );
+-- Deliberately no quotation INSERT policy yet. RFQ-to-seller dispatch/matching
+-- is not implemented; allowing any seller to quote a discoverable RFQ would
+-- expose buyer demand and permit unsolicited quotations. Add a policy only
+-- after a persisted, authorized seller-to-RFQ match is implemented and tested.
 CREATE POLICY quotations_seller_update_or_staff ON marketplace_quotations
   FOR UPDATE TO marketplace_app
   USING (seller_account_id = marketplace_current_account_id() OR marketplace_is_staff())
@@ -277,11 +271,21 @@ CREATE POLICY order_events_party_or_staff_read ON marketplace_order_events
         )
     )
   );
-CREATE POLICY order_events_actor_insert ON marketplace_order_events
+CREATE POLICY order_events_party_or_staff_insert ON marketplace_order_events
   FOR INSERT TO marketplace_app
   WITH CHECK (
-    actor_account_id = marketplace_current_account_id()
-    OR marketplace_is_staff()
+    marketplace_is_staff()
+    OR (
+      actor_account_id = marketplace_current_account_id()
+      AND EXISTS (
+        SELECT 1 FROM marketplace_orders o
+        WHERE o.order_id = marketplace_order_events.order_id
+          AND (
+            o.buyer_account_id = marketplace_current_account_id()
+            OR o.seller_account_id = marketplace_current_account_id()
+          )
+      )
+    )
   );
 
 CREATE POLICY audit_staff_read ON marketplace_audit_events
