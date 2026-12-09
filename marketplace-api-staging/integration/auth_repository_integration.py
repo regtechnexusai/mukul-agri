@@ -8,7 +8,7 @@ import pytest
 from app.auth_core import OTPPurpose, otp_digest
 from app.auth_repository import (
     IssueResult, PostgresOTPChallengeIssuer, PostgresOTPRepository,
-    VerificationResult,
+    PostgresSessionRepository, SessionResult, VerificationResult,
 )
 
 
@@ -145,3 +145,67 @@ def test_challenge_issue_enforces_three_sends_per_rolling_30_minutes():
     result, blocked = issuer.issue(phone, OTPPurpose.REGISTRATION)
     assert result == IssueResult.LIMIT_30M
     assert blocked is None
+
+
+
+def _active_account():
+    account_id = uuid.uuid4()
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO marketplace_accounts
+                  (account_id, account_role, display_name, mobile_e164,
+                   account_status, mobile_verified_at)
+                VALUES (%s, 'buyer', 'Session Test Buyer', '+88019' ||
+                        lpad((floor(random() * 100000000))::text, 8, '0'),
+                        'active', NOW())
+                """,
+                (account_id,),
+            )
+    return account_id
+
+
+def test_session_create_csrf_validation_idle_refresh_and_revocation():
+    account_id = _active_account()
+    sessions = PostgresSessionRepository(_connect)
+    issued = sessions.create(account_id)
+    assert len(issued.session_token) >= 40
+    assert len(issued.csrf_token) >= 40
+
+    status, principal = sessions.authenticate(
+        issued.session_token, require_csrf=True
+    )
+    assert status == SessionResult.CSRF_INVALID
+    assert principal is None
+
+    status, principal = sessions.authenticate(
+        issued.session_token, issued.csrf_token, require_csrf=True
+    )
+    assert status == SessionResult.ACTIVE
+    assert principal is not None and principal.account_id == account_id
+
+    assert sessions.revoke(issued.session_token, "logout") is True
+    status, principal = sessions.authenticate(issued.session_token)
+    assert status == SessionResult.REVOKED
+    assert principal is None
+
+
+def test_session_tokens_are_not_stored_in_plaintext():
+    account_id = _active_account()
+    sessions = PostgresSessionRepository(_connect)
+    issued = sessions.create(account_id)
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT token_digest, csrf_token_digest
+                  FROM marketplace_auth_sessions
+                 WHERE session_id = %s
+                """,
+                (issued.session_id,),
+            )
+            token_digest, csrf_digest = cur.fetchone()
+    assert token_digest != issued.session_token.encode()
+    assert csrf_digest != issued.csrf_token.encode()
+    assert len(token_digest) == 32 and len(csrf_digest) == 32
