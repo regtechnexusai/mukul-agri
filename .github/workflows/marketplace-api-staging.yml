@@ -105,6 +105,38 @@ jobs:
             END IF;
           END $$;
           SQL
+      - name: Apply RLS migration to disposable PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f migrations/002_marketplace_rls.sql
+      - name: Test row isolation and privilege boundaries
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO marketplace_accounts (account_id, account_role, display_name, mobile_e164)
+          VALUES
+            ('00000000-0000-0000-0000-000000000101', 'buyer', 'RLS Buyer One', '+8801700000101'),
+            ('00000000-0000-0000-0000-000000000102', 'buyer', 'RLS Buyer Two', '+8801700000102');
+
+          SET ROLE marketplace_app;
+          SELECT set_config('app.account_id', '00000000-0000-0000-0000-000000000101', false);
+          SELECT set_config('app.actor_role', 'buyer', false);
+
+          DO $
+          DECLARE
+            visible_accounts INTEGER;
+          BEGIN
+            SELECT count(*) INTO visible_accounts FROM marketplace_accounts;
+            IF visible_accounts <> 1 THEN
+              RAISE EXCEPTION 'RLS isolation failed: expected one visible account, got %', visible_accounts;
+            END IF;
+            IF has_column_privilege(current_user, 'marketplace_accounts', 'account_role', 'UPDATE') THEN
+              RAISE EXCEPTION 'Application role must not update account_role';
+            END IF;
+            IF has_column_privilege(current_user, 'marketplace_accounts', 'account_status', 'UPDATE') THEN
+              RAISE EXCEPTION 'Application role must not update account_status';
+            END IF;
+          END $;
+
+          RESET ROLE;
+          SQL
       - name: Prove order ownership constraints reject mismatched parties
         run: |
           psql -v ON_ERROR_STOP=1 <<'SQL'
