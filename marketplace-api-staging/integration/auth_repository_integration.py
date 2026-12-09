@@ -1,6 +1,9 @@
 """Disposable-PostgreSQL integration tests for atomic OTP verification."""
 import os
 import uuid
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import psycopg
 import pytest
@@ -235,3 +238,99 @@ def test_session_rotation_revokes_old_and_preserves_absolute_expiry():
     assert old_status == SessionResult.REVOKED
     assert new_status == SessionResult.ACTIVE
     assert principal is not None and principal.account_id == account_id
+
+
+
+def _run_concurrently(call, workers=8):
+    """Start independent repository calls together; each call opens its own DB connection."""
+    barrier = Barrier(workers)
+
+    def invoke(_):
+        barrier.wait(timeout=15)
+        return call()
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(invoke, range(workers)))
+
+
+def test_concurrent_correct_verification_consumes_challenge_exactly_once():
+    challenge_id = _new_challenge()
+    repo = _repo()
+
+    results = _run_concurrently(
+        lambda: repo.verify(challenge_id, OTPPurpose.SIGN_IN, "123456")
+    )
+
+    assert Counter(results) == {
+        VerificationResult.VERIFIED: 1,
+        VerificationResult.CONSUMED: 7,
+    }
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT consumed_at, attempt_count
+                  FROM marketplace_auth_challenges
+                 WHERE challenge_id = %s
+                """,
+                (challenge_id,),
+            )
+            consumed_at, attempts = cur.fetchone()
+    assert consumed_at is not None
+    assert attempts == 0
+
+
+def test_concurrent_failed_verification_attempts_are_capped_at_five():
+    challenge_id = _new_challenge()
+    repo = _repo()
+
+    results = _run_concurrently(
+        lambda: repo.verify(challenge_id, OTPPurpose.SIGN_IN, "000000")
+    )
+
+    assert Counter(results) == {
+        VerificationResult.INVALID: 4,
+        VerificationResult.LOCKED: 4,
+    }
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT attempt_count
+                  FROM marketplace_auth_challenges
+                 WHERE challenge_id = %s
+                """,
+                (challenge_id,),
+            )
+            attempts = cur.fetchone()[0]
+    assert attempts == 5
+    assert repo.verify(challenge_id, OTPPurpose.SIGN_IN, "123456") == VerificationResult.LOCKED
+
+
+def test_concurrent_otp_issuance_obeys_single_phone_cooldown():
+    phone = "+88016" + str(uuid.uuid4().int % 100_000_000).zfill(8)
+    issuer = _issuer()
+
+    results = _run_concurrently(
+        lambda: issuer.issue(phone, OTPPurpose.SIGN_IN)[0]
+    )
+
+    assert Counter(results) == {
+        IssueResult.ISSUED: 1,
+        IssueResult.COOLDOWN: 7,
+    }
+    with _connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT count(*)
+                  FROM marketplace_auth_challenges
+                 WHERE phone_e164 = %s
+                   AND purpose = 'sign_in'
+                   AND consumed_at IS NULL
+                   AND invalidated_at IS NULL
+                """,
+                (phone,),
+            )
+            active_challenges = cur.fetchone()[0]
+    assert active_challenges == 1
