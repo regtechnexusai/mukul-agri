@@ -10,6 +10,7 @@ from enum import Enum
 from datetime import timedelta
 import hashlib
 import hmac
+import secrets
 from uuid import uuid4
 
 from .auth_core import OTPError, generate_otp, normalize_bd_mobile, otp_digest
