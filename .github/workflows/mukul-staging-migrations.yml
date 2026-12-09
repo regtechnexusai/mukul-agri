@@ -1,0 +1,53 @@
+name: MUKUL staging database migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Run a read-only migration check first; apply only after reviewing its output."
+        required: true
+        type: choice
+        options:
+          - check
+          - apply
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mukul-staging-database-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: ${{ github.event.inputs.operation }} staging migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: marketplace-api-staging
+    env:
+      DATABASE_URL: ${{ secrets.MUKUL_STAGING_DATABASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install migration dependency
+        run: python -m pip install "psycopg[binary]>=3.2,<4.0"
+      - name: Require staging database secret
+        shell: bash
+        run: |
+          if [[ -z "${DATABASE_URL}" ]]; then
+            echo "::error::Repository secret MUKUL_STAGING_DATABASE_URL is not configured."
+            exit 1
+          fi
+      - name: Check pending migrations
+        if: ${{ github.event.inputs.operation == 'check' }}
+        run: python -m app.migrate --check
+      - name: Apply migrations
+        if: ${{ github.event.inputs.operation == 'apply' }}
+        run: python -m app.migrate --apply
