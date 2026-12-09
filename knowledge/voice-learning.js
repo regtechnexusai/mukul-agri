@@ -86,7 +86,7 @@
       if (!node.classList.contains(lang)) node.remove();
     });
 
-    return (clone.innerText || clone.textContent || '').replace(/\s+/g, ' ').trim();
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
   // Android speech engines can stop on long utterances. Queue short sentence-sized parts.
