@@ -51,6 +51,8 @@
   var speaking = false;
   var activeLanguage = language();
   var utteranceSequence = 0;
+  var activeChunks = [];
+  var activeChunkIndex = 0;
 
   function label() {
     var lang = language();
@@ -66,6 +68,8 @@
 
   function stopReading(showMessage) {
     utteranceSequence += 1;
+    activeChunks = [];
+    activeChunkIndex = 0;
     if (speech && typeof speech.cancel === 'function') speech.cancel();
     speaking = false;
     label();
@@ -82,7 +86,84 @@
       if (!node.classList.contains(lang)) node.remove();
     });
 
-    return (clone.innerText || clone.textContent || '').replace(/\\s+/g, ' ').trim();
+    return (clone.innerText || clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  // Android speech engines can stop on long utterances. Queue short sentence-sized parts.
+  function splitForSpeech(value) {
+    var sentences = value.match(/[^.!?।]+[.!?।]*/g) || [value];
+    var chunks = [];
+    sentences.forEach(function (sentence) {
+      var part = sentence.trim();
+      while (part.length > 180) {
+        var cut = part.lastIndexOf(' ', 180);
+        if (cut < 80) cut = 180;
+        chunks.push(part.slice(0, cut).trim());
+        part = part.slice(cut).trim();
+      }
+      if (part) chunks.push(part);
+    });
+    return chunks;
+  }
+
+  function finish(sequence) {
+    if (sequence !== utteranceSequence) return;
+    speaking = false;
+    activeChunks = [];
+    activeChunkIndex = 0;
+    label();
+    message('Finished reading this guide.', 'এই নির্দেশিকাটি পড়া শেষ হয়েছে।');
+  }
+
+  function speakNext(sequence, lang, voice) {
+    if (sequence !== utteranceSequence || !speaking) return;
+    if (activeChunkIndex >= activeChunks.length) {
+      finish(sequence);
+      return;
+    }
+
+    var utterance = new Utterance(activeChunks[activeChunkIndex]);
+    utterance.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
+    utterance.rate = 0.92;
+    utterance.pitch = 1;
+    if (voice) utterance.voice = voice;
+
+    utterance.onend = function () {
+      if (sequence !== utteranceSequence) return;
+      activeChunkIndex += 1;
+      window.setTimeout(function () { speakNext(sequence, lang, voice); }, 120);
+    };
+    utterance.onerror = function (event) {
+      if (sequence !== utteranceSequence) return;
+      // "canceled"/"interrupted" can be emitted by Android while stopping or replacing speech.
+      if (event && (event.error === 'canceled' || event.error === 'interrupted')) return;
+      speaking = false;
+      label();
+      var detail = event && event.error ? ' (' + event.error + ')' : '';
+      message(
+        'Audio playback failed' + detail + '. Check Google speech voice data and try again.',
+        'অডিও চালানো যায়নি। Google-এর বাংলা ভয়েস ডেটা পরীক্ষা করে আবার চেষ্টা করুন।'
+      );
+    };
+
+    try {
+      speech.speak(utterance);
+    } catch (error) {
+      speaking = false;
+      label();
+      message('Audio playback is unavailable on this device.', 'এই ডিভাইসে অডিও চালানো যাচ্ছে না।');
+    }
+  }
+
+  function chooseVoice(lang) {
+    var voices = typeof speech.getVoices === 'function' ? speech.getVoices() : [];
+    if (!Array.isArray(voices)) voices = [];
+    var target = lang === 'bn' ? 'bn-bd' : 'en-us';
+    return voices.find(function (item) {
+      return (item.lang || '').toLowerCase() === target;
+    }) || voices.find(function (item) {
+      return (item.lang || '').toLowerCase().indexOf(lang) === 0;
+    }) || null;
   }
 
   function startReading() {
@@ -93,53 +174,40 @@
 
     var text = readableText();
     if (!text) {
-      message('No readable guide text was found.', 'শোনার মতো কোনো লেখা পাওয়া যায়নি।');
+      message('No readable guide text was found.', 'শোনার মতো কোনো লেখা পাওয়া যায়নি।');
       return;
     }
 
     var lang = language();
-    var utterance = new Utterance(text);
-    utterance.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
-    utterance.rate = 0.92;
-    utterance.pitch = 1;
-
-    var voices = typeof speech.getVoices === 'function' ? speech.getVoices() : [];
-    if (!Array.isArray(voices)) voices = [];
-    var voice = voices.find(function (item) {
-      return (item.lang || '').toLowerCase().indexOf(lang) === 0;
-    });
-    if (voice) utterance.voice = voice;
-
+    activeChunks = splitForSpeech(text);
+    activeChunkIndex = 0;
     var sequence = ++utteranceSequence;
-    utterance.onend = function () {
-      if (sequence !== utteranceSequence) return;
-      speaking = false;
-      label();
-      message('Finished reading this guide.', 'এই নির্দেশিকাটি পড়া শেষ হয়েছে।');
-    };
-    utterance.onerror = function () {
-      if (sequence !== utteranceSequence) return;
-      speaking = false;
-      label();
-      message('Audio playback could not continue. Check your device speech settings.', 'অডিও চালানো যায়নি। ডিভাইসের স্পিচ সেটিংস পরীক্ষা করুন।');
-    };
-
-    if (typeof speech.cancel === 'function') speech.cancel();
     speaking = true;
     label();
-    if (lang === 'bn' && !voice) {
-      message('No Bengali voice was reported by this browser; your device may use its default voice.', 'এই ব্রাউজারে বাংলা কণ্ঠ পাওয়া যায়নি; ডিভাইসের ডিফল্ট কণ্ঠ ব্যবহার হতে পারে।');
-    } else {
-      message('Reading this guide aloud…', 'নির্দেশিকাটি পড়ে শোনানো হচ্ছে…');
+    message('Preparing audio…', 'অডিও প্রস্তুত করা হচ্ছে…');
+
+    // Android/Chrome may populate its voice list asynchronously.
+    var started = false;
+    function begin() {
+      if (started || sequence !== utteranceSequence) return;
+      started = true;
+      if (speech.removeEventListener) speech.removeEventListener('voiceschanged', begin);
+      var voice = chooseVoice(lang);
+      if (lang === 'bn' && !voice) {
+        message(
+          'No Bengali voice is exposed by the browser. Check Google Bengali voice data.',
+          'ব্রাউজারে বাংলা কণ্ঠ পাওয়া যায়নি। Google-এর বাংলা ভয়েস ডেটা পরীক্ষা করুন।'
+        );
+      } else {
+        message('Reading this guide aloud…', 'নির্দেশিকাটি পড়ে শোনানো হচ্ছে…');
+      }
+      // Give Android's speech service time to clear a previous queue before starting.
+      window.setTimeout(function () { speakNext(sequence, lang, voice); }, 180);
     }
 
-    try {
-      speech.speak(utterance);
-    } catch (error) {
-      speaking = false;
-      label();
-      message('Audio playback is unavailable on this device.', 'এই ডিভাইসে অডিও চালানো যাচ্ছে না।');
-    }
+    if (typeof speech.cancel === 'function') speech.cancel();
+    if (speech.addEventListener) speech.addEventListener('voiceschanged', begin);
+    window.setTimeout(begin, 900);
   }
 
   button.addEventListener('click', function () {
@@ -160,7 +228,7 @@
         activeLanguage = nextLanguage;
         if (speaking) stopReading(false);
         label();
-        message('Language changed. Press Listen to hear this guide in the selected language.', 'ভাষা পরিবর্তিত হয়েছে। নির্বাচিত ভাষায় শুনতে নির্দেশিকা শুনুন চাপুন।');
+        message('Language changed. Press Listen to hear this guide in the selected language.', 'ভাষা পরিবর্তিত হয়েছে। নির্বাচিত ভাষায় শুনতে নির্দেশিকা শুনুন চাপুন।');
       }
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
