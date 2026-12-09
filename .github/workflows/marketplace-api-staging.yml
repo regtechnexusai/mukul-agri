@@ -91,5 +91,16 @@ jobs:
             ) THEN
               RAISE EXCEPTION 'BDT currency constraint missing';
             END IF;
+            IF (
+              SELECT count(*) FROM pg_constraint
+               WHERE conrelid = 'marketplace_orders'::regclass
+                 AND contype = 'f'
+                 AND confrelid IN (
+                   'marketplace_rfqs'::regclass,
+                   'marketplace_quotations'::regclass
+                 )
+            ) <> 2 THEN
+              RAISE EXCEPTION 'Order buyer/RFQ and seller/quotation consistency constraints missing';
+            END IF;
           END $$;
           SQL
