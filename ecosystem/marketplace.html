@@ -115,10 +115,10 @@
    <h3>Buyer sourcing request · Preview</h3>
    <p>Build a sample requirement to understand the information a buyer may need to specify.</p>
    <form class="workflow-form" id="buyerPreviewForm">
-    <label>Commodity or product<input name="commodity" required maxlength="70" placeholder="e.g. Potato"></label>
+    <label>Commodity or product<select name="commodity" required data-bd-crop aria-label="Commodity or product"></select></label>
     <label>Quantity<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 5"></label>
     <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option></select></label>
-    <label>Destination district<select name="district"><option value="">Select district</option><option>Dhaka</option><option>Chattogram</option><option>Jashore</option><option>Bogura</option><option>Rajshahi</option><option>Rangpur</option><option>Other / to be agreed</option></select></label>
+    <label>Destination district<select name="district" data-bd-district required aria-label="Destination district"></select></label>
     <label>Required grade / specification<input name="grade" maxlength="90" placeholder="e.g. size, variety, quality"></label>
     <label>Required by<input name="date" type="date"></label>
     <label class="full">Additional requirement<textarea name="notes" maxlength="240" placeholder="Packaging, delivery or handling preferences"></textarea></label>
@@ -130,11 +130,11 @@
    <h3>Seller product draft · Preview</h3>
    <p>See the basic information a future seller listing could contain before any verification or approval.</p>
    <form class="workflow-form" id="sellerPreviewForm">
-    <label>Product name<input name="product" required maxlength="70" placeholder="e.g. Fresh potato"></label>
+    <label>Product / crop<select name="product" required data-bd-crop aria-label="Product or crop"></select></label>
     <label>Category<select name="category"><option>Grains & pulses</option><option>Fresh produce</option><option>Seeds & inputs</option><option>Machinery</option><option>Agri services</option></select></label>
     <label>Available quantity<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 2"></label>
     <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option><option>Units</option></select></label>
-    <label>District<select name="district"><option value="">Select district</option><option>Dhaka</option><option>Chattogram</option><option>Jashore</option><option>Bogura</option><option>Rajshahi</option><option>Rangpur</option><option>Other / to be agreed</option></select></label>
+    <label>District<select name="district" data-bd-district required aria-label="Seller district"></select></label>
     <label>Availability<select name="availability"><option>Ready / current stock</option><option>Upcoming harvest</option><option>Seasonal availability</option><option>To be confirmed</option></select></label>
     <label class="full">Product details<textarea name="details" maxlength="240" placeholder="Variety, grade, packaging or other relevant details"></textarea></label>
     <button type="submit">Generate sample listing preview</button>
@@ -161,6 +161,7 @@
  <div class="footer-bottom"><span>© 2026 MUKUL Agriculture Hub · Agri Market</span><span>Registration and transactions are not yet active</span><span class="footer-legal-links"><a href="/farm-records/privacy.html">Privacy</a><a href="/ecosystem/">Agricultural ecosystem</a><a href="/">Home</a></span></div>
 </footer>
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="close" id="modalClose" aria-label="Close">×</button><h3 id="modalTitle">Details</h3><p id="modalInfo"></p><div class="modal-actions"><button id="modalOk">Got it</button></div></div></div>
+<script src="/assets/js/marketplace-bangladesh-data.js?v=20261209"></script>
 <script>
 (function(){
 const cards=[...document.querySelectorAll('.product')],search=document.getElementById('searchInput'),count=document.getElementById('resultCount'),empty=document.getElementById('emptyState'),grid=document.getElementById('productGrid');
