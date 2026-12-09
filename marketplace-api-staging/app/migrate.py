@@ -51,7 +51,7 @@ def main() -> int:
         raise SystemExit("DATABASE_URL is not configured; no database changes made")
 
     files = migration_files()
-    with psycopg.connect(database_url, connect_timeout=8, row_factory=dict_row) as conn:
+    with psycopg.connect(database_url, connect_timeout=8, row_factory=dict_row, autocommit=True) as conn:
         conn.execute("SELECT pg_advisory_lock(%s)", (LOCK_KEY,))
         try:
             conn.execute("""
