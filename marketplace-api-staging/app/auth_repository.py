@@ -7,6 +7,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from datetime import timedelta
+import hashlib
+import hmac
+from uuid import uuid4
+
+from .auth_core import OTPError, generate_otp, normalize_bd_mobile, otp_digest
 from typing import Callable
 from uuid import UUID
 
@@ -140,3 +146,127 @@ class PostgresOTPRepository:
                     if attempts + 1 >= 5
                     else VerificationResult.INVALID
                 )
+
+
+
+class IssueResult(str, Enum):
+    ISSUED = "issued"
+    COOLDOWN = "cooldown"
+    LIMIT_30M = "limit_30m"
+    LIMIT_24H = "limit_24h"
+
+
+@dataclass(frozen=True)
+class IssuedChallenge:
+    challenge_id: UUID
+    code: str  # In-memory handoff only; never log, persist, or return publicly.
+
+
+class PostgresOTPChallengeIssuer:
+    """Atomically creates OTP challenges and enforces per-phone send limits.
+
+    This component deliberately does not send SMS or expose an HTTP route.
+    The caller must keep the returned code in memory and pass it to an approved
+    SMS adapter only after the transaction commits.
+    """
+
+    def __init__(
+        self,
+        connect: Callable,
+        otp_key_resolver: Callable[[str], bytes | None],
+        phone_rate_key: bytes,
+        otp_key_version: str,
+    ) -> None:
+        if not isinstance(phone_rate_key, bytes) or len(phone_rate_key) < 32:
+            raise ValueError("phone rate-limit key must be at least 32 bytes")
+        if not otp_key_version or len(otp_key_version) > 40:
+            raise ValueError("invalid OTP key version")
+        self._connect = connect
+        self._otp_key_resolver = otp_key_resolver
+        self._phone_rate_key = phone_rate_key
+        self._otp_key_version = otp_key_version
+
+    def issue(
+        self, phone: str, purpose: OTPPurpose
+    ) -> tuple[IssueResult, IssuedChallenge | None]:
+        normalized = normalize_bd_mobile(phone)
+        phone_hmac = hmac.new(
+            self._phone_rate_key, normalized.encode(), hashlib.sha256
+        ).digest()
+        secret = self._otp_key_resolver(self._otp_key_version)
+        if secret is None:
+            raise OTPError("OTP secret unavailable")
+
+        # One transaction serializes sends for the same keyed phone identifier.
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SET LOCAL ROLE marketplace_auth_service")
+                cur.execute(
+                    """
+                    INSERT INTO marketplace_auth_send_limits (phone_hmac)
+                    VALUES (%s)
+                    ON CONFLICT (phone_hmac) DO NOTHING
+                    """,
+                    (phone_hmac,),
+                )
+                cur.execute(
+                    """
+                    SELECT sent_at
+                      FROM marketplace_auth_send_limits
+                     WHERE phone_hmac = %s
+                     FOR UPDATE
+                    """,
+                    (phone_hmac,),
+                )
+                sent_at = list(cur.fetchone()[0])
+                cur.execute("SELECT NOW()")
+                now = cur.fetchone()[0]
+                recent_30m = [t for t in sent_at if t > now - timedelta(minutes=30)]
+                recent_24h = [t for t in sent_at if t > now - timedelta(hours=24)]
+
+                if sent_at and sent_at[-1] > now - timedelta(seconds=60):
+                    return IssueResult.COOLDOWN, None
+                if len(recent_30m) >= 3:
+                    return IssueResult.LIMIT_30M, None
+                if len(recent_24h) >= 10:
+                    return IssueResult.LIMIT_24H, None
+
+                # Keep only the rolling 24-hour window; the table remains bounded.
+                retained = recent_24h + [now]
+                cur.execute(
+                    """
+                    UPDATE marketplace_auth_send_limits
+                       SET sent_at = %s, updated_at = NOW()
+                     WHERE phone_hmac = %s
+                    """,
+                    (retained, phone_hmac),
+                )
+
+                # A new challenge invalidates older outstanding challenges
+                # for the same phone and purpose in this same transaction.
+                cur.execute(
+                    """
+                    UPDATE marketplace_auth_challenges
+                       SET invalidated_at = NOW()
+                     WHERE phone_e164 = %s
+                       AND purpose = %s
+                       AND consumed_at IS NULL
+                       AND invalidated_at IS NULL
+                    """,
+                    (normalized, purpose.value),
+                )
+
+                challenge_id = uuid4()
+                code = generate_otp()
+                digest = otp_digest(secret, str(challenge_id), purpose, code)
+                cur.execute(
+                    """
+                    INSERT INTO marketplace_auth_challenges
+                      (challenge_id, phone_e164, purpose, otp_hmac,
+                       hmac_key_version, expires_at)
+                    VALUES (%s, %s, %s, %s, %s, NOW() + INTERVAL '5 minutes')
+                    """,
+                    (challenge_id, normalized, purpose.value, digest,
+                     self._otp_key_version),
+                )
+                return IssueResult.ISSUED, IssuedChallenge(challenge_id, code)
