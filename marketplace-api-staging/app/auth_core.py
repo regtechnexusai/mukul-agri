@@ -24,9 +24,9 @@ def normalize_bd_mobile(value: str) -> str:
     if not isinstance(value, str):
         raise OTPError("invalid phone")
     raw = value.strip()
-    if not re.fullmatch(r"[+0-9()\\-\\s]+", raw):
+    if not re.fullmatch(r"[+0-9()\-\s]+", raw):
         raise OTPError("invalid phone")
-    digits = re.sub(r"\\D", "", raw)
+    digits = re.sub(r"\D", "", raw)
     if digits.startswith("00880"):
         digits = digits[2:]
     if digits.startswith("880"):
@@ -35,7 +35,7 @@ def normalize_bd_mobile(value: str) -> str:
         national = digits[1:]
     else:
         national = digits
-    if not re.fullmatch(r"1[3-9]\\d{8}", national):
+    if not re.fullmatch(r"1[3-9]\d{8}", national):
         raise OTPError("invalid phone")
     return "+880" + national
 
@@ -47,7 +47,7 @@ def generate_otp() -> str:
 def otp_digest(secret: bytes, challenge_id: str, purpose: OTPPurpose, code: str) -> bytes:
     if not isinstance(secret, bytes) or len(secret) < 32:
         raise OTPError("OTP secret unavailable")
-    if not re.fullmatch(r"\\d{6}", code or ""):
+    if not re.fullmatch(r"\d{6}", code or ""):
         raise OTPError("invalid code")
     message = f"mukul-otp:v1:{challenge_id}:{purpose.value}:{code}".encode()
     return hmac.new(secret, message, hashlib.sha256).digest()
