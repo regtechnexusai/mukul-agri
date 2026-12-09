@@ -453,7 +453,7 @@ class PostgresSessionRepository:
                 row = cur.fetchone()
                 if row is None:
                     return None
-                old_id, account_id, idle_valid, absolute_valid, revoked_at = row
+                old_id, account_id, absolute_expiry, idle_valid, absolute_valid, revoked_at = row
                 if revoked_at is not None or not idle_valid or not absolute_valid:
                     return None
                 cur.execute("""
