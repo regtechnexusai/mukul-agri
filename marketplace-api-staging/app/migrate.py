@@ -34,8 +34,8 @@ def normalized_sql(path: Path) -> str:
     sql = path.read_text(encoding="utf-8")
     # Existing migration files carry explicit transaction wrappers. The runner
     # owns the transaction so it can atomically record the checksum.
-    sql = re.sub(r"^\\s*BEGIN\\s*;\\s*", "", sql, count=1, flags=re.I)
-    sql = re.sub(r"\\s*COMMIT\\s*;\\s*$", "", sql, count=1, flags=re.I)
+    sql = re.sub(r"^\s*BEGIN\s*;\s*", "", sql, count=1, flags=re.I)
+    sql = re.sub(r"\s*COMMIT\s*;\s*$", "", sql, count=1, flags=re.I)
     return sql
 
 
@@ -51,7 +51,9 @@ def main() -> int:
         raise SystemExit("DATABASE_URL is not configured; no database changes made")
 
     files = migration_files()
-    with psycopg.connect(database_url, connect_timeout=8, row_factory=dict_row, autocommit=True) as conn:
+    with psycopg.connect(
+        database_url, connect_timeout=8, row_factory=dict_row, autocommit=True
+    ) as conn:
         conn.execute("SELECT pg_advisory_lock(%s)", (LOCK_KEY,))
         try:
             conn.execute("""
@@ -64,14 +66,19 @@ def main() -> int:
             applied_rows = conn.execute(
                 "SELECT migration_name, checksum_sha256 FROM public.marketplace_schema_migrations"
             ).fetchall()
-            applied = {row["migration_name"]: row["checksum_sha256"].strip() for row in applied_rows}
+            applied = {
+                row["migration_name"]: row["checksum_sha256"].strip()
+                for row in applied_rows
+            }
 
             pending: list[tuple[Path, str]] = []
             for path in files:
                 checksum = hashlib.sha256(path.read_bytes()).hexdigest()
                 old = applied.get(path.name)
                 if old and old != checksum:
-                    raise SystemExit(f"Checksum mismatch for applied migration {path.name}; refusing to continue")
+                    raise SystemExit(
+                        f"Checksum mismatch for applied migration {path.name}; refusing to continue"
+                    )
                 if not old:
                     pending.append((path, checksum))
 
@@ -82,9 +89,8 @@ def main() -> int:
                 return 0
 
             for path, checksum in pending:
-                sql = normalized_sql(path)
                 with conn.transaction():
-                    conn.execute(sql, prepare=False)
+                    conn.execute(normalized_sql(path), prepare=False)
                     conn.execute(
                         "INSERT INTO public.marketplace_schema_migrations "
                         "(migration_name, checksum_sha256) VALUES (%s, %s)",
