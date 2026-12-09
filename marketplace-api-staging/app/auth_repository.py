@@ -426,3 +426,51 @@ class PostgresSessionRepository:
                     (reason, digest),
                 )
                 return cur.rowcount == 1
+
+    def rotate(self, session_token: str) -> IssuedSession | None:
+        """Atomically revoke a valid session and replace it with a fresh one."""
+        try:
+            old_digest = self._token_digest(session_token)
+        except (ValueError, TypeError):
+            return None
+        new_token = secrets.token_urlsafe(48)
+        new_csrf = secrets.token_urlsafe(32)
+        new_digest = self._token_digest(new_token)
+        new_csrf_digest = self._token_digest(new_csrf)
+
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SET LOCAL ROLE marketplace_auth_service")
+                cur.execute("""
+                    SELECT session_id, account_id,
+                           (idle_expires_at > NOW()) AS idle_valid,
+                           (absolute_expires_at > NOW()) AS absolute_valid,
+                           revoked_at
+                      FROM marketplace_auth_sessions
+                     WHERE token_digest = %s
+                     FOR UPDATE
+                """, (old_digest,))
+                row = cur.fetchone()
+                if row is None:
+                    return None
+                old_id, account_id, idle_valid, absolute_valid, revoked_at = row
+                if revoked_at is not None or not idle_valid or not absolute_valid:
+                    return None
+                cur.execute("""
+                    UPDATE marketplace_auth_sessions
+                       SET revoked_at = NOW(), revoke_reason = 'rotation'
+                     WHERE session_id = %s AND revoked_at IS NULL
+                """, (old_id,))
+                if cur.rowcount != 1:
+                    return None
+                cur.execute("""
+                    INSERT INTO marketplace_auth_sessions
+                      (account_id, token_digest, csrf_token_digest,
+                       idle_expires_at, absolute_expires_at)
+                    VALUES (%s, %s, %s,
+                            NOW() + INTERVAL '30 minutes',
+                            NOW() + INTERVAL '12 hours')
+                    RETURNING session_id, idle_expires_at, absolute_expires_at
+                """, (account_id, new_digest, new_csrf_digest))
+                new_id, idle_expiry, absolute_expiry = cur.fetchone()
+        return IssuedSession(new_id, new_token, new_csrf, idle_expiry, absolute_expiry)
