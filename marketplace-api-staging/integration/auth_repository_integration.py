@@ -209,3 +209,19 @@ def test_session_tokens_are_not_stored_in_plaintext():
     assert token_digest != issued.session_token.encode()
     assert csrf_digest != issued.csrf_token.encode()
     assert len(token_digest) == 32 and len(csrf_digest) == 32
+
+
+
+def test_session_rotation_revokes_old_and_issues_new_session():
+    account_id = _active_account()
+    sessions = PostgresSessionRepository(_connect)
+    old = sessions.create(account_id)
+    replacement = sessions.rotate(old.session_token)
+    assert replacement is not None
+    assert replacement.session_token != old.session_token
+
+    old_status, _ = sessions.authenticate(old.session_token)
+    new_status, principal = sessions.authenticate(replacement.session_token)
+    assert old_status == SessionResult.REVOKED
+    assert new_status == SessionResult.ACTIVE
+    assert principal is not None and principal.account_id == account_id
