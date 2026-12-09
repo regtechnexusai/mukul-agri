@@ -62,6 +62,37 @@ const voiceRoutes = [
     await page.close();
   }
 
+  // Marketplace buyer/seller actions navigate directly to their local draft workflows (no journey popups).
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    page.on('pageerror', error => failures.push('marketplace workflow page error: ' + error.message));
+    const response = await page.goto(base + '/ecosystem/marketplace.html', { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), 'Marketplace page did not load');
+    assert.equal(await page.locator('.preview-btn').count(), 0, 'Journey preview popup triggers should be removed');
+    await page.locator('.cta-action[href="#seller-draft"]').click();
+    await page.waitForFunction(() => location.hash === '#seller-draft');
+    assert.ok(await page.locator('#seller-draft').isVisible(), 'Seller draft workflow is not reachable');
+    await page.locator('.cta-action[href="#buyer-sourcing"]').click();
+    await page.waitForFunction(() => location.hash === '#buyer-sourcing');
+    assert.ok(await page.locator('#buyer-sourcing').isVisible(), 'Buyer sourcing workflow is not reachable');
+    await page.locator('#buyerPreviewForm select[name="commodity"]').selectOption({ index: 1 });
+    await page.locator('#buyerPreviewForm input[name="quantity"]').fill('5');
+    await page.locator('#buyerPreviewForm select[name="district"]').selectOption({ index: 1 });
+    await page.locator('#buyerPreviewForm button[type="submit"]').click();
+    const buyerResult = page.locator('#buyerPreviewResult');
+    assert.ok(await buyerResult.isVisible(), 'Buyer local draft preview was not generated');
+    assert.match(await buyerResult.innerText(), /not submitted, saved, verified or shared/i);
+    await page.locator('#sellerPreviewForm select[name="product"]').selectOption({ index: 1 });
+    await page.locator('#sellerPreviewForm input[name="quantity"]').fill('2');
+    await page.locator('#sellerPreviewForm select[name="district"]').selectOption({ index: 1 });
+    await page.locator('#sellerPreviewForm button[type="submit"]').click();
+    const sellerResult = page.locator('#sellerPreviewResult');
+    assert.ok(await sellerResult.isVisible(), 'Seller local draft preview was not generated');
+    assert.match(await sellerResult.innerText(), /not submitted, saved, verified or shared/i);
+    assert.equal(await page.locator('#infoModal.open').count(), 0, 'Buyer/seller workflow action unexpectedly opened a modal');
+    await page.close();
+  }
+
   // Existing bilingual controls must still switch the selected page language.
   for (const route of ['/knowledge/', '/knowledge/bangladesh-smart-agriculture.html', '/guides/', '/guides/rice-blast.html']) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
