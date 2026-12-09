@@ -35,7 +35,7 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO marketplace_app;
 -- Remove broad UPDATE privileges and grant only ordinary user-editable fields.
 -- Role, verification, account/seller/listing/order status and approval timestamps
 -- must be changed only by separately reviewed administrative workflows.
-REVOKE INSERT ON marketplace_accounts FROM marketplace_app;
+REVOKE INSERT ON marketplace_accounts, marketplace_buyer_profiles, marketplace_seller_profiles FROM marketplace_app;
 REVOKE INSERT ON marketplace_reviews, marketplace_listing_reviews FROM marketplace_app;
 REVOKE INSERT ON marketplace_orders FROM marketplace_app;
 REVOKE UPDATE ON marketplace_orders, marketplace_order_events FROM marketplace_app;
