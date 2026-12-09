@@ -103,12 +103,12 @@ jobs:
             ) <> 2 THEN
               RAISE EXCEPTION 'Composite order buyer/RFQ and seller/quotation consistency constraints missing';
             END IF;
-          END $;
-
-          -- Prove the composite foreign keys reject mismatched buyer/RFQ
-          -- and seller/quotation combinations, not merely that they exist.
+          END $$;
+          SQL
+      - name: Prove order ownership constraints reject mismatched parties
+        run: |
           psql -v ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          DO $$
           DECLARE
             v_buyer_id UUID;
             v_other_buyer_id UUID;
@@ -136,36 +136,35 @@ jobs:
 
             INSERT INTO marketplace_rfqs (buyer_account_id, district_code)
             VALUES (v_buyer_id, 'DHK')
-            RETURNING v_rfq_id INTO v_rfq_id;
+            RETURNING rfq_id INTO v_rfq_id;
 
             INSERT INTO marketplace_quotations
-              (v_rfq_id, seller_account_id, total_amount_bdt)
+              (rfq_id, seller_account_id, total_amount_bdt)
             VALUES (v_rfq_id, v_seller_id, 1000)
-            RETURNING v_quotation_id INTO v_quotation_id;
+            RETURNING quotation_id INTO v_quotation_id;
 
             v_rejected := FALSE;
             BEGIN
               INSERT INTO marketplace_orders
-                (v_rfq_id, v_quotation_id, buyer_account_id, seller_account_id, agreed_amount_bdt)
+                (rfq_id, quotation_id, buyer_account_id, seller_account_id, agreed_amount_bdt)
               VALUES (v_rfq_id, v_quotation_id, v_other_buyer_id, v_seller_id, 1000);
             EXCEPTION WHEN foreign_key_violation THEN
               v_rejected := TRUE;
             END;
             IF NOT v_rejected THEN
-              RAISE EXCEPTION 'Mismatched buyer/RFQ order was not v_rejected';
+              RAISE EXCEPTION 'Mismatched buyer/RFQ order was not rejected';
             END IF;
 
             v_rejected := FALSE;
             BEGIN
               INSERT INTO marketplace_orders
-                (v_rfq_id, v_quotation_id, buyer_account_id, seller_account_id, agreed_amount_bdt)
+                (rfq_id, quotation_id, buyer_account_id, seller_account_id, agreed_amount_bdt)
               VALUES (v_rfq_id, v_quotation_id, v_buyer_id, v_other_seller_id, 1000);
             EXCEPTION WHEN foreign_key_violation THEN
               v_rejected := TRUE;
             END;
             IF NOT v_rejected THEN
-              RAISE EXCEPTION 'Mismatched seller/quotation order was not v_rejected';
+              RAISE EXCEPTION 'Mismatched seller/quotation order was not rejected';
             END IF;
-          END $;
-          SQL
+          END $$;
           SQL
