@@ -32,6 +32,43 @@ GRANT SELECT, INSERT, UPDATE ON
 TO marketplace_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO marketplace_app;
 
+-- Remove broad UPDATE privileges and grant only ordinary user-editable fields.
+-- Role, verification, account/seller/listing/order status and approval timestamps
+-- must be changed only by separately reviewed administrative workflows.
+REVOKE UPDATE ON
+  marketplace_accounts,
+  marketplace_buyer_profiles,
+  marketplace_seller_profiles,
+  marketplace_reviews,
+  marketplace_listings,
+  marketplace_listing_reviews,
+  marketplace_rfqs,
+  marketplace_rfq_items,
+  marketplace_quotations,
+  marketplace_orders,
+  marketplace_order_events,
+  marketplace_audit_events
+FROM marketplace_app;
+
+GRANT UPDATE (display_name, email_normalized, mobile_e164, preferred_language,
+              terms_version, terms_accepted_at, privacy_version, privacy_acknowledged_at)
+  ON marketplace_accounts TO marketplace_app;
+GRANT UPDATE (buyer_type, district_code, organization_name)
+  ON marketplace_buyer_profiles TO marketplace_app;
+GRANT UPDATE (seller_type, legal_or_trading_name, district_code)
+  ON marketplace_seller_profiles TO marketplace_app;
+GRANT UPDATE (title, category_code, crop_or_product_code, district_code, description,
+              quantity, unit_code, indicative_price_bdt, available_from, available_until)
+  ON marketplace_listings TO marketplace_app;
+GRANT UPDATE (required_by, buyer_notes)
+  ON marketplace_rfqs TO marketplace_app;
+GRANT UPDATE (total_amount_bdt, validity_until, seller_terms)
+  ON marketplace_quotations TO marketplace_app;
+GRANT UPDATE (reason_code)
+  ON marketplace_reviews TO marketplace_app;
+GRANT UPDATE (reason_code)
+  ON marketplace_listing_reviews TO marketplace_app;
+
 CREATE OR REPLACE FUNCTION marketplace_current_account_id()
 RETURNS UUID
 LANGUAGE SQL STABLE
