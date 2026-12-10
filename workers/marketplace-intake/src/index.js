@@ -114,9 +114,9 @@ export default {
     const expires = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
     try {
       await env.DB.batch([
-        env.DB.prepare(\`INSERT INTO marketplace_intakes
-          (reference_id, idempotency_hash, kind, name, mobile, product, category, quantity, unit, price_bdt, district, availability, details, required_by, status, contact_verified, created_at, expires_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_contact_verification', 0, ?, ?)\`)
+        env.DB.prepare("INSERT INTO marketplace_intakes " +
+          "(reference_id, idempotency_hash, kind, name, mobile, product, category, quantity, unit, price_bdt, district, availability, details, required_by, status, contact_verified, created_at, expires_at) " +
+          "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_contact_verification', 0, ?, ?)")
           .bind(reference, idemHash, item.kind, item.name, item.mobile, item.product, item.category, item.quantity, item.unit, item.priceBdt, item.district, item.availability, item.details, item.requiredBy, now, expires),
         env.DB.prepare("INSERT INTO marketplace_audit (reference_id, event_type, created_at) VALUES (?, 'intake_received', ?)").bind(reference, now)
       ]);
