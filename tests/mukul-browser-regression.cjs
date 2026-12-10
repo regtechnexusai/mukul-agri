@@ -249,7 +249,15 @@ const voiceRoutes = [
     assert.match(await page.locator('.module-toggle').first().innerText(), /▼/);
     const naRow = page.locator('.module').nth(1).locator('.na-row').nth(0);
     await naRow.locator('input[type="checkbox"]').check();
+    await page.locator('#backup').click();
+    assert.match(await page.locator('#save-status').innerText(), /Backup not created: 1 N\/A item\(s\) need a reason/);
+    assert.equal(await naRow.locator('input[type="text"]').isVisible(), true, 'Missing N/A reason should be revealed');
+    assert.equal(await naRow.locator('input[type="text"]').getAttribute('aria-invalid'), 'true');
     await naRow.locator('input[type="text"]').fill('Not applicable to this shipment scope');
+    const backupPromise = page.waitForEvent('download');
+    await page.locator('#backup').click();
+    const backupDownload = await backupPromise;
+    assert.equal(backupDownload.suggestedFilename(), 'mukul-workbench-backup.json');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('mukulWorkbenchV1') || '{}').notApplicable?.[5]?.reason === 'Not applicable to this shipment scope');
     const csvPromise = page.waitForEvent('download');
     await page.locator('#csv').click();
