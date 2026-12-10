@@ -24,5 +24,5 @@ migrations_dir = "migrations"
 # Replace this placeholder with a unique positive integer namespace ID.
 [[env.staging.ratelimits]]
 name = "RATE_LIMIT"
-namespace_id = "REPLACE_WITH_STAGING_RATE_LIMIT_NAMESPACE_ID"
+namespace_id = "2026121101"
 simple = { limit = 5, period = 60 }
