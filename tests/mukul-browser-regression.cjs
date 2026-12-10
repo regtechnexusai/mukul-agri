@@ -425,7 +425,7 @@ const voiceRoutes = [
   }
 
 
-  // Workbench v3 preview: N/A-excluded scoring, decision gates, safe exports and local-only state.
+  // Workbench v3 preview: N/A-excluded scoring, decision gates, safe exports, local-only state and mobile viewport regressions.
   {
     const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
     const previewErrors = [];
