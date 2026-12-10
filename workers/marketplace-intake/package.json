@@ -3,9 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "deploy:staging": "wrangler deploy --env staging",
+    "preview:staging": "wrangler preview --env staging",
+    "db:migrate:staging": "wrangler d1 migrations apply mukul-marketplace-intake-staging --remote --env staging"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "wrangler": "4.135.0"
   }
 }
