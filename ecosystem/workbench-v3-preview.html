@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared-shell.css?v=20261207">
 <style>
 :root{
   --leaf:#123f2e;--leaf2:#1c5a40;--moss:#3e7a52;--paddy:#8fbf4d;
@@ -73,6 +74,59 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .chips a.on{background:var(--leaf);color:var(--paper);border-color:var(--leaf)}
 .chips a.on .n{color:var(--mango)}
 .chips .n{font-family:var(--font-d);color:var(--mango-deep);margin-right:4px}
+.chips a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chips a .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;margin:0;border-radius:7px;background:color-mix(in srgb,var(--mango) 15%,var(--paper));font-size:11px;line-height:1}
+.chips a .en,.chips a .bn{display:inline-block}
+.chips a .bn{margin-left:2px}
+/* Align the Workbench shell with the MUKUL homepage header/footer. */
+:root{--nav-h:78px}
+.site-header{position:sticky;top:0;z-index:1000}
+.site-header .header-inner{min-height:78px}
+.site-header .main-nav{flex-wrap:nowrap}
+.site-header .header-actions .btn{white-space:nowrap}
+footer.site-footer{position:relative;overflow:visible;margin:36px 0 0;padding:42px 24px 22px;background:#143c2b;color:#e6f0e9;border-top:4px solid #d9ef9a}
+footer.site-footer::before{display:none}
+footer.site-footer .footer-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:28px}
+footer.site-footer .footer-brand,footer.site-footer .footer-col{min-width:0}
+footer.site-footer .footer-logo{display:block;width:min(100%,230px);height:auto;max-height:90px;object-fit:contain;object-position:left center}
+footer.site-footer .footer-col a{display:block;line-height:1.6;overflow-wrap:anywhere}
+footer.site-footer .footer-bottom{max-width:1190px;margin:28px auto 0;padding-top:17px;border-top:1px solid #ffffff35;display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;color:#d1e0d6;font-size:11px}
+@media(max-width:1000px){.site-header .header-inner{gap:10px;padding:10px 16px}.site-header .main-nav{gap:9px;font-size:11px}.site-header img.brand-logo{width:175px}}
+@media(max-width:760px){
+ :root{--nav-h:70px}
+ .site-header .header-inner{min-height:70px;padding:9px 14px;gap:8px}
+ .site-header .menu-toggle{display:block;margin-left:auto}
+ .site-header .main-nav{display:none;position:absolute;top:100%;left:12px;right:12px;margin:0;padding:12px;background:#fff;border:1px solid var(--mukul-line);border-radius:15px;box-shadow:0 14px 32px #173e291c;flex-direction:column;align-items:stretch;gap:0;max-height:calc(100vh - 90px);overflow:auto;font-size:13px}
+ .site-header .main-nav.open{display:flex}
+ .site-header .main-nav a{white-space:normal;padding:11px 8px;border-bottom:1px solid #edf2ed}
+ .site-header .main-nav a:last-child{border-bottom:0}
+ .site-header img.brand-logo{width:min(42vw,190px);max-height:58px}
+ .site-header .language-select{max-width:105px;font-size:11px;padding:8px 5px}
+ footer.site-footer{margin-top:28px;padding:30px 17px 18px}
+ footer.site-footer .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+ footer.site-footer .footer-brand{grid-column:1/-1}
+ footer.site-footer img.footer-logo{width:min(100%,210px);max-height:76px}
+ footer.site-footer .footer-bottom{margin-top:22px;gap:8px}
+}
+@media(max-width:420px){footer.site-footer{padding:26px 16px 16px}footer.site-footer .footer-grid{grid-template-columns:minmax(0,1fr)}footer.site-footer .footer-brand{grid-column:auto}footer.site-footer .footer-bottom{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+@media(max-width:640px){
+ :root{--nav-h:56px;--chip-h:44px}
+ .nav{gap:10px;padding:0 12px}
+ .brand{gap:7px;font-size:14px}
+ .brand svg{width:30px;height:30px}
+ .brand small{font-size:8px;letter-spacing:.1em}
+ .nav-links a{font-size:11px;padding:7px 8px}
+ .nav-save{font-size:9px;gap:5px}
+ .nav-save .dot{width:6px;height:6px}
+ .chips{gap:5px;padding:0 10px;scrollbar-width:none}
+ .chips::-webkit-scrollbar{display:none}
+ .chips a{gap:5px;font-size:10.5px;padding:5px 9px;min-height:32px}
+ .chips a .n{min-width:18px;height:18px;font-size:10px;border-radius:6px}
+ .chips a .bn{margin-left:3px}
+ main{padding-top:calc(var(--nav-h) + var(--chip-h) + 18px)}
+ section,article{scroll-margin-top:calc(var(--nav-h) + var(--chip-h) + 12px)}
+}
 main{max-width:1180px;margin:0 auto;padding:calc(var(--nav-h) + var(--chip-h) + 26px) clamp(14px,3vw,32px) 60px}
 section,article{scroll-margin-top:calc(var(--nav-h) + var(--chip-h) + 16px)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--mango-deep);background:var(--warn-soft);border:1px solid #ecd9a8;padding:6px 14px;border-radius:999px}
@@ -425,17 +479,23 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
 
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-<header class="nav no-print">
-  <a class="brand" href="https://mukulagri.com/" aria-label="MUKUL Agriculture Hub home">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#123f2e"/><path d="M20 7c-6 5-9 9.5-9 14a9 9 0 0 0 18 0c0-4.5-3-9-9-14Z" fill="#8fbf4d"/><path d="M20 12v18M20 18l4.5-3M20 23l-4.5-3" stroke="#123f2e" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="30" cy="10" r="4" fill="#f2a41c"/></svg>
-    <span>MUKUL<small>Agriculture Hub</small></span>
-  </a>
-  <nav class="nav-links" aria-label="Site">
-    <a href="https://mukulagri.com/">Home</a>
-    <a href="https://mukulagri.com/ecosystem/">Ecosystem</a>
-    <a href="https://mukulagri.com/knowledge/">Knowledge</a>
-  </nav>
-  <div class="nav-save" aria-live="polite"><span class="dot"></span><span id="navSaveTxt">Local session</span></div>
+<header class="site-header no-print">
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="MUKUL Agriculture Hub home">
+      <img class="brand-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="400" height="154" decoding="async">
+    </a>
+    <button class="menu-toggle" id="siteMenuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteMainNav">☰</button>
+    <nav class="main-nav" id="siteMainNav" aria-label="Main navigation">
+      <a href="/">Home</a><a href="/knowledge/">Knowledge</a><a href="/farm-records/">Farm records</a><a href="/institutional-finance/">Bank &amp; NGO support</a><a href="/international/">International</a><a href="/ecosystem/" aria-current="page">Agricultural ecosystem</a>
+    </nav>
+    <div class="header-actions">
+      <label class="skip-link" for="header-language-select">Choose language</label>
+      <select id="header-language-select" class="language-select" aria-label="Choose language / ভাষা নির্বাচন">
+        <option value="en">English</option><option value="bn">বাংলা</option>
+      </select>
+      <a class="btn" href="/ecosystem/">Explore ecosystem ↗</a>
+    </div>
+  </div>
 </header>
 
 <nav class="chips no-print" id="chips" aria-label="Workbench sections"></nav>
@@ -593,33 +653,15 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
   </section>
 </main>
 
-<footer class="no-print">
-  <div class="f-in">
-    <div>
-      <div class="f-brand">MUKUL Agriculture Hub</div>
-      <p class="f-tag">Responsible agricultural information.<br><span lang="bn">দায়িত্বশীল কৃষি তথ্য।</span></p>
-      <p class="f-credit">Project initiative by RegTech Nexus AI</p>
-    </div>
-    <div><h3>Explore</h3>
-      <a href="https://mukulagri.com/">Home</a>
-      <a href="https://mukulagri.com/ecosystem/">Agricultural ecosystem</a>
-      <a href="https://mukulagri.com/knowledge/">Knowledge Hub</a>
-    </div>
-    <div><h3>Guides</h3>
-      <a href="https://mukulagri.com/ecosystem/">Buyer &amp; seller</a>
-      <a href="https://mukulagri.com/ecosystem/">Logistics</a>
-      <a href="https://mukulagri.com/ecosystem/">Storage &amp; quality</a>
-    </div>
-    <div><h3>Readiness</h3>
-      <a href="#top">This workbench</a>
-      <a href="https://mukulagri.com/ecosystem/">Export</a>
-      <a href="https://mukulagri.com/ecosystem/">Partnerships</a>
-    </div>
-  </div>
-  <div class="f-base">
-    <span>© 2026 MUKUL Agriculture Hub</span>
-    <span>Planning aid only · No certification or transaction service</span>
-  </div>
+<footer class="site-footer mukul-global-footer no-print">
+ <div class="footer-grid">
+  <div class="footer-brand"><a class="footer-logo-link" href="/" aria-label="MUKUL Agriculture Hub home"><img class="footer-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="1186" height="376" loading="lazy"></a><p data-en="Agricultural knowledge, farm records and responsible decision support." data-bn="কৃষিজ্ঞান, জমির রেকর্ড এবং দায়িত্বশীল সিদ্ধান্ত সহায়তা।">Agricultural knowledge, farm records and responsible decision support.</p><p>Project initiative by <a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer"><strong>RegTech Nexus AI</strong></a></p></div>
+  <div class="footer-col"><h3 data-en="Platform" data-bn="প্ল্যাটফর্ম">Platform</h3><a href="/#platform">Platform</a><a href="/#market">Market</a><a href="/farm-records/">Farm records</a><a href="/institutional-finance/">Bank &amp; NGO support</a><a href="/international/">International readiness</a><a href="/ecosystem/">Agricultural ecosystem</a><a href="/#trade">Global trade</a></div>
+  <div class="footer-col"><h3 data-en="Principles" data-bn="নীতিমালা">Principles</h3><a href="/#sources">Trusted sources</a><a href="/farm-records/source-register.html">Source verification register</a><a href="/farm-records/privacy.html">Privacy and limitations</a></div>
+  <div class="footer-col"><h3 data-en="Knowledge" data-bn="জ্ঞান">Knowledge</h3><a href="/#knowledge">Knowledge hub</a><a href="/knowledge/">Learning guides</a><a href="/#mission">Our mission</a><a href="/#sources">Evidence and references</a></div>
+  <div class="footer-col"><h3 data-en="Connect" data-bn="যোগাযোগ">Connect</h3><a href="mailto:info@regtechnexusai.com">Email the project team</a><a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer">RegTech Nexus AI ↗</a><p>Prototype. Not a substitute for professional agricultural advice.</p></div>
+ </div>
+ <div class="footer-bottom"><span>© <span id="footerYear">2026</span> MUKUL · Project concept and prototype</span><span>Verify local guidance; this platform does not diagnose disease or prescribe input dosages.</span><span class="footer-legal-links"><a href="/farm-records/privacy.html">Privacy</a><a href="/farm-records/source-register.html">Source register</a><a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer">RegTech Nexus AI</a></span></div>
 </footer>
 
 <div class="scrim no-print" id="scrim"></div>
@@ -719,6 +761,11 @@ const SECTIONS=[
   ["Research method, limitations, funding disclosure and publication review are agreed.","গবেষণা পদ্ধতি, সীমাবদ্ধতা, অর্থায়নের প্রকাশ ও প্রকাশনা পর্যালোচনা নির্ধারিত।"]]}
 ];
 const N=25,KEY="mukul-workbench-v3-preview",VIEWS_KEY="mukul-workbench-views-v3-preview",LEGACY_KEY="mukul-workbench-v3",LEGACY_VIEWS_KEY="mukul-workbench-views-v3";
+const siteMenu=document.getElementById("siteMenuToggle"),siteNav=document.getElementById("siteMainNav");
+siteMenu.addEventListener("click",()=>{const open=siteNav.classList.toggle("open");siteMenu.setAttribute("aria-expanded",String(open));siteMenu.setAttribute("aria-label",open?"Close menu":"Open menu");siteMenu.textContent=open?"×":"☰";});
+siteNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{siteNav.classList.remove("open");siteMenu.setAttribute("aria-expanded","false");siteMenu.setAttribute("aria-label","Open menu");siteMenu.textContent="☰";}));
+document.getElementById("footerYear").textContent=new Date().getFullYear();
+document.getElementById("header-language-select").addEventListener("change",e=>{const sel=document.getElementById("langSel");sel.value=e.target.value==="bn"?"bn":"en";sel.dispatchEvent(new Event("change"));});
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"id"+Date.now()+Math.random().toString(36).slice(2,8);
@@ -797,11 +844,11 @@ function persist(){
    localStorage.setItem(KEY,JSON.stringify(state));
    localStorage.setItem(VIEWS_KEY,JSON.stringify(savedViews));
    $("#saveState").textContent="Saved locally: "+new Date().toLocaleString();
-   $("#navSaveTxt").textContent="Saved "+new Date().toLocaleTimeString();
+   if($("#navSaveTxt"))$("#navSaveTxt").textContent="Saved "+new Date().toLocaleTimeString();
    return true;
  }catch(e){
    $("#saveState").textContent="Not saved — browser storage unavailable or full. Download a JSON backup.";
-   $("#navSaveTxt").textContent="Not saved";
+   if($("#navSaveTxt"))$("#navSaveTxt").textContent="Not saved";
    toast("Local save failed. Download a JSON backup before leaving this page.","err");
    return false;
  }
@@ -1270,7 +1317,7 @@ try{
 syncInputs();renderViewsSel();update();
 $$(".reveal").forEach(el=>io.observe(el));
 spy();
-if(state.updatedAt){$("#saveState").textContent="Last saved locally: "+new Date(state.updatedAt).toLocaleString();$("#navSaveTxt").textContent="Saved "+new Date(state.updatedAt).toLocaleTimeString();}
+if(state.updatedAt){$("#saveState").textContent="Last saved locally: "+new Date(state.updatedAt).toLocaleString();if($("#navSaveTxt"))$("#navSaveTxt").textContent="Saved "+new Date(state.updatedAt).toLocaleTimeString();}
 else persist();
 </script>
 </body>

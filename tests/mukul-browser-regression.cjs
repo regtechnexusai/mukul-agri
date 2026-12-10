@@ -437,6 +437,20 @@ const voiceRoutes = [
     assert.ok(response && response.ok(), 'Workbench v3 preview should load');
     assert.match(await page.title(), /Workbench v3 Preview/i);
     await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.locator('.site-header .brand-logo').getAttribute('src'), '/mukul-logo.webp?v=20261201',
+      'Workbench header should use the homepage MUKUL logo');
+    assert.equal(await page.locator('.site-header .menu-toggle').isVisible(), true,
+      'Homepage mobile menu toggle should be visible on mobile');
+    assert.equal(await page.locator('.site-footer .footer-logo').getAttribute('src'), '/mukul-logo.webp?v=20261201',
+      'Workbench footer should use the homepage MUKUL logo');
+    await page.waitForFunction(() => document.querySelectorAll('#chips a').length === 6, { timeout: 5000 }).catch(() => {});
+    assert.deepEqual(previewErrors, [], 'Workbench v3 preview must initialize without JavaScript errors');
+    assert.equal(await page.locator('.chips').evaluate(el => getComputedStyle(el).height), '44px',
+      'Mobile section navigation should use the compact 44px height');
+    assert.equal(await page.locator('.chips').evaluate(el => getComputedStyle(el).position), 'fixed',
+      'Mobile section navigation should remain available while scrolling');
+    assert.equal(await page.locator('.chips a').first().evaluate(el => getComputedStyle(el).display), 'flex',
+      'Section tabs should use an inline-flex formatting context (computed display serializes as flex)');
     assert.equal(await page.locator('#toolbar').evaluate(el => getComputedStyle(el).position), 'static',
       'Mobile toolbar must remain in document flow and must not cover checklist content');
     assert.equal(await page.locator('#toolbar').evaluate(el => getComputedStyle(el).display), 'grid',
