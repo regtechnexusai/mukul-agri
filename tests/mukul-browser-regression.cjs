@@ -228,6 +228,7 @@ const voiceRoutes = [
 
     await page.evaluate(() => localStorage.removeItem('mukulFarmRecord'));
     assert.equal(await page.evaluate(() => localStorage.getItem('mukulFarmRecord')), null);
+    page.once('dialog', dialog => dialog.accept());
     await page.locator('#restore-file').setInputFiles(backupPath);
     await page.waitForFunction(() => {
       try { return JSON.parse(localStorage.getItem('mukulFarmRecord') || 'null')?.crop === 'Rice'; }
