@@ -844,11 +844,11 @@ function persist(){
    localStorage.setItem(KEY,JSON.stringify(state));
    localStorage.setItem(VIEWS_KEY,JSON.stringify(savedViews));
    $("#saveState").textContent="Saved locally: "+new Date().toLocaleString();
-   $("#navSaveTxt").textContent="Saved "+new Date().toLocaleTimeString();
+   if($("#navSaveTxt"))$("#navSaveTxt").textContent="Saved "+new Date().toLocaleTimeString();
    return true;
  }catch(e){
    $("#saveState").textContent="Not saved — browser storage unavailable or full. Download a JSON backup.";
-   $("#navSaveTxt").textContent="Not saved";
+   if($("#navSaveTxt"))$("#navSaveTxt").textContent="Not saved";
    toast("Local save failed. Download a JSON backup before leaving this page.","err");
    return false;
  }
@@ -1317,7 +1317,7 @@ try{
 syncInputs();renderViewsSel();update();
 $$(".reveal").forEach(el=>io.observe(el));
 spy();
-if(state.updatedAt){$("#saveState").textContent="Last saved locally: "+new Date(state.updatedAt).toLocaleString();$("#navSaveTxt").textContent="Saved "+new Date(state.updatedAt).toLocaleTimeString();}
+if(state.updatedAt){$("#saveState").textContent="Last saved locally: "+new Date(state.updatedAt).toLocaleString();if($("#navSaveTxt"))$("#navSaveTxt").textContent="Saved "+new Date(state.updatedAt).toLocaleTimeString();}
 else persist();
 </script>
 </body>
