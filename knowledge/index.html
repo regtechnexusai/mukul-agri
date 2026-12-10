@@ -131,5 +131,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script>
 (function(){const btn=document.querySelector('.menu-toggle'),nav=document.querySelector('#main-nav');if(!btn||!nav)return;function close(){nav.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label','Open menu');btn.textContent='☰'}btn.addEventListener('click',function(){const open=btn.getAttribute('aria-expanded')!=='true';nav.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'Close menu':'Open menu');btn.textContent=open?'×':'☰'});nav.addEventListener('click',function(e){if(e.target.closest('a'))close()});document.addEventListener('click',function(e){if(!btn.contains(e.target)&&!nav.contains(e.target))close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();
 </script>
+  <script src="/assets/js/google-translate.js" defer></script>
 </body>
 </html>
