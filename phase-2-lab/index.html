@@ -157,6 +157,5 @@ footer{background:#0a1b36;color:#dce7f0;padding:30px 20px;margin-top:20px}.foote
 <script>
 (()=>{const el=document.getElementById('language');const menu=document.querySelector('.menu-toggle');const nav=document.getElementById('main-nav');function setLang(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-en][data-bn]').forEach(n=>{n.textContent=n.dataset[lang]||n.dataset.en});try{localStorage.setItem('mukul-language',lang)}catch(e){}}let initial='en';try{const saved=localStorage.getItem('mukul-language');if(saved==='bn'||saved==='en')initial=saved}catch(e){}el.value=initial;el.addEventListener('change',()=>setLang(el.value));setLang(initial);if(menu&&nav){menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰';nav.classList.toggle('open',open)});nav.addEventListener('click',e=>{if(e.target.closest('a')){menu.setAttribute('aria-expanded','false');menu.textContent='☰';nav.classList.remove('open')}})}const year=document.getElementById('year');if(year)year.textContent=new Date().getFullYear()})();
 </script>
-  <script src="/assets/js/google-translate.js" defer></script>
 </body>
 </html>
