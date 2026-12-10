@@ -214,7 +214,7 @@ const voiceRoutes = [
     assert.ok(response && response.ok(), 'Workbench page did not load');
     assert.equal(await page.locator('.module .item > input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
-    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '0 of 25 checks evidenced', 'Initial progress announcement should be zero');
+    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '0 of 25 applicable checks evidenced', 'Initial progress announcement should be zero');
     assert.equal(await page.locator('.na-row').count(), 25, 'Every readiness check should offer an N/A option');
     assert.equal(await page.locator('.na-row').first().isVisible(), true, 'N/A option should remain visible');
     assert.equal(await page.locator('.na-row').first().locator('input[type="text"]').isVisible(), false, 'N/A reason field should start hidden');
@@ -237,7 +237,7 @@ const voiceRoutes = [
     assert.equal(await page.locator('#bar').getAttribute('data-level'), 'low');
     assert.equal(await page.locator('.progress').getAttribute('role'), 'progressbar');
     assert.equal(await page.locator('.progress').evaluate(el => getComputedStyle(el).height), '14px', 'Progress track should remain visibly defined at zero completion');
-    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '1 of 25 checks evidenced', 'Progress announcement should update after the first evidence check is selected');
+    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '1 of 25 applicable checks evidenced', 'Progress announcement should update after the first evidence check is selected');
     assert.equal(await page.locator('.module .item span[lang="bn"]').count(), 25, 'Every checklist item Bengali description should declare Bengali language');
     assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), 'Agricultural Ecosystem Readiness Workbench | MUKUL');
     assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://mukulagri.com/ecosystem/workbench.html');
@@ -292,7 +292,7 @@ const voiceRoutes = [
     assert.equal(localCopy.fields.decisionStatus, 'conditionally_ready');
     assert.equal(localCopy.fields.evidenceStatus, 'incomplete');
     assert.equal(localCopy.checks.filter(Boolean).length, 1);
-    assert.match(await page.locator('#count').innerText(), /1 of 25/);
+    assert.equal(await page.locator('#count').innerText(), '1 of 24 applicable checks evidenced · 1 marked N/A', 'N/A checks must be excluded from the applicable completion count');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('#project').inputValue(), 'Mango pilot - QA', 'Project reference did not persist after reload');
@@ -347,6 +347,8 @@ const voiceRoutes = [
     await page.waitForFunction(() => document.querySelector('#save-status')?.textContent.includes('Invalid MUKUL workbench backup'));
     assert.equal(await page.evaluate(() => localStorage.getItem('mukulWorkbenchV1')), beforeInvalid,
       'Oversized backup must not replace existing workbench data');
+    await page.evaluate(() => {const checks=[...document.querySelectorAll('.module .item > input[type="checkbox"]')];const rows=[...document.querySelectorAll('.na-row')];checks.forEach(input=>{input.checked=false;});rows.forEach(row=>{const cb=row.querySelector('input[type="checkbox"]');cb.checked=false;const reason=row.querySelector('input[type="text"]');reason.value='';reason.disabled=true;reason.hidden=true;});rows.slice(0,3).forEach(row=>{const cb=row.querySelector('input[type="checkbox"]');cb.checked=true;const reason=row.querySelector('input[type="text"]');reason.disabled=false;reason.hidden=false;reason.value='Out of scope test';});checks.slice(3,20).forEach(input=>{input.checked=true;});checks[3].dispatchEvent(new Event('change',{bubbles:true}));});
+    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '17 of 22 applicable checks evidenced', 'N/A items must be excluded from the scoring denominator');
     for (const check of await page.locator('.module .item > input[type="checkbox"]').all()) await check.check();
     assert.equal(await page.locator('#evidenceStatus option[value="verified"]').isDisabled(), false, 'Independent verification should unlock when every checklist item is resolved');
     await page.locator('#evidenceStatus').selectOption('verified');
