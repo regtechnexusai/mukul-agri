@@ -3,7 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "deploy:staging": "wrangler deploy --config wrangler.toml --env staging",
+    "db:migrate:staging:local": "wrangler d1 migrations apply mukul-marketplace-intake-staging --local --config wrangler.toml --env staging",
+    "db:migrate:staging:remote": "wrangler d1 migrations apply mukul-marketplace-intake-staging --remote --config wrangler.toml --env staging"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   },
   "engines": {
     "node": ">=22"
