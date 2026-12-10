@@ -251,7 +251,7 @@ const voiceRoutes = [
     const csvPromise = page.waitForEvent('download');
     await page.locator('#export').click();
     const csv = await csvPromise;
-    assert.match(csv.suggestedFilename(), /\\.csv$/i);
+    assert.match(csv.suggestedFilename(), /\.csv$/i);
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#delete').click();
     await page.waitForFunction(() => localStorage.getItem('mukulFarmRecord') === null);
