@@ -273,7 +273,7 @@ const voiceRoutes = [
     const csvText = fs.readFileSync(await csvDownload.path(), 'utf8');
     assert.match(csvText.split(/\r?\n/)[0], /Item notes.*Section notes \(applies to entire section\)/, 'CSV should distinguish item notes from section notes');
     const firstCsvRow = csvText.split(/\r?\n/)[1];
-    assert.match(firstCsvRow, /,,"Section-level note test"$/, 'Section note should be clearly assigned to the section-notes column');
+    assert.match(firstCsvRow, /,"","Section-level note test"$/, 'Section note should be clearly assigned to the section-notes column after an empty item-notes field');
     assert.match(await page.locator('#save-time').innerText(), /Last saved locally/);
 
     await page.locator('#project').fill('Mango pilot - QA');
