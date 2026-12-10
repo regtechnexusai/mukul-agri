@@ -209,6 +209,7 @@ const voiceRoutes = [
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
     page.on('pageerror', error => failures.push('workbench page error: ' + error.message));
+    await page.addInitScript(() => {window.__mukulDownloadAnchorsAttached=[];const originalClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.__mukulDownloadAnchorsAttached.push(this.isConnected);return originalClick.call(this);};});
     const response = await page.goto(base + '/ecosystem/workbench.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Workbench page did not load');
     assert.equal(await page.locator('.module .item > input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
@@ -269,6 +270,7 @@ const voiceRoutes = [
     const csvPromise = page.waitForEvent('download');
     await page.locator('#csv').click();
     const csvDownload = await csvPromise;
+    assert.equal(await page.evaluate(() => window.__mukulDownloadAnchorsAttached.at(-1)), true, 'CSV download anchor must be attached to the document when clicked');
     assert.match(csvDownload.suggestedFilename(), /workbench-checklist\.csv$/i);
     const csvText = fs.readFileSync(await csvDownload.path(), 'utf8');
     assert.match(csvText.split(/\r?\n/)[0], /Item notes.*Section notes \(applies to entire section\)/, 'CSV should distinguish item notes from section notes');
@@ -312,6 +314,7 @@ const voiceRoutes = [
     const workbenchBackupPromise = page.waitForEvent('download');
     await page.locator('#backup').click();
     const backup = await workbenchBackupPromise;
+    assert.equal(await page.evaluate(() => window.__mukulDownloadAnchorsAttached.at(-1)), true, 'JSON backup download anchor must be attached to the document when clicked');
     assert.match(backup.suggestedFilename(), /workbench-backup\.json$/i);
     const backupPath = await backup.path();
     assert.ok(backupPath, 'Workbench JSON backup was not downloaded');
