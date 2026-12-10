@@ -77,20 +77,32 @@ const voiceRoutes = [
     await page.locator('.cta-action[href="#buyer-sourcing"]').click();
     await page.waitForFunction(() => location.hash === '#buyer-sourcing');
     assert.ok(await page.locator('#buyer-sourcing').isVisible(), 'Buyer sourcing workflow is not reachable');
+    // Mandatory buyer identity/contact fields must be populated before native form validation permits preview.
+    await page.locator('#buyerPreviewForm input[name="buyerName"]').fill('Regression Buyer');
+    await page.locator('#buyerPreviewForm input[name="buyerMobile"]').fill('01712345678');
+    assert.equal(await page.locator('#buyerPreviewForm input[name="buyerName"]').getAttribute('required'), '');
+    assert.equal(await page.locator('#buyerPreviewForm input[name="buyerMobile"]').getAttribute('required'), '');
     await page.locator('#buyerPreviewForm select[name="commodity"]').selectOption({ index: 1 });
     await page.locator('#buyerPreviewForm input[name="quantity"]').fill('5');
     await page.locator('#buyerPreviewForm select[name="district"]').selectOption({ index: 1 });
     await page.locator('#buyerPreviewForm button[type="submit"]').click();
     const buyerResult = page.locator('#buyerPreviewResult');
     assert.ok(await buyerResult.isVisible(), 'Buyer local draft preview was not generated');
-    assert.match(await buyerResult.innerText(), /not submitted, saved, verified or shared/i);
+    assert.match(await buyerResult.innerText(), /PREVIEW ONLY.*not submitted, saved, verified, published or shared/i);
+    // Mandatory seller identity/contact, asking price and product details are required.
+    await page.locator('#sellerPreviewForm input[name="sellerName"]').fill('Regression Seller');
+    await page.locator('#sellerPreviewForm input[name="sellerMobile"]').fill('01812345678');
+    assert.equal(await page.locator('#sellerPreviewForm input[name="sellerName"]').getAttribute('required'), '');
+    assert.equal(await page.locator('#sellerPreviewForm input[name="sellerMobile"]').getAttribute('required'), '');
     await page.locator('#sellerPreviewForm select[name="product"]').selectOption({ index: 1 });
     await page.locator('#sellerPreviewForm input[name="quantity"]').fill('2');
+    await page.locator('#sellerPreviewForm input[name="price"]').fill('1250');
+    await page.locator('#sellerPreviewForm textarea[name="details"]').fill('Regression test sample product details');
     await page.locator('#sellerPreviewForm select[name="district"]').selectOption({ index: 1 });
     await page.locator('#sellerPreviewForm button[type="submit"]').click();
     const sellerResult = page.locator('#sellerPreviewResult');
     assert.ok(await sellerResult.isVisible(), 'Seller local draft preview was not generated');
-    assert.match(await sellerResult.innerText(), /not submitted, saved, verified or shared/i);
+    assert.match(await sellerResult.innerText(), /PREVIEW ONLY.*not submitted, saved, verified, published or shared/i);
     assert.equal(await page.locator('#infoModal.open').count(), 0, 'Buyer/seller workflow action unexpectedly opened a modal');
     await page.close();
   }
