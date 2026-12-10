@@ -233,6 +233,12 @@ const voiceRoutes = [
     assert.ok(naBox && naBox.width >= 44 && naBox.height >= 44, 'N/A checkbox touch target must be at least 44x44');
     assert.equal(await page.locator('#bar').getAttribute('data-level'), 'low');
     assert.equal(await page.locator('.progress').getAttribute('role'), 'progressbar');
+    assert.equal(await page.locator('.progress').evaluate(el => getComputedStyle(el).height), '14px', 'Progress track should remain visibly defined at zero completion');
+    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '0 of 25 checks evidenced');
+    assert.equal(await page.locator('.module .item span[lang="bn"]').count(), 25, 'Every checklist item Bengali description should declare Bengali language');
+    assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), 'Agricultural Ecosystem Readiness Workbench | MUKUL');
+    assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://mukulagri.com/ecosystem/workbench.html');
+    assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary');
     assert.match(await page.locator('.module-toggle').first().innerText(), /▼/);
     await page.locator('.module-toggle').first().click();
     assert.equal(await page.locator('.module').first().getAttribute('class'), 'module collapsed');
