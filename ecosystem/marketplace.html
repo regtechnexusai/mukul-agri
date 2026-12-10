@@ -114,7 +114,9 @@
   <article class="workflow-card" id="buyer-sourcing">
    <h3>Buyer · Purchase Interest</h3>
    <p>পণ্য কিনতে আগ্রহী হলে আপনার যোগাযোগের তথ্য ও চাহিদা দিন।</p>
-   <form class="workflow-form" id="buyerPreviewForm">\n    <label>Buyer name *<input name="buyerName" required maxlength="80" autocomplete="name" placeholder="আপনার পূর্ণ নাম"></label>\n    <label>Mobile number *<input name="buyerMobile" required type="tel" inputmode="tel" autocomplete="tel" pattern="(?:\\+?88)?01[3-9][0-9]{8}" title="বাংলাদেশি মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX" placeholder="01XXXXXXXXX"></label>
+   <form class="workflow-form" id="buyerPreviewForm">
+    <label>Buyer name *<input name="buyerName" required maxlength="80" autocomplete="name" placeholder="আপনার পূর্ণ নাম"></label>
+    <label>Mobile number *<input name="buyerMobile" required type="tel" inputmode="tel" autocomplete="tel" pattern="(?:\\+?88)?01[3-9][0-9]{8}" title="বাংলাদেশি মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX" placeholder="01XXXXXXXXX"></label>
     <label>Product required *<select name="commodity" required data-bd-crop aria-label="Commodity or product"></select></label>
     <label>Required quantity *<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 5"></label>
     <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option></select></label>
@@ -129,14 +131,18 @@
   <article class="workflow-card" id="seller-draft">
    <h3>Seller · Post a Product</h3>
    <p>নিজের পণ্যের বিস্তারিত ও যোগাযোগের তথ্য দিয়ে বিক্রির পোস্ট প্রস্তুত করুন।</p>
-   <form class="workflow-form" id="sellerPreviewForm">\n    <label>Seller name *<input name="sellerName" required maxlength="80" autocomplete="name" placeholder="আপনার পূর্ণ নাম"></label>\n    <label>Mobile number *<input name="sellerMobile" required type="tel" inputmode="tel" autocomplete="tel" pattern="(?:\\+?88)?01[3-9][0-9]{8}" title="বাংলাদেশি মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX" placeholder="01XXXXXXXXX"></label>
+   <form class="workflow-form" id="sellerPreviewForm">
+    <label>Seller name *<input name="sellerName" required maxlength="80" autocomplete="name" placeholder="আপনার পূর্ণ নাম"></label>
+    <label>Mobile number *<input name="sellerMobile" required type="tel" inputmode="tel" autocomplete="tel" pattern="(?:\\+?88)?01[3-9][0-9]{8}" title="বাংলাদেশি মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX" placeholder="01XXXXXXXXX"></label>
     <label>Product / crop<select name="product" required data-bd-crop aria-label="Product or crop"></select></label>
     <label>Category<select name="category"><option>Grains & pulses</option><option>Fresh produce</option><option>Seeds & inputs</option><option>Machinery</option><option>Agri services</option></select></label>
-    <label>Available quantity *<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 2"></label>\n    <label>Asking price (BDT) *<input name="price" required type="number" min="0" max="100000000" step="0.01" placeholder="আপনার প্রস্তাবিত মূল্য"></label>
+    <label>Available quantity *<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 2"></label>
+    <label>Asking price (BDT) *<input name="price" required type="number" min="0" max="100000000" step="0.01" placeholder="আপনার প্রস্তাবিত মূল্য"></label>
     <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option><option>Units</option></select></label>
     <label>District<select name="district" data-bd-district required aria-label="Seller district"></select></label>
     <label>Availability<select name="availability"><option>Ready / current stock</option><option>Upcoming harvest</option><option>Seasonal availability</option><option>To be confirmed</option></select></label>
-    <label class="full">Product details *<textarea name="details" required maxlength="1000" placeholder="জাত, মান, প্যাকেজিং, উৎপাদন/সংগ্রহের সময়, সরবরাহের শর্ত ইত্যাদি"></textarea></label>\n    <label class="full">Product photo (optional)<input name="photo" type="file" accept="image/*"></label>
+    <label class="full">Product details *<textarea name="details" required maxlength="1000" placeholder="জাত, মান, প্যাকেজিং, উৎপাদন/সংগ্রহের সময়, সরবরাহের শর্ত ইত্যাদি"></textarea></label>
+    <label class="full">Product photo (optional)<input name="photo" type="file" accept="image/*"></label>
     <button type="submit">Preview seller product post</button>
    </form>
    <div class="workflow-result" id="sellerPreviewResult" aria-live="polite"></div>
