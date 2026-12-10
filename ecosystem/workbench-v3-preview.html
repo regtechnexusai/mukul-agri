@@ -213,8 +213,8 @@ h1 .bn{display:block;font-size:.62em;font-weight:600;color:var(--leaf2);margin-t
 .tag.miss{color:var(--danger);background:var(--danger-soft);border-color:#eccac4}
 .tag.open{color:var(--muted);background:var(--paper2);border-color:var(--line)}
 .tag.ent{color:var(--info);background:var(--info-soft);border-color:#bcd4ee}
-.na-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.22,1,.36,1)}
-.na-wrap.on{grid-template-rows:1fr}
+.na-wrap{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s cubic-bezier(.22,1,.36,1),visibility .35s}
+.na-wrap.on{grid-template-rows:1fr;visibility:visible}
 .na-in{overflow:hidden;min-height:0}
 .na-field{margin-top:9px}
 .na-field label{display:block;font-size:11px;font-weight:800;color:var(--mango-deep);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
@@ -357,7 +357,9 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
   main{padding:0;max-width:none}
   .print-only{display:block;margin-bottom:12px;border-bottom:2.5px solid var(--leaf);padding-bottom:10px}
   .print-only h1{display:block!important;font-size:17pt;margin:0 0 4px;color:var(--leaf)}
+  .preview-notice{display:none!important}
   .print-only .pm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:9pt;margin-top:8px}
+  .preview-stamp{font-weight:800;border:1.5px solid #8a5800;padding:5px 8px;margin-bottom:8px;font-size:9pt}
   .print-only .pm b{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
   .print-only .pi{font-size:8.8pt;margin-top:8px;color:#333}
   .sections{display:block!important}
@@ -428,7 +430,7 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
 <nav class="chips no-print" id="chips" aria-label="Workbench sections"></nav>
 
 <main>
-  <div class="card" style="padding:12px 16px;border-left:4px solid var(--mango);margin-bottom:16px"><strong>Preview build — not the production Workbench.</strong> Do not enter real or confidential transaction data. / প্রিভিউ সংস্করণ — প্রোডাকশন ওয়ার্কবেঞ্চ নয়। বাস্তব বা গোপন লেনদেনের তথ্য দেবেন না।</div>
+  <div class="card preview-notice" style="padding:12px 16px;border-left:4px solid var(--mango);margin-bottom:16px"><strong>Preview build — not the production Workbench.</strong> Do not enter real or confidential transaction data. / প্রিভিউ সংস্করণ — প্রোডাকশন ওয়ার্কবেঞ্চ নয়। বাস্তব বা গোপন লেনদেনের তথ্য দেবেন না।</div>
   <div class="print-only" id="printHead"></div>
 
   <section id="top">
@@ -497,9 +499,9 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
     </div>
     <div class="banner info" id="sampleBanner">
       <svg aria-hidden="true"><use href="#i-info"/></svg>
-      <div class="grow"><span class="en">A sample pilot record (<strong>Mango Export</strong>) is loaded so you can explore the workbench. Start fresh to begin your own assessment.</span>
-      <span class="bn" lang="bn">ওয়ার্কবেঞ্চ ঘুরে দেখার জন্য একটি নমুনা রেকর্ড (ম্যাঙ্গো এক্সপোর্ট) লোড করা হয়েছে। নিজের মূল্যায়ন শুরু করতে নতুন করে শুরু করুন।</span></div>
-      <button class="jump" id="startFresh">Start fresh / নতুন শুরু</button>
+      <div class="grow"><span class="en">This preview starts empty. Begin your own assessment, or restore a JSON backup from this browser.</span>
+      <span class="bn" lang="bn">এই প্রিভিউটি খালি অবস্থায় শুরু হয়। নিজের মূল্যায়ন শুরু করুন অথবা এই ব্রাউজারের JSON ব্যাকআপ পুনরুদ্ধার করুন।</span></div>
+      <button class="jump" id="beginAssessment">Begin assessment / মূল্যায়ন শুরু</button>
       <button class="jump" id="dismissSample" aria-label="Dismiss sample notice">✕</button>
     </div>
   </section>
@@ -705,7 +707,7 @@ const SECTIONS=[
   ["Data access, consent, retention, security and permitted use are agreed.","তথ্যে প্রবেশাধিকার, সম্মতি, সংরক্ষণকাল, নিরাপত্তা ও অনুমোদিত ব্যবহার নির্ধারিত।"],
   ["Research method, limitations, funding disclosure and publication review are agreed.","গবেষণা পদ্ধতি, সীমাবদ্ধতা, অর্থায়নের প্রকাশ ও প্রকাশনা পর্যালোচনা নির্ধারিত।"]]}
 ];
-const N=25,KEY="mukul-workbench-v3",VIEWS_KEY="mukul-workbench-views-v3";
+const N=25,KEY="mukul-workbench-v3-preview",VIEWS_KEY="mukul-workbench-views-v3-preview",LEGACY_KEY="mukul-workbench-v3",LEGACY_VIEWS_KEY="mukul-workbench-views-v3";
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"id"+Date.now()+Math.random().toString(36).slice(2,8);
@@ -753,7 +755,7 @@ function migrate(raw){
      it.entries=(x.entries||[]).map(e=>{if(!e||typeof e!=="object"||typeof e.source!=="string"||typeof e.date!=="string"||typeof e.ref!=="string")throw new Error("Invalid evidence reference for item "+(i+1)+".");return{id:typeof e.id==="string"?e.id:uid(),source:e.source,date:e.date,ref:e.ref};}).filter(e=>e.source.trim());
    });
    s.updatedAt=typeof raw.updatedAt==="string"?raw.updatedAt:null;
-   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="verification-pending";
+   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="reviewed";
    const open=s.items.filter(x=>!x.evidenced&&!x.na).length,miss=s.items.filter(x=>x.na&&!x.naReason.trim()).length;
    if(s.fields.decisionStatus==="ready"&&(open>0||miss>0||!s.fields.rationale.trim()))s.fields.decisionStatus="conditional";
    return s;
@@ -771,7 +773,7 @@ function migrate(raw){
    (raw.notes||[]).slice(0,5).forEach((v,i)=>s.sections[i].notes=String(v||""));
    if(raw.notApplicable!=null&&!Array.isArray(raw.notApplicable))throw new Error("Invalid legacy N/A records.");
    (raw.notApplicable||[]).slice(0,N).forEach((x,i)=>{if(x&&x.checked){if(s.items[i].evidenced)throw new Error("Legacy item "+(i+1)+" is both evidenced and N/A.");s.items[i].na=true;s.items[i].naReason=String(x.reason||"");if(!s.items[i].naReason.trim())throw new Error("Legacy N/A item "+(i+1)+" requires a reason.");}});
-   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="verification-pending";
+   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="reviewed";
    const open=s.items.filter(x=>!x.evidenced&&!x.na).length,miss=s.items.filter(x=>x.na&&!x.naReason.trim()).length;
    if(s.fields.decisionStatus==="ready"&&(open>0||miss>0||!s.fields.rationale.trim()))s.fields.decisionStatus="conditional";
    return s;
@@ -840,8 +842,8 @@ function buildSections(){
      ${s.checks.map((c,ci)=>{const i=si*5+ci;return`
      <div class="item" id="item-${i}" data-i="${i}">
        <div class="boxes">
-         <label class="box ev"><input type="checkbox" data-ev="${i}" aria-label="Evidence marked: ${esc(c[0])}"><span class="sq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tip">Evidence marked / প্রমাণিত</span></label>
-         <label class="box na"><input type="checkbox" data-na="${i}" aria-label="Not applicable: ${esc(c[0])}"><span class="sq"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slash"/></svg></span><span class="tip">Not applicable / প্রযোজ্য নয়</span></label>
+         <label class="box ev"><input type="checkbox" data-ev="${i}" aria-label="Evidence marked: ${esc(c[0])}"><span class="sq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tip" aria-hidden="true">Evidence marked / প্রমাণিত</span></label>
+         <label class="box na"><input type="checkbox" data-na="${i}" aria-label="Not applicable: ${esc(c[0])}"><span class="sq"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slash"/></svg></span><span class="tip" aria-hidden="true">Not applicable / প্রযোজ্য নয়</span></label>
        </div>
        <div class="i-text">
          <div class="i-en en">${esc(c[0])}</div>
@@ -878,7 +880,8 @@ function update(){
  const ring=$("#ringVal");ring.style.strokeDashoffset=(351.86*(1-c.pct/100)).toFixed(2);ring.style.stroke=col;
  const bf=$("#barFill");bf.style.width=c.pct+"%";bf.style.background=col;
  $("#barWrap").setAttribute("aria-valuenow",c.pct);
- $("#pHelp").innerHTML=`<span class="en">${pl(c.open,"check")} still open; ${c.na} marked N/A and excluded from the denominator${c.miss?` · <strong style="color:var(--danger)">${c.miss} N/A missing a reason</strong>`:""}.</span> <span class="bn" lang="bn">${c.open}টি চেক এখনও খোলা; ${c.na}টি প্রযোজ্য নয় এবং হিসাবের বাইরে।</span>`;
+ const naClause=c.na>0?`; ${c.na} marked N/A and excluded from the denominator`:"";
+ $("#pHelp").innerHTML=`<span class="en">${pl(c.open,"check")} still open${naClause}${c.miss?` · <strong style="color:var(--danger)">${c.miss} N/A missing a reason</strong>`:""}.</span> <span class="bn" lang="bn">${c.open}টি চেক এখনও খোলা${c.na>0?`; ${c.na}টি প্রযোজ্য নয় এবং হিসাবের বাইরে`:""}।</span>`;
  SECTIONS.forEach((s,si)=>{
    let e=0,n=0;for(let k=0;k<5;k++){const it=state.items[si*5+k];if(it.evidenced)e++;else if(it.na)n++;}
    const applicable=5-n;
@@ -931,7 +934,7 @@ function update(){
  const verOpt=$("#dEvidence option[value=verified]");
  verOpt.disabled=true;
  verOpt.textContent="Independently verified | স্বাধীনভাবে যাচাইকৃত (requires external verification; unavailable here)";
- if(state.fields.evidenceReview==="verified"){state.fields.evidenceReview="verification-pending";$("#dEvidence").value="verification-pending";toast("Independent verification cannot be self-declared in this Workbench; status reset to pending.","warn");scheduleSave();}
+ if(state.fields.evidenceReview==="verified"){state.fields.evidenceReview="reviewed";$("#dEvidence").value="reviewed";toast("Restored independent-verification status was reset to reviewed; external verification is unavailable here.","warn");scheduleSave();}
  if(state.fields.decisionStatus==="ready"&&(c.open>0||c.miss>0||!state.fields.rationale.trim())){
    state.fields.decisionStatus="conditional";$("#dStatus").value="conditional";scheduleSave();
  }
@@ -948,6 +951,7 @@ function update(){
  if(drawerIdx!=null)syncDrawer();
  $("#printHead").innerHTML=`<h1>Agricultural Ecosystem Readiness Workbench — MUKUL Agriculture Hub</h1>
   <div class="pm"><span><b>Project / commodity</b>${esc(state.fields.project||"—")}</span><span><b>Review date</b>${esc(state.fields.reviewDate||"—")}</span><span><b>Prepared by</b>${esc(state.fields.preparedBy||"—")}</span><span><b>Destination / market</b>${esc(state.fields.destination||"—")}</span></div>
+  <div class="preview-stamp">PREVIEW BUILD — not the production Workbench. / প্রিভিউ সংস্করণ — প্রোডাকশন ওয়ার্কবেঞ্চ নয়।</div>
   <div class="pi">${c.ev} of ${c.applicable} applicable checks evidenced · ${c.na} marked N/A · ${pl(c.open,"check")} open · ${c.pct}% — Decision: ${esc($("#dStatus").selectedOptions[0].textContent)} — Evidence review: ${esc($("#dEvidence").selectedOptions[0].textContent)}${c.miss?` — INTEGRITY: ${c.miss} N/A reason(s) missing at print time`:""} — Generated ${esc(new Date().toLocaleString())}. Working assessment only — not a certification, legal opinion, export approval or provider endorsement.</div>`;
 }
 function buildFocus(){
@@ -1111,6 +1115,7 @@ function downloadCSV(){
  const c=counts();
  const meta=[
   ["MUKUL Agriculture Hub — Agricultural Ecosystem Readiness Workbench"],
+  ["Build","Preview — not production"],
   ["Project / commodity reference",state.fields.project],
   ["Review date",state.fields.reviewDate],
   ["Prepared by",state.fields.preparedBy],
@@ -1228,8 +1233,8 @@ $("#dStatus").addEventListener("change",e=>{
  state.fields.decisionStatus=next;update();scheduleSave();
 });
 $("#dEvidence").addEventListener("change",e=>{state.fields.evidenceReview=e.target.value;update();scheduleSave();});
-$("#startFresh").addEventListener("click",()=>clearAll(true));
 $("#dismissSample").addEventListener("click",()=>$("#sampleBanner").classList.remove("show"));
+$("#beginAssessment").addEventListener("click",()=>{$("#sampleBanner").classList.remove("show");$("#fProject").scrollIntoView({behavior:"smooth",block:"center"});$("#fProject").focus({preventScroll:true});});
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){if($("#modal").classList.contains("on"))closeModal();else if($("#drawer").classList.contains("on"))closeDrawer();}
 });
@@ -1246,11 +1251,11 @@ window.addEventListener("scroll",spy,{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}}),{threshold:.08});
 buildSections();
 try{
- const stored=localStorage.getItem(KEY);
- if(stored){state=migrate(JSON.parse(stored));toast("Previous workbench entries restored from this browser. / আগের তথ্য ফিরিয়ে আনা হয়েছে।","ok");}
- else{state=blank();}
- const sv=localStorage.getItem(VIEWS_KEY);if(sv){const p=JSON.parse(sv);if(Array.isArray(p)&&p.length<=20)savedViews=p.filter(v=>v&&typeof v.name==="string"&&["all","open","ev","na","missing"].includes(v.filter)&&["sections","focus"].includes(v.view)&&["priority","section","status"].includes(v.sort)&&typeof (v.query||"")==="string").slice(0,20);}
-}catch(e){state=blank();toast("Saved browser data could not be read. Existing backup may be needed; a blank workbench was opened.","err");}
+ const stored=localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY);
+ if(stored){state=migrate(JSON.parse(stored));toast("Previous preview entries restored from this browser. / আগের প্রিভিউ তথ্য ফিরিয়ে আনা হয়েছে।","ok");}
+ else{state=blank();$("#sampleBanner").classList.add("show");}
+ const sv=localStorage.getItem(VIEWS_KEY)||localStorage.getItem(LEGACY_VIEWS_KEY);if(sv){const p=JSON.parse(sv);if(Array.isArray(p)&&p.length<=20)savedViews=p.filter(v=>v&&typeof v.name==="string"&&["all","open","ev","na","missing"].includes(v.filter)&&["sections","focus"].includes(v.view)&&["priority","section","status"].includes(v.sort)&&typeof (v.query||"")==="string").slice(0,20);}
+}catch(e){state=blank();$("#sampleBanner").classList.add("show");toast("Saved browser data could not be read. Existing backup may be needed; a blank workbench was opened.","err");}
 syncInputs();renderViewsSel();update();
 $$(".reveal").forEach(el=>io.observe(el));
 spy();

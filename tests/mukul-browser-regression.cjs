@@ -428,11 +428,22 @@ const voiceRoutes = [
   // Workbench v3 preview: N/A-excluded scoring, decision gates, safe exports and local-only state.
   {
     const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
-    page.on('pageerror', error => failures.push('Workbench v3 preview page error: ' + error.message));
+    const previewErrors = [];
+    page.on('pageerror', error => {
+      previewErrors.push(error.message);
+      failures.push('Workbench v3 preview page error: ' + error.message);
+    });
     const response = await page.goto(base + '/ecosystem/workbench-v3-preview.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Workbench v3 preview should load');
     assert.match(await page.title(), /Workbench v3 Preview/i);
-    assert.match(await page.locator('#pLine').innerText(), /0 of 25 applicable checks evidenced/);
+    await page.waitForFunction(() => {
+      const line = document.querySelector('#pLine');
+      return line && line.textContent.trim().length > 0;
+    }, { timeout: 5000 }).catch(() => {});
+    const initialProgress = await page.locator('#pLine').innerText();
+    assert.match(initialProgress, /0 of 25 applicable checks evidenced/,
+      'Workbench v3 initial progress did not render. Page errors: ' + previewErrors.join(' | ') +
+      '; document readyState: ' + await page.evaluate(() => document.readyState));
     assert.equal(await page.locator('#dEvidence option[value="verified"]').isDisabled(), true,
       'Independent verification must not be self-declared');
 
@@ -463,7 +474,7 @@ const voiceRoutes = [
     await page.locator('#btnBackup').click();
     const backup = await backupPromise;
     assert.match(backup.suggestedFilename(), /\.json$/i);
-    assert.equal(await page.evaluate(() => localStorage.getItem('mukul-workbench-v3') !== null), true,
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukul-workbench-v3-preview') !== null), true,
       'Workbench state should be persisted locally');
     await page.close();
   }
