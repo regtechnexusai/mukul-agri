@@ -19,12 +19,12 @@ No OTP/SMS verification, admin dashboard, public listing, search, seller/buyer d
 
 ## Staging-only deployment
 
-The Wrangler configuration is `wrangler.toml`. It defines the Worker name `marketplace-intake-staging`, the staging Pages origin, D1 binding and a Rate Limiting binding. It deliberately contains placeholder resource IDs. **Do not deploy until both placeholders have been replaced with IDs belonging to newly created staging-only resources.**
+The Wrangler configuration is `wrangler.toml`. Its base Worker name is `marketplace-intake`; the staging environment deploys as `marketplace-intake-staging`. It defines the staging Pages origin, D1 binding and Rate Limiting binding. It deliberately contains placeholder resource IDs. **Do not deploy until both placeholders have been replaced with IDs belonging to newly created staging-only resources.**
 
 ### Provision resources in Cloudflare
 
 1. Create a new D1 database named `mukul-marketplace-intake-staging`. Do not reuse any production database.
-2. Create a dedicated Rate Limiting namespace for this Worker. Start with 5 requests per 10 minutes per hashed client key; tune only after abuse testing.
+2. Reserve a unique positive-integer namespace ID for the Rate Limiting binding. Do not reuse an ID used by another Worker.
 3. Copy the D1 database ID and Rate Limiting namespace ID into the matching staging entries in `wrangler.toml`. Never commit secrets or API tokens.
 4. Review the `ALLOWED_ORIGINS` value. It is restricted to `https://mukul-agri-staging.pages.dev`; add another exact staging origin only if it is intentionally used. Never use `*`.
 5. Set the Worker secret from a trusted terminal (do not paste it into GitHub):
@@ -36,20 +36,21 @@ The Wrangler configuration is `wrangler.toml`. It defines the Worker name `marke
    `npx wrangler deploy --config wrangler.toml --env staging`
 8. Test the returned `*.workers.dev/health` URL. A healthy response requires all bindings and the secret to exist. Do not send real personal data during acceptance testing.
 
-### Cloudflare Git integration fields
+### Cloudflare Workers Builds Git integration fields
 
-If using the repository-connected Worker build screen, configure:
-- Worker name: `marketplace-intake-staging`
+When creating the Worker from the GitHub repository, configure:
+- Worker name: `marketplace-intake-staging` (matches the Wrangler staging environment name)
+- Root directory: `workers/marketplace-intake`
 - Build command: leave blank (no compile/build step is required)
-- Deploy command: `npx wrangler deploy --config workers/marketplace-intake/wrangler.toml --env staging`
+- Deploy command: `npx wrangler deploy --env staging`
 - Preview command: leave blank unless a separate preview workflow is intentionally configured.
 
-Do not create a Pages project from this Worker configuration. If the Cloudflare UI presents a Pages-only project wizard, cancel it and use Workers & Pages → Workers → Create Worker / Git deployment flow.
+Do not create a Pages project from this Worker configuration. Use Workers & Pages → Create application → GitHub, then configure a Worker build. Do not select the existing `mukul-agri-staging` Pages project.
 
 ## Bindings and secrets
 
 - `DB`: dedicated staging D1 database.
-- `RATE_LIMIT`: dedicated Cloudflare Rate Limiting binding.
+- `RATE_LIMIT`: dedicated Cloudflare Rate Limiting binding. The configured threshold is 5 requests per 60 seconds per hashed key. Cloudflare documents these limits as approximate and location-local; they are an abuse-mitigation layer, not a strict global quota.
 - Secret `RATE_LIMIT_SALT`: high-entropy random secret.
 - Variable `ALLOWED_ORIGINS`: exact staging origin(s), comma-separated; never use `*`.
 
