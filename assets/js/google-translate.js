@@ -19,7 +19,12 @@
     "#mukul-google-translate .goog-te-gadget-simple .goog-te-menu-value{color:#174c35}",
     "#mukul-google-translate img{display:inline!important;vertical-align:middle}",
     "body{top:0!important}",
-    "@media(max-width:480px){#mukul-google-translate{right:9px;bottom:9px;padding:7px 8px;gap:5px}#mukul-google-translate .mukul-translate-label{font-size:11px}}"
+    "@media(max-width:480px){#mukul-google-translate{right:9px;bottom:9px;padding:7px 8px;gap:5px}#mukul-google-translate .mukul-translate-label{font-size:11px}}",
+    /* Some MUKUL page styles intentionally hide the legacy translator mount. Override only inside this widget. */
+    "#mukul-google-translate #google_translate_element{display:block!important;visibility:visible!important;}",
+    "#mukul-google-translate .goog-te-gadget{display:block!important;visibility:visible!important;font:12px Arial,sans-serif!important;}",
+    "#mukul-google-translate .goog-te-gadget span{display:inline!important;visibility:visible!important;}",
+    "#mukul-google-translate .goog-te-gadget-simple{display:inline-block!important;visibility:visible!important;}"
   ].join("");
   document.head.appendChild(style);
   document.body.appendChild(mount);
