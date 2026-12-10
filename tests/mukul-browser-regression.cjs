@@ -273,6 +273,15 @@ const voiceRoutes = [
     assert.equal(await page.locator('#decision').inputValue(), 'One evidence item reviewed; remaining checks open.');
     assert.equal(await page.locator('#decisionStatus').inputValue(), 'conditionally_ready', 'Decision status did not persist');
     assert.equal(await page.locator('#evidenceStatus').inputValue(), 'incomplete', 'Evidence status did not persist');
+    assert.match(await page.locator('#save-time').innerText(), /Last saved locally:/, 'Restored local data should display its saved timestamp');
+    const restoredTimestamp = await page.evaluate(() => JSON.parse(localStorage.getItem('mukulWorkbenchV1')).updatedAt);
+    assert.ok(Number.isFinite(Date.parse(restoredTimestamp)), 'Saved timestamp should be a valid ISO date');
+    const visibleCheckbox = page.locator('.module').first().locator('.item > input[type="checkbox"]').first();
+    const visualCheckbox = await visibleCheckbox.evaluate(el => getComputedStyle(el, '::before').width);
+    assert.equal(visualCheckbox, '20px', 'Checkbox visual should remain compact inside the 44px touch target');
+    assert.match(await page.locator('.notice').innerText(), /local storage on this device/i);
+    assert.doesNotMatch(await page.locator('.notice').innerText(), /Closing or refreshing the tab may clear your entries/i);
+
 
     const backupPromise = page.waitForEvent('download');
     await page.locator('#backup').click();
