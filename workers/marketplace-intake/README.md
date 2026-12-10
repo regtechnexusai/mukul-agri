@@ -1,6 +1,6 @@
 # MUKUL Marketplace Intake API — staging foundation
 
-This is an isolated Cloudflare Worker + D1 foundation. It is **not deployed** and the public marketplace page remains a browser-only preview until the staging controls below are configured and tested.
+This is an isolated Cloudflare Worker + D1 foundation. It is **not deployed** until the dedicated Cloudflare staging resources are provisioned and the deployment checklist below is completed. The public marketplace page remains a browser-only preview until separately approved frontend integration.
 
 ## Scope
 
@@ -17,17 +17,43 @@ This is an isolated Cloudflare Worker + D1 foundation. It is **not deployed** an
 
 No OTP/SMS verification, admin dashboard, public listing, search, seller/buyer directory, counterparty messaging, payment, file/photo upload, automatic publication, or production deployment. The API does not verify a person or business. Do not describe a record as verified or a listing as published.
 
-## Required Cloudflare staging resources
+## Staging-only deployment
 
-Create a **new, dedicated staging D1 database** and a **new Rate Limiting binding**. Do not reuse production databases, bindings, API tokens or secrets. Apply `migrations/0001_marketplace_intakes.sql` to the staging D1 database.
+The Wrangler configuration is `wrangler.toml`. It defines the Worker name `marketplace-intake-staging`, the staging Pages origin, D1 binding and a Rate Limiting binding. It deliberately contains placeholder resource IDs. **Do not deploy until both placeholders have been replaced with IDs belonging to newly created staging-only resources.**
 
-Configure Worker bindings:
-- `DB`: staging D1 database.
-- `RATE_LIMIT`: Cloudflare Rate Limiting binding, initially e.g. 5 requests per 10 minutes per key (tune after abuse testing).
+### Provision resources in Cloudflare
+
+1. Create a new D1 database named `mukul-marketplace-intake-staging`. Do not reuse any production database.
+2. Create a dedicated Rate Limiting namespace for this Worker. Start with 5 requests per 10 minutes per hashed client key; tune only after abuse testing.
+3. Copy the D1 database ID and Rate Limiting namespace ID into the matching staging entries in `wrangler.toml`. Never commit secrets or API tokens.
+4. Review the `ALLOWED_ORIGINS` value. It is restricted to `https://mukul-agri-staging.pages.dev`; add another exact staging origin only if it is intentionally used. Never use `*`.
+5. Set the Worker secret from a trusted terminal (do not paste it into GitHub):
+   `npx wrangler secret put RATE_LIMIT_SALT --config wrangler.toml --env staging`
+   Use a cryptographically random high-entropy value. Never put the value in source control, screenshots or chat.
+6. Apply the D1 migration:
+   `npx wrangler d1 migrations apply mukul-marketplace-intake-staging --remote --config wrangler.toml --env staging`
+7. Deploy only the staging environment:
+   `npx wrangler deploy --config wrangler.toml --env staging`
+8. Test the returned `*.workers.dev/health` URL. A healthy response requires all bindings and the secret to exist. Do not send real personal data during acceptance testing.
+
+### Cloudflare Git integration fields
+
+If using the repository-connected Worker build screen, configure:
+- Worker name: `marketplace-intake-staging`
+- Build command: leave blank (no compile/build step is required)
+- Deploy command: `npx wrangler deploy --config workers/marketplace-intake/wrangler.toml --env staging`
+- Preview command: leave blank unless a separate preview workflow is intentionally configured.
+
+Do not create a Pages project from this Worker configuration. If the Cloudflare UI presents a Pages-only project wizard, cancel it and use Workers & Pages → Workers → Create Worker / Git deployment flow.
+
+## Bindings and secrets
+
+- `DB`: dedicated staging D1 database.
+- `RATE_LIMIT`: dedicated Cloudflare Rate Limiting binding.
 - Secret `RATE_LIMIT_SALT`: high-entropy random secret.
 - Variable `ALLOWED_ORIGINS`: exact staging origin(s), comma-separated; never use `*`.
 
-The Worker must fail closed when any required binding or secret is missing. Do not place credentials, database IDs, or secrets in source control.
+The Worker fails closed when any required binding or secret is missing.
 
 ## Routes
 
@@ -43,8 +69,8 @@ Idempotency-Key: 4f8c7d6e-3f21-4c6e-8c8d-123456789abc
 
 ## Staging acceptance gates
 
-1. Create isolated staging D1 and Rate Limiting resources; record their IDs in deployment configuration, not in this repository.
-2. Apply migration and deploy Worker to a staging-only hostname.
+1. Confirm dedicated staging D1 and Rate Limiting resources; verify IDs are not production IDs.
+2. Apply migration and deploy Worker to its staging-only `workers.dev` hostname.
 3. Test valid buyer and seller payloads; reject invalid mobile, missing seller price/details, oversized body, malformed JSON, invalid origin and missing idempotency key.
 4. Verify duplicate idempotency key returns the same reference and creates one intake.
 5. Verify rate limiting and that raw IP/name/mobile do not appear in Worker logs.
@@ -59,4 +85,4 @@ Names and mobile numbers are personal data. Before real-user staging or producti
 
 ## Local checks
 
-The worker exports `validate` for deterministic unit tests. Add tests before deployment and run them in CI. This source tree intentionally does not configure a deploy workflow or production bindings.
+Run `npm install` then `npm test` in this directory. The worker exports `validate` for deterministic unit tests. This source tree intentionally does not configure production bindings or any production deployment.
