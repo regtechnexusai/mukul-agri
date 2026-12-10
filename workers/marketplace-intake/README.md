@@ -19,13 +19,13 @@ No OTP/SMS verification, admin dashboard, public listing, search, seller/buyer d
 
 ## Staging-only deployment
 
-The Wrangler configuration is `wrangler.toml`. Its base Worker name is `marketplace-intake`; the staging environment deploys as `marketplace-intake-staging`. It defines the staging Pages origin, D1 binding and Rate Limiting binding. It deliberately contains placeholder resource IDs. **Do not deploy until both placeholders have been replaced with IDs belonging to newly created staging-only resources.**
+The Wrangler configuration is `wrangler.toml`. Its base Worker name is `marketplace-intake`; the staging environment deploys as `marketplace-intake-staging`. It defines the staging Pages origin, D1 binding and Rate Limiting binding. The D1 database ID is populated for the newly created staging database. The Rate Limiting namespace ID is set to `2026121101`; verify that this numeric ID is not already used by another Worker in this Cloudflare account before deployment.
 
 ### Provision resources in Cloudflare
 
 1. Create a new D1 database named `mukul-marketplace-intake-staging`. Do not reuse any production database.
-2. Reserve a unique positive-integer namespace ID for the Rate Limiting binding. Do not reuse an ID used by another Worker.
-3. Copy the D1 database ID and Rate Limiting namespace ID into the matching staging entries in `wrangler.toml`. Never commit secrets or API tokens.
+2. Verify that Rate Limiting namespace ID `2026121101` is not already used by another Worker in this Cloudflare account. Rate-limit namespaces with the same ID share counters.
+3. Keep the D1 database ID in `wrangler.toml` matched to the newly created staging database. Never commit secrets or API tokens.
 4. Review the `ALLOWED_ORIGINS` value. It is restricted to `https://mukul-agri-staging.pages.dev`; add another exact staging origin only if it is intentionally used. Never use `*`.
 5. Set the Worker secret from a trusted terminal (do not paste it into GitHub):
    `npx wrangler secret put RATE_LIMIT_SALT --config wrangler.toml --env staging`
