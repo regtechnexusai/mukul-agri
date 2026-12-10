@@ -184,10 +184,6 @@ const voiceRoutes = [
     assert.ok(await disabledFields.count() >= 8, 'Registration preview fields should remain disabled');
     const forms = page.locator('form');
     assert.equal(await forms.count(), 0, 'Registration preview must not expose a submitting form');
-    for (const check of await page.locator('.module .item > input[type="checkbox"]').all()) await check.check();
-    assert.equal(await page.locator('#evidenceStatus option[value="verified"]').isDisabled(), false, 'Independent verification should unlock when every checklist item is resolved');
-    await page.locator('#evidenceStatus').selectOption('verified');
-    assert.equal(await page.locator('#evidenceStatus').inputValue(), 'verified');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 1, 'Marketplace registration page has mobile horizontal overflow');
     await page.close();
@@ -348,6 +344,10 @@ const voiceRoutes = [
     await page.waitForFunction(() => document.querySelector('#save-status')?.textContent.includes('Invalid MUKUL workbench backup'));
     assert.equal(await page.evaluate(() => localStorage.getItem('mukulWorkbenchV1')), beforeInvalid,
       'Oversized backup must not replace existing workbench data');
+    for (const check of await page.locator('.module .item > input[type="checkbox"]').all()) await check.check();
+    assert.equal(await page.locator('#evidenceStatus option[value="verified"]').isDisabled(), false, 'Independent verification should unlock when every checklist item is resolved');
+    await page.locator('#evidenceStatus').selectOption('verified');
+    assert.equal(await page.locator('#evidenceStatus').inputValue(), 'verified');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 1, 'Workbench has mobile horizontal overflow');
     await page.close();
