@@ -110,6 +110,20 @@ footer.site-footer .footer-bottom{max-width:1190px;margin:28px auto 0;padding-to
 }
 @media(max-width:420px){footer.site-footer{padding:26px 16px 16px}footer.site-footer .footer-grid{grid-template-columns:minmax(0,1fr)}footer.site-footer .footer-brand{grid-column:auto}footer.site-footer .footer-bottom{display:grid;grid-template-columns:minmax(0,1fr)}}
 
+/* Mobile viewport correction: the sticky homepage header remains in document flow. */
+@media(max-width:760px){
+ :root{--nav-h:68px;--chip-h:44px}
+ .site-header .header-inner{min-height:68px;padding:8px 12px;gap:7px}
+ .site-header img.brand-logo{width:min(38vw,164px);max-height:48px}
+ .site-header .menu-toggle{min-width:40px;min-height:40px;padding:6px 10px;font-size:20px}
+ .site-header .language-select{max-width:98px;padding:7px 5px;font-size:11px}
+ main{padding-top:calc(var(--chip-h) + 14px)}
+ .toasts{top:calc(env(safe-area-inset-top,0px) + var(--nav-h) + var(--chip-h) + 8px);bottom:auto;width:min(560px,calc(100% - 24px))}
+ .toast{gap:8px;padding:10px 12px;font-size:12px;line-height:1.45}
+ .toast .t-dismiss{flex:0 0 32px;width:32px;height:32px;border:1px solid #ffffff55;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer}
+}
+@media(min-width:761px){main{padding-top:calc(var(--chip-h) + 26px)}}
+
 @media(max-width:640px){
  :root{--nav-h:56px;--chip-h:44px}
  .nav{gap:10px;padding:0 12px}
@@ -451,6 +465,21 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
 }
 :focus-visible{outline:3px solid var(--mango);outline-offset:2px;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Final responsive overrides: keep sticky header flow and fixed chips in sync. */
+@media(max-width:760px){
+ :root{--nav-h:68px;--chip-h:44px}
+ .site-header .header-inner{min-height:68px;padding:8px 12px;gap:7px}
+ .site-header img.brand-logo{width:min(38vw,164px);max-height:48px}
+ .site-header .menu-toggle{min-width:40px;min-height:40px;padding:6px 10px;font-size:20px}
+ .site-header .language-select{max-width:98px;padding:7px 5px;font-size:11px}
+ main{padding-top:calc(var(--chip-h) + 14px)}
+ .toasts{top:calc(env(safe-area-inset-top,0px) + var(--nav-h) + var(--chip-h) + 8px);bottom:auto;width:min(560px,calc(100% - 24px))}
+ .toast{gap:8px;padding:10px 12px;font-size:12px;line-height:1.45}
+ .toast .t-dismiss{flex:0 0 32px;width:32px;height:32px;border:1px solid #ffffff55;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer}
+}
+@media(min-width:761px){main{padding-top:calc(var(--chip-h) + 26px)}}
+
 </style>
 </head>
 <body class="lang-both density-comfort view-sections">
@@ -1059,10 +1088,11 @@ function syncInputs(){
 }
 function toast(msg,kind,withUndo){
  const wrap=$("#toasts");
- const t=document.createElement("div");t.className="toast "+(kind||""); t.innerHTML=`<svg aria-hidden="true"><use href="#${kind==="err"?"i-warn":kind==="ok"?"i-check":"i-info"}"/></svg><span class="t-msg">${esc(msg)}</span>`+(withUndo?'<button class="t-undo">Undo</button>':"");
+  const t=document.createElement("div");t.className="toast "+(kind||""); t.innerHTML=`<svg aria-hidden="true"><use href="#${kind==="err"?"i-warn":kind==="ok"?"i-check":"i-info"}"/></svg><span class="t-msg">${esc(msg)}</span>`+(withUndo?'<button class="t-undo" type="button">Undo</button>':"")+'<button class="t-dismiss" type="button" aria-label="Dismiss notification">×</button>';
  wrap.appendChild(t);
  const kill=()=>{t.classList.add("out");setTimeout(()=>t.remove(),320);};
  if(withUndo)t.querySelector(".t-undo").addEventListener("click",()=>{undo();kill();});
+  t.querySelector(".t-dismiss").addEventListener("click",kill);
  setTimeout(kill,withUndo?9000:4200);
  while(wrap.children.length>3)wrap.firstChild.remove();
 }
