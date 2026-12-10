@@ -474,7 +474,7 @@ const voiceRoutes = [
     await page.locator('#btnBackup').click();
     const backup = await backupPromise;
     assert.match(backup.suggestedFilename(), /\.json$/i);
-    assert.equal(await page.evaluate(() => localStorage.getItem('mukul-workbench-v3') !== null), true,
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukul-workbench-v3-preview') !== null), true,
       'Workbench state should be persisted locally');
     await page.close();
   }
