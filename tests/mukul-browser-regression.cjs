@@ -210,6 +210,27 @@ const voiceRoutes = [
     page.on('pageerror', error => failures.push('farm-records page error: ' + error.message));
     const response = await page.goto(base + '/farm-records/', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Farm Records page did not load');
+
+    // Reject unknown fields and oversized JSON without replacing local data.
+    await page.locator('#status').evaluate(el => { el.textContent = ''; });
+    await page.locator('#restore-file').setInputFiles({
+      name: 'unsupported.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ record: { crop: 'Rice', unexpected: 'untrusted' } })),
+    });
+    await page.waitForFunction(() => document.querySelector('#status')?.textContent.includes('MUKUL JSON'));
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukulFarmRecord')), null,
+      'Unsupported JSON fields must not be restored');
+
+    await page.locator('#status').evaluate(el => { el.textContent = ''; });
+    await page.locator('#restore-file').setInputFiles({
+      name: 'oversized.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(' '.repeat(256 * 1024 + 1)),
+    });
+    await page.waitForFunction(() => document.querySelector('#status')?.textContent.includes('MUKUL JSON'));
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukulFarmRecord')), null,
+      'Oversized JSON must not be restored');
     await page.locator('#farm-form select[name="crop"]').selectOption('Rice');
     await page.locator('#farm-form input[name="area"]').fill('25');
     await page.locator('#farm-form button[type="submit"]').click();
