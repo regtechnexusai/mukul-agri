@@ -204,6 +204,60 @@ const voiceRoutes = [
     await page.close();
   }
 
+  // Farm Records restore rejects oversized and unsupported JSON before replacing local data.
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    page.on('pageerror', error => failures.push('farm-records page error: ' + error.message));
+    const response = await page.goto(base + '/farm-records/', { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), 'Farm Records page did not load');
+
+    await page.locator('#restore-file').setInputFiles({
+      name: 'unsupported.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ record: { crop: 'Rice', unexpected: 'untrusted' } })),
+    });
+    await page.waitForFunction(() => document.querySelector('#status')?.textContent.length > 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukulFarmRecord')), null,
+      'Unsupported JSON fields must not be restored');
+
+    await page.locator('#restore-file').setInputFiles({
+      name: 'oversized.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(' '.repeat(256 * 1024 + 1)),
+    });
+    await page.waitForFunction(() => document.querySelector('#status')?.textContent.length > 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukulFarmRecord')), null,
+      'Oversized JSON must not be restored');
+
+    await page.locator('#farm-form select[name="crop"]').selectOption('Rice');
+    await page.locator('#farm-form input[name="area"]').fill('25');
+    await page.locator('#farm-form button[type="submit"]').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mukulFarmRecord') || 'null'));
+    assert.ok(saved, 'Farm record was not persisted to local storage');
+    assert.equal(saved.crop, 'Rice');
+    assert.equal(saved.area, '25');
+
+    const backupPromise = page.waitForEvent('download');
+    await page.locator('#backup-json').click();
+    const backup = await backupPromise;
+    const backupPath = await backup.path();
+    assert.ok(backupPath, 'JSON backup was not downloaded');
+    await page.evaluate(() => localStorage.removeItem('mukulFarmRecord'));
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#restore-file').setInputFiles(backupPath);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('mukulFarmRecord') || 'null')?.crop === 'Rice');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('mukulFarmRecord')).area), '25');
+
+    const csvPromise = page.waitForEvent('download');
+    await page.locator('#export').click();
+    const csv = await csvPromise;
+    assert.match(csv.suggestedFilename(), /\\.csv$/i);
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#delete').click();
+    await page.waitForFunction(() => localStorage.getItem('mukulFarmRecord') === null);
+    await page.close();
+  }
+
   await browser.close();
   assert.deepEqual(failures, [], 'Browser runtime errors detected');
   console.log('MUKUL browser regression passed: routes, mobile layout, bilingual controls, Bengali/English voice playback, stop behaviour and protected business logic.');
