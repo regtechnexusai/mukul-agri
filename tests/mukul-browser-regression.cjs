@@ -204,6 +204,49 @@ const voiceRoutes = [
     await page.close();
   }
 
+  // Farm Records: create, persist, back up, restore, export and delete a local record.
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    page.on('pageerror', error => failures.push('farm-records page error: ' + error.message));
+    const response = await page.goto(base + '/farm-records/', { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), 'Farm Records page did not load');
+    await page.locator('#farm-form select[name="crop"]').selectOption('Rice');
+    await page.locator('#farm-form input[name="area"]').fill('25');
+    await page.locator('#farm-form button[type="submit"]').click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mukulFarmRecord') || 'null'));
+    assert.ok(saved, 'Farm record was not persisted to local storage');
+    assert.equal(saved.crop, 'Rice');
+    assert.equal(saved.area, '25');
+    assert.ok(saved._recordId, 'Saved record is missing its record identifier');
+
+    const backupPromise = page.waitForEvent('download');
+    await page.locator('#backup-json').click();
+    const backup = await backupPromise;
+    assert.match(backup.suggestedFilename(), /\.json$/i);
+    const backupPath = await backup.path();
+    assert.ok(backupPath, 'JSON backup was not downloaded');
+
+    await page.evaluate(() => localStorage.removeItem('mukulFarmRecord'));
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukulFarmRecord')), null);
+    await page.locator('#restore-file').setInputFiles(backupPath);
+    await page.waitForFunction(() => {
+      try { return JSON.parse(localStorage.getItem('mukulFarmRecord') || 'null')?.crop === 'Rice'; }
+      catch { return false; }
+    });
+    const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('mukulFarmRecord')));
+    assert.equal(restored.area, '25', 'Restored record does not match the backup');
+
+    const csvPromise = page.waitForEvent('download');
+    await page.locator('#export').click();
+    const csv = await csvPromise;
+    assert.match(csv.suggestedFilename(), /\.csv$/i);
+
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#delete').click();
+    await page.waitForFunction(() => localStorage.getItem('mukulFarmRecord') === null);
+    await page.close();
+  }
+
   await browser.close();
   assert.deepEqual(failures, [], 'Browser runtime errors detected');
   console.log('MUKUL browser regression passed: routes, mobile layout, bilingual controls, Bengali/English voice playback, stop behaviour and protected business logic.');
