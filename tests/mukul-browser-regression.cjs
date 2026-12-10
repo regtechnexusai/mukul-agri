@@ -437,6 +437,12 @@ const voiceRoutes = [
     assert.ok(response && response.ok(), 'Workbench v3 preview should load');
     assert.match(await page.title(), /Workbench v3 Preview/i);
     await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.locator('.chips').evaluate(el => getComputedStyle(el).height), '44px',
+      'Mobile section navigation should use the compact 44px height');
+    assert.equal(await page.locator('.chips').evaluate(el => getComputedStyle(el).position), 'fixed',
+      'Mobile section navigation should remain available while scrolling');
+    assert.equal(await page.locator('.chips a').first().evaluate(el => getComputedStyle(el).display), 'inline-flex',
+      'Section tabs should separate their number and bilingual labels');
     assert.equal(await page.locator('#toolbar').evaluate(el => getComputedStyle(el).position), 'static',
       'Mobile toolbar must remain in document flow and must not cover checklist content');
     assert.equal(await page.locator('#toolbar').evaluate(el => getComputedStyle(el).display), 'grid',
