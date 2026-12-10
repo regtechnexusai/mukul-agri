@@ -216,6 +216,9 @@ const voiceRoutes = [
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
     assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '0 of 25 checks evidenced', 'Initial progress announcement should be zero');
     assert.equal(await page.locator('.na-row').count(), 25, 'Every readiness check should offer an N/A option');
+    await page.evaluate(() => {const rows=[...document.querySelectorAll('.na-row')];rows.slice(0,3).forEach((row,i)=>{row.querySelector('input[type="checkbox"]').checked=true;const reason=row.querySelector('input[type="text"]');reason.disabled=false;reason.hidden=false;reason.value='Out of scope test';});[...document.querySelectorAll('.module .item > input[type="checkbox"]')].slice(3,20).forEach(input=>input.checked=true);document.querySelector('.module .item > input[type="checkbox"]').dispatchEvent(new Event('change',{bubbles:true}));});
+    await page.locator('.na-row').nth(2).locator('input[type="text"]').dispatchEvent('input');
+    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '17 of 22 applicable checks evidenced', 'N/A items must be excluded from the scoring denominator');
     assert.equal(await page.locator('.na-row').first().isVisible(), true, 'N/A option should remain visible');
     assert.equal(await page.locator('.na-row').first().locator('input[type="text"]').isVisible(), false, 'N/A reason field should start hidden');
     const firstMain = page.locator('.module').first().locator(':scope > .item').first().locator(':scope > input[type="checkbox"]');
