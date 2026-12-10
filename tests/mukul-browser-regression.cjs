@@ -23,6 +23,7 @@ const routes = [
   '/farm-records/',
   '/ecosystem/marketplace.html',
   '/ecosystem/marketplace-register.html',
+  '/ecosystem/workbench-v3-preview.html',
   '/ecosystem/buyer-seller.html',
 ];
 const voiceRoutes = [
@@ -420,6 +421,50 @@ const voiceRoutes = [
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#delete').click();
     await page.waitForFunction(() => localStorage.getItem('mukulFarmRecord') === null);
+    await page.close();
+  }
+
+
+  // Workbench v3 preview: N/A-excluded scoring, decision gates, safe exports and local-only state.
+  {
+    const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+    page.on('pageerror', error => failures.push('Workbench v3 preview page error: ' + error.message));
+    const response = await page.goto(base + '/ecosystem/workbench-v3-preview.html', { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), 'Workbench v3 preview should load');
+    assert.match(await page.title(), /Workbench v3 Preview/i);
+    assert.match(await page.locator('#pLine').innerText(), /0 of 25 applicable checks evidenced/);
+    assert.equal(await page.locator('#dEvidence option[value="verified"]').isDisabled(), true,
+      'Independent verification must not be self-declared');
+
+    await page.locator('#dStatus').selectOption('ready');
+    assert.equal(await page.locator('#dStatus').inputValue(), 'pending',
+      'Ready must be blocked while applicable checks remain open');
+
+    await page.locator('[data-na="0"]').check();
+    await page.locator('#nar-0').fill('Not applicable to this domestic pilot');
+    assert.match(await page.locator('#pLine').innerText(), /0 of 24 applicable checks evidenced/);
+    for (let i = 1; i < 25; i++) await page.locator('[data-ev="' + i + '"]').check();
+    await page.locator('#dRationale').fill('All applicable controls evidenced; N/A is justified for this pilot.');
+    await page.locator('#dStatus').selectOption('ready');
+    assert.equal(await page.locator('#dStatus').inputValue(), 'ready',
+      'Ready should be accepted only after all applicable checks and rationale are complete');
+
+    await page.locator('#fProject').fill('=HYPERLINK("https://example.invalid","unsafe")');
+    const csvPromise = page.waitForEvent('download');
+    await page.locator('#btnCsv').click();
+    const csv = await csvPromise;
+    const csvPath = await csv.path();
+    assert.ok(csvPath, 'Workbench CSV export did not produce a file');
+    const csvText = fs.readFileSync(csvPath, 'utf8');
+    assert.match(csvText, /'=HYPERLINK/,
+      'CSV export must neutralise spreadsheet formula injection');
+
+    const backupPromise = page.waitForEvent('download');
+    await page.locator('#btnBackup').click();
+    const backup = await backupPromise;
+    assert.match(backup.suggestedFilename(), /\.json$/i);
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukulWorkbenchV3') !== null), true,
+      'Workbench state should be persisted locally');
     await page.close();
   }
 
