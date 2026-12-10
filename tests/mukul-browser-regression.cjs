@@ -221,7 +221,7 @@ const voiceRoutes = [
     assert.equal(await firstNaRow.isVisible(), true, 'N/A option should remain visible');
     assert.equal(await firstNaRow.locator('input[type="text"]').isVisible(), true, 'N/A reason field should appear when selected');
     assert.equal(await firstMain.isChecked(), false, 'Selecting N/A must clear the main checklist checkbox');
-    assert.equal(await firstNaRow.locator('input[type="text"]').isFocused(), true, 'N/A reason field should receive focus');
+    assert.equal(await firstNaRow.locator('input[type="text"]').evaluate(el => el === document.activeElement), true, 'N/A reason field should receive focus');
     await firstNaRow.locator('input[type="text"]').fill('Outside this pilot scope');
     await firstMain.check();
     assert.equal(await firstNaRow.isVisible(), true, 'N/A option should remain visible');
