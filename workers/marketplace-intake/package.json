@@ -9,7 +9,7 @@
     "db:migrate:staging:remote": "wrangler d1 migrations apply mukul-marketplace-intake-staging --remote --config wrangler.toml --env staging"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.36.0"
   },
   "engines": {
     "node": ">=22"
