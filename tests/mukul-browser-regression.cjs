@@ -216,11 +216,15 @@ const voiceRoutes = [
     await page.locator('#reviewer').fill('Operations');
     await page.locator('.module').nth(0).locator('input[type="checkbox"]').nth(0).check();
     await page.locator('.module').nth(0).locator('textarea').fill('Evidence ref: QA-2026-01; reviewed 10 Dec 2026');
+    await page.locator('#decisionStatus').selectOption('conditionally_ready');
+    await page.locator('#evidenceStatus').selectOption('incomplete');
     await page.locator('#decision').fill('One evidence item reviewed; remaining checks open.');
     await page.waitForFunction(() => document.querySelector('#save-status')?.textContent.includes('Saved in this browser'));
     const localCopy = await page.evaluate(() => JSON.parse(localStorage.getItem('mukulWorkbenchV1') || 'null'));
     assert.ok(localCopy, 'Workbench data was not saved locally');
     assert.equal(localCopy.fields.project, 'Mango pilot - QA');
+    assert.equal(localCopy.fields.decisionStatus, 'conditionally_ready');
+    assert.equal(localCopy.fields.evidenceStatus, 'incomplete');
     assert.equal(localCopy.checks.filter(Boolean).length, 1);
     assert.match(await page.locator('#count').innerText(), /1 of 25/);
 
@@ -229,6 +233,8 @@ const voiceRoutes = [
     assert.equal(await page.locator('.module').nth(0).locator('input[type="checkbox"]').nth(0).isChecked(), true);
     assert.match(await page.locator('.module').nth(0).locator('textarea').inputValue(), /QA-2026-01/);
     assert.equal(await page.locator('#decision').inputValue(), 'One evidence item reviewed; remaining checks open.');
+    assert.equal(await page.locator('#decisionStatus').inputValue(), 'conditionally_ready', 'Decision status did not persist');
+    assert.equal(await page.locator('#evidenceStatus').inputValue(), 'incomplete', 'Evidence status did not persist');
 
     const backupPromise = page.waitForEvent('download');
     await page.locator('#backup').click();
@@ -244,6 +250,8 @@ const voiceRoutes = [
     await page.locator('#restore-file').setInputFiles(backupPath);
     await page.waitForFunction(() => document.querySelector('#project')?.value === 'Mango pilot - QA');
     assert.equal(await page.locator('.module').nth(0).locator('input[type="checkbox"]').nth(0).isChecked(), true);
+    assert.equal(await page.locator('#decisionStatus').inputValue(), 'conditionally_ready', 'Decision status did not restore from backup');
+    assert.equal(await page.locator('#evidenceStatus').inputValue(), 'incomplete', 'Evidence status did not restore from backup');
 
     const beforeInvalid = await page.evaluate(() => localStorage.getItem('mukulWorkbenchV1'));
     await page.locator('#restore-file').setInputFiles({
