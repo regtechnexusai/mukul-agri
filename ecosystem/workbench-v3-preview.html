@@ -1233,7 +1233,6 @@ $("#dStatus").addEventListener("change",e=>{
  state.fields.decisionStatus=next;update();scheduleSave();
 });
 $("#dEvidence").addEventListener("change",e=>{state.fields.evidenceReview=e.target.value;update();scheduleSave();});
-$("#startFresh").addEventListener("click",()=>clearAll(true));
 $("#dismissSample").addEventListener("click",()=>$("#sampleBanner").classList.remove("show"));
 $("#beginAssessment").addEventListener("click",()=>{$("#sampleBanner").classList.remove("show");$("#fProject").scrollIntoView({behavior:"smooth",block:"center"});$("#fProject").focus({preventScroll:true});});
 document.addEventListener("keydown",e=>{
