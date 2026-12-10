@@ -465,6 +465,21 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
 }
 :focus-visible{outline:3px solid var(--mango);outline-offset:2px;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Final responsive overrides: keep sticky header flow and fixed chips in sync. */
+@media(max-width:760px){
+ :root{--nav-h:64px;--chip-h:44px}
+ .site-header .header-inner{min-height:64px;padding:7px 12px;gap:7px}
+ .site-header img.brand-logo{width:min(38vw,164px);max-height:48px}
+ .site-header .menu-toggle{min-width:40px;min-height:40px;padding:6px 10px;font-size:20px}
+ .site-header .language-select{max-width:98px;padding:7px 5px;font-size:11px}
+ main{padding-top:calc(var(--chip-h) + 14px)}
+ .toasts{top:calc(env(safe-area-inset-top,0px) + var(--nav-h) + var(--chip-h) + 8px);bottom:auto;width:min(560px,calc(100% - 24px))}
+ .toast{gap:8px;padding:10px 12px;font-size:12px;line-height:1.45}
+ .toast .t-dismiss{flex:0 0 32px;width:32px;height:32px;border:1px solid #ffffff55;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer}
+}
+@media(min-width:761px){main{padding-top:calc(var(--chip-h) + 26px)}}
+
 </style>
 </head>
 <body class="lang-both density-comfort view-sections">
