@@ -313,9 +313,9 @@ const voiceRoutes = [
     assert.doesNotMatch(await page.locator('.notice').innerText(), /Closing or refreshing the tab may clear your entries/i);
 
 
-    const backupPromise = page.waitForEvent('download');
+    const workbenchBackupPromise = page.waitForEvent('download');
     await page.locator('#backup').click();
-    const backup = await backupPromise;
+    const backup = await workbenchBackupPromise;
     assert.match(backup.suggestedFilename(), /workbench-backup\.json$/i);
     const backupPath = await backup.path();
     assert.ok(backupPath, 'Workbench JSON backup was not downloaded');
