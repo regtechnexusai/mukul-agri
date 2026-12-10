@@ -204,6 +204,70 @@ const voiceRoutes = [
     await page.close();
   }
 
+  // Workbench: private local persistence, progress, backup/restore and invalid-file rejection.
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    page.on('pageerror', error => failures.push('workbench page error: ' + error.message));
+    const response = await page.goto(base + '/ecosystem/workbench.html', { waitUntil: 'domcontentloaded' });
+    assert.ok(response && response.ok(), 'Workbench page did not load');
+    assert.equal(await page.locator('.module input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
+    assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
+    await page.locator('#project').fill('Mango pilot - QA');
+    await page.locator('#reviewer').fill('Operations');
+    await page.locator('.module').nth(0).locator('input[type="checkbox"]').nth(0).check();
+    await page.locator('.module').nth(0).locator('textarea').fill('Evidence ref: QA-2026-01; reviewed 10 Dec 2026');
+    await page.locator('#decision').fill('One evidence item reviewed; remaining checks open.');
+    await page.waitForFunction(() => document.querySelector('#save-status')?.textContent.includes('Saved in this browser'));
+    const localCopy = await page.evaluate(() => JSON.parse(localStorage.getItem('mukulWorkbenchV1') || 'null'));
+    assert.ok(localCopy, 'Workbench data was not saved locally');
+    assert.equal(localCopy.fields.project, 'Mango pilot - QA');
+    assert.equal(localCopy.checks.filter(Boolean).length, 1);
+    assert.match(await page.locator('#count').innerText(), /1 of 25/);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('#project').inputValue(), 'Mango pilot - QA', 'Project reference did not persist after reload');
+    assert.equal(await page.locator('.module').nth(0).locator('input[type="checkbox"]').nth(0).isChecked(), true);
+    assert.match(await page.locator('.module').nth(0).locator('textarea').inputValue(), /QA-2026-01/);
+    assert.equal(await page.locator('#decision').inputValue(), 'One evidence item reviewed; remaining checks open.');
+
+    const backupPromise = page.waitForEvent('download');
+    await page.locator('#backup').click();
+    const backup = await backupPromise;
+    assert.match(backup.suggestedFilename(), /workbench-backup\.json$/i);
+    const backupPath = await backup.path();
+    assert.ok(backupPath, 'Workbench JSON backup was not downloaded');
+
+    await page.evaluate(() => localStorage.removeItem('mukulWorkbenchV1'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('#project').inputValue(), '', 'Cleared local copy should not reappear');
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#restore-file').setInputFiles(backupPath);
+    await page.waitForFunction(() => document.querySelector('#project')?.value === 'Mango pilot - QA');
+    assert.equal(await page.locator('.module').nth(0).locator('input[type="checkbox"]').nth(0).isChecked(), true);
+
+    const beforeInvalid = await page.evaluate(() => localStorage.getItem('mukulWorkbenchV1'));
+    await page.locator('#restore-file').setInputFiles({
+      name: 'invalid-workbench.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ schemaVersion: 99, fields: {}, checks: [], notes: [] })),
+    });
+    await page.waitForFunction(() => document.querySelector('#save-status')?.textContent.includes('Invalid MUKUL workbench backup'));
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukulWorkbenchV1')), beforeInvalid,
+      'Invalid backup must not replace existing workbench data');
+
+    await page.locator('#restore-file').setInputFiles({
+      name: 'oversized-workbench.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(' '.repeat(256 * 1024 + 1)),
+    });
+    await page.waitForFunction(() => document.querySelector('#save-status')?.textContent.includes('Invalid MUKUL workbench backup'));
+    assert.equal(await page.evaluate(() => localStorage.getItem('mukulWorkbenchV1')), beforeInvalid,
+      'Oversized backup must not replace existing workbench data');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 1, 'Workbench has mobile horizontal overflow');
+    await page.close();
+  }
+
   // Farm Records: create, persist, back up, restore, export and delete a local record.
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
