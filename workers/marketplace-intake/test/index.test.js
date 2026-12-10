@@ -42,10 +42,29 @@ test("removes control characters and enforces text limits", () => {
   assert.equal(result.value.name.length, 80);
 });
 
-test("fails closed when staging bindings are absent", async () => {
+test("health reports missing staging bindings without exposing secret values", async () => {
   const response = await worker.fetch(new Request("https://staging.invalid/health"), {});
   assert.equal(response.status, 503);
-  assert.match((await response.json()).error, /not configured/i);
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.deepEqual(body.missing, ["allowedOrigins", "databaseBinding", "rateLimitBinding", "rateLimitSalt"]);
+  assert.equal(JSON.stringify(body).includes("test-only-secret"), false);
+});
+
+test("health confirms configured bindings without returning secret values", async () => {
+  const env = {
+    ALLOWED_ORIGINS: "https://mukul-agri-staging.pages.dev",
+    DB: {},
+    RATE_LIMIT: {},
+    RATE_LIMIT_SALT: "test-only-secret"
+  };
+  const response = await worker.fetch(new Request("https://staging.invalid/health"), env);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.ok, true);
+  assert.deepEqual(body.missing, []);
+  assert.equal(body.configuration.rateLimitSalt, true);
+  assert.equal(JSON.stringify(body).includes("test-only-secret"), false);
 });
 
 test("rejects unapproved browser origins", async () => {
