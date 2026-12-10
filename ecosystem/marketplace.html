@@ -108,41 +108,41 @@
 </div></div>
 
 <section class="workflow-lab" aria-labelledby="workflowTitle">
- <h2 id="workflowTitle">Try the marketplace workflows</h2>
- <p class="workflow-intro">Prepare a buyer sourcing brief or seller product draft. Each tool creates a formatted local preview; nothing is submitted to MUKUL or shared with a supplier.</p>
+ <h2 id="workflowTitle">Join the MUKUL Commission-Free Agri Market</h2>
+ <p class="workflow-intro">বিক্রেতা পণ্য পোস্ট করতে এবং ক্রেতা কেনার আগ্রহ জানাতে পারবেন। নাম ও বাংলাদেশি মোবাইল নম্বর বাধ্যতামূলক। এই সংস্করণে ফর্মগুলো কেবল ব্রাউজারে প্রিভিউ তৈরি করে; সার্ভারে জমা হয় না।</p>
  <div class="workflow-grid">
   <article class="workflow-card" id="buyer-sourcing">
-   <h3>Buyer sourcing request · Local draft</h3>
-   <p>Build a sample requirement to understand the information a buyer may need to specify.</p>
-   <form class="workflow-form" id="buyerPreviewForm">
-    <label>Commodity or product<select name="commodity" required data-bd-crop aria-label="Commodity or product"></select></label>
-    <label>Quantity<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 5"></label>
+   <h3>Buyer · Purchase Interest</h3>
+   <p>পণ্য কিনতে আগ্রহী হলে আপনার যোগাযোগের তথ্য ও চাহিদা দিন।</p>
+   <form class="workflow-form" id="buyerPreviewForm">\n    <label>Buyer name *<input name="buyerName" required maxlength="80" autocomplete="name" placeholder="আপনার পূর্ণ নাম"></label>\n    <label>Mobile number *<input name="buyerMobile" required type="tel" inputmode="tel" autocomplete="tel" pattern="(?:\\+?88)?01[3-9][0-9]{8}" title="বাংলাদেশি মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX" placeholder="01XXXXXXXXX"></label>
+    <label>Product required *<select name="commodity" required data-bd-crop aria-label="Commodity or product"></select></label>
+    <label>Required quantity *<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 5"></label>
     <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option></select></label>
     <label>Destination district<select name="district" data-bd-district required aria-label="Destination district"></select></label>
     <label>Required grade / specification<input name="grade" maxlength="90" placeholder="e.g. size, variety, quality"></label>
     <label>Required by<input name="date" type="date"></label>
     <label class="full">Additional requirement<textarea name="notes" maxlength="240" placeholder="Packaging, delivery or handling preferences"></textarea></label>
-    <button type="submit">Generate sample request preview</button>
+    <button type="submit">Preview buyer interest</button>
    </form>
    <div class="workflow-result" id="buyerPreviewResult" aria-live="polite"></div>
   </article>
   <article class="workflow-card" id="seller-draft">
-   <h3>Seller product draft · Local draft</h3>
-   <p>See the basic information a future seller listing could contain before any verification or approval.</p>
-   <form class="workflow-form" id="sellerPreviewForm">
+   <h3>Seller · Post a Product</h3>
+   <p>নিজের পণ্যের বিস্তারিত ও যোগাযোগের তথ্য দিয়ে বিক্রির পোস্ট প্রস্তুত করুন।</p>
+   <form class="workflow-form" id="sellerPreviewForm">\n    <label>Seller name *<input name="sellerName" required maxlength="80" autocomplete="name" placeholder="আপনার পূর্ণ নাম"></label>\n    <label>Mobile number *<input name="sellerMobile" required type="tel" inputmode="tel" autocomplete="tel" pattern="(?:\\+?88)?01[3-9][0-9]{8}" title="বাংলাদেশি মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX" placeholder="01XXXXXXXXX"></label>
     <label>Product / crop<select name="product" required data-bd-crop aria-label="Product or crop"></select></label>
     <label>Category<select name="category"><option>Grains & pulses</option><option>Fresh produce</option><option>Seeds & inputs</option><option>Machinery</option><option>Agri services</option></select></label>
-    <label>Available quantity<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 2"></label>
+    <label>Available quantity *<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 2"></label>\n    <label>Asking price (BDT) *<input name="price" required type="number" min="0" max="100000000" step="0.01" placeholder="আপনার প্রস্তাবিত মূল্য"></label>
     <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option><option>Units</option></select></label>
     <label>District<select name="district" data-bd-district required aria-label="Seller district"></select></label>
     <label>Availability<select name="availability"><option>Ready / current stock</option><option>Upcoming harvest</option><option>Seasonal availability</option><option>To be confirmed</option></select></label>
-    <label class="full">Product details<textarea name="details" maxlength="240" placeholder="Variety, grade, packaging or other relevant details"></textarea></label>
-    <button type="submit">Generate sample listing preview</button>
+    <label class="full">Product details *<textarea name="details" required maxlength="1000" placeholder="জাত, মান, প্যাকেজিং, উৎপাদন/সংগ্রহের সময়, সরবরাহের শর্ত ইত্যাদি"></textarea></label>\n    <label class="full">Product photo (optional)<input name="photo" type="file" accept="image/*"></label>
+    <button type="submit">Preview seller product post</button>
    </form>
    <div class="workflow-result" id="sellerPreviewResult" aria-live="polite"></div>
   </article>
  </div>
- <p class="workflow-safety">Privacy boundary: these are non-submitting sample drafts. Entries are processed in this page only and are not transmitted to a server, saved to an account, uploaded or shared. Do not enter personal, financial or confidential information.</p>
+ <p class="workflow-safety">গুরুত্বপূর্ণ: এটি প্রাথমিক UI সংস্করণ। এখনো কোনো তথ্য সার্ভারে জমা, প্রকাশ বা অন্য পক্ষের কাছে পাঠানো হয় না। মোবাইল নম্বর শুধু ফর্মের প্রিভিউতে ব্যবহৃত হবে। প্রকৃত পোস্ট, Buyer interest, ছবি আপলোড, ডেটাবেস ও নিরাপদ যোগাযোগ চালু করতে Backend/API, OTP যাচাই ও Privacy controls সংযুক্ত করতে হবে।</p>
 </section>
 
 <div class="split-cta"><article class="cta" id="seller"><h3>Are you a farmer or seller?</h3><p>Prepare a sample product listing with crop, category, available quantity, district and availability details. This draft stays in your current browser session only.</p><a class="cta-action" href="#seller-draft">Prepare a seller listing ↓</a></article><article class="cta" id="buyer"><h3>Buying for a business?</h3><p>Prepare a sample sourcing brief with product, quantity, destination district, specification and required date—without contacting a supplier.</p><a class="cta-action" href="#buyer-sourcing">Prepare a buyer request ↓</a></article></div>
@@ -184,8 +184,8 @@ function bindLocalPreview(formId,resultId,titleText,fields){
   event.preventDefault();
   const data=new FormData(form);
   const lines=[titleText];
-  fields.forEach(([key,label])=>{const value=String(data.get(key)||'').trim();if(value)lines.push(label+': '+value);});
-  lines.push('DEMO PREVIEW ONLY — not submitted, saved, verified or shared.');
+  fields.forEach(([key,label])=>{const raw=data.get(key);const value=raw instanceof File?(raw.name||'') : String(raw||'').trim();if(value)lines.push(label+': '+value);});
+  lines.push('PREVIEW ONLY — not submitted, saved, verified, published or shared.');
   result.textContent=lines.join('\n');
   result.classList.add('visible');
  });
@@ -193,10 +193,10 @@ function bindLocalPreview(formId,resultId,titleText,fields){
  form.addEventListener('change',()=>{result.classList.remove('visible');});
 }
 bindLocalPreview('buyerPreviewForm','buyerPreviewResult','Sample buyer sourcing request',[
- ['commodity','Product'],['quantity','Quantity'],['unit','Unit'],['district','Destination'],['grade','Specification'],['date','Required by'],['notes','Additional requirement']
+ ['buyerName','Buyer name'],['buyerMobile','Buyer mobile'],['commodity','Product'],['quantity','Quantity'],['unit','Unit'],['district','Destination'],['grade','Specification'],['date','Required by'],['notes','Additional requirement']
 ]);
 bindLocalPreview('sellerPreviewForm','sellerPreviewResult','Sample seller product draft',[
- ['product','Product'],['category','Category'],['quantity','Quantity'],['unit','Unit'],['district','District'],['availability','Availability'],['details','Product details']
+ ['sellerName','Seller name'],['sellerMobile','Seller mobile'],['product','Product'],['category','Category'],['quantity','Quantity'],['unit','Unit'],['price','Asking price (BDT)'],['district','District'],['availability','Availability'],['details','Product details'],['photo','Photo selected']
 ]);
 
 const modal=document.getElementById('infoModal'),title=document.getElementById('modalTitle'),info=document.getElementById('modalInfo');
