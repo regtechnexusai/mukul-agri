@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { chromium } = require('playwright');
 
 const base = 'http://127.0.0.1:4173';
@@ -183,6 +184,10 @@ const voiceRoutes = [
     assert.ok(await disabledFields.count() >= 8, 'Registration preview fields should remain disabled');
     const forms = page.locator('form');
     assert.equal(await forms.count(), 0, 'Registration preview must not expose a submitting form');
+    for (const check of await page.locator('.module .item > input[type="checkbox"]').all()) await check.check();
+    assert.equal(await page.locator('#evidenceStatus option[value="verified"]').isDisabled(), false, 'Independent verification should unlock when every checklist item is resolved');
+    await page.locator('#evidenceStatus').selectOption('verified');
+    assert.equal(await page.locator('#evidenceStatus').inputValue(), 'verified');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 1, 'Marketplace registration page has mobile horizontal overflow');
     await page.close();
@@ -249,20 +254,27 @@ const voiceRoutes = [
     assert.match(await page.locator('.module-toggle').first().innerText(), /▼/);
     const naRow = page.locator('.module').nth(1).locator('.na-row').nth(0);
     await naRow.locator('input[type="checkbox"]').check();
+    assert.equal(await page.locator('#csv').isDisabled(), true, 'CSV export must be blocked while an N/A reason is missing');
+    assert.equal(await page.locator('#print').isDisabled(), true, 'PDF/print export must be blocked while an N/A reason is missing');
+    assert.equal(await page.locator('#evidenceStatus option[value="verified"]').isDisabled(), true, 'Independent verification must be blocked while checklist items are unresolved');
     await page.locator('#backup').click();
     assert.match(await page.locator('#save-status').innerText(), /Backup not created: 1 N\/A item\(s\) need a reason/);
     assert.equal(await naRow.locator('input[type="text"]').isVisible(), true, 'Missing N/A reason should be revealed');
     assert.equal(await naRow.locator('input[type="text"]').getAttribute('aria-invalid'), 'true');
     await naRow.locator('input[type="text"]').fill('Not applicable to this shipment scope');
-    const backupPromise = page.waitForEvent('download');
+    const blockedBackupPromise = page.waitForEvent('download');
     await page.locator('#backup').click();
-    const backupDownload = await backupPromise;
+    const blockedBackupDownload = await blockedBackupPromise;
     assert.equal(backupDownload.suggestedFilename(), 'mukul-workbench-backup.json');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('mukulWorkbenchV1') || '{}').notApplicable?.[5]?.reason === 'Not applicable to this shipment scope');
     const csvPromise = page.waitForEvent('download');
     await page.locator('#csv').click();
     const csvDownload = await csvPromise;
     assert.match(csvDownload.suggestedFilename(), /workbench-checklist\.csv$/i);
+    const csvText = fs.readFileSync(await csvDownload.path(), 'utf8');
+    assert.match(csvText.split(/\r?\n/)[0], /Item notes.*Section notes \(applies to entire section\)/, 'CSV should distinguish item notes from section notes');
+    const firstCsvRow = csvText.split(/\r?\n/)[1];
+    assert.match(firstCsvRow, /,,"Section-level note test"$/, 'Section note should be clearly assigned to the section-notes column');
     assert.match(await page.locator('#save-time').innerText(), /Last saved locally/);
 
     await page.locator('#project').fill('Mango pilot - QA');
