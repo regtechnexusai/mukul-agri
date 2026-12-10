@@ -210,7 +210,7 @@ const voiceRoutes = [
     page.on('pageerror', error => failures.push('workbench page error: ' + error.message));
     const response = await page.goto(base + '/ecosystem/workbench.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Workbench page did not load');
-    assert.equal(await page.locator('.module input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
+    assert.equal(await page.locator('.module .item > input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
     assert.equal(await page.locator('.na-row').count(), 25, 'Every readiness check should offer an N/A option');
     assert.equal(await page.locator('#bar').getAttribute('data-level'), 'low');
