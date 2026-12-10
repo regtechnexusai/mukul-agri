@@ -262,10 +262,13 @@ const voiceRoutes = [
     assert.equal(await naRow.locator('input[type="text"]').isVisible(), true, 'Missing N/A reason should be revealed');
     assert.equal(await naRow.locator('input[type="text"]').getAttribute('aria-invalid'), 'true');
     await naRow.locator('input[type="text"]').fill('Not applicable to this shipment scope');
-    const blockedBackupPromise = page.waitForEvent('download');
+    assert.equal(await page.locator('#csv').isDisabled(), false, 'CSV export should unlock when all N/A reasons are complete');
+    assert.equal(await page.locator('#print').isDisabled(), false, 'PDF/print export should unlock when all N/A reasons are complete');
+    await page.locator('.module').first().locator('textarea').fill('Section-level note test');
+    const backupAfterReasonPromise = page.waitForEvent('download');
     await page.locator('#backup').click();
-    const blockedBackupDownload = await blockedBackupPromise;
-    assert.equal(backupDownload.suggestedFilename(), 'mukul-workbench-backup.json');
+    const backupAfterReason = await backupAfterReasonPromise;
+    assert.equal(backupAfterReason.suggestedFilename(), 'mukul-workbench-backup.json');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('mukulWorkbenchV1') || '{}').notApplicable?.[5]?.reason === 'Not applicable to this shipment scope');
     const csvPromise = page.waitForEvent('download');
     await page.locator('#csv').click();
