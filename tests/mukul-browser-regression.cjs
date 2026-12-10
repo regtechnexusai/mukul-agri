@@ -457,8 +457,10 @@ const voiceRoutes = [
       'Mobile notifications should appear below the fixed navigation instead of covering bottom content');
     await page.evaluate(() => toast('Regression notification', 'ok'));
     await page.locator('#toasts .t-dismiss').click();
+    await page.waitForFunction(() => document.querySelectorAll('#toasts .toast').length === 0,
+      { timeout: 2000 });
     assert.equal(await page.locator('#toasts .toast').count(), 0,
-      'Mobile notification should be dismissible');
+      'Mobile notification should be removed after its dismiss animation');
     assert.equal(await page.locator('.chips a').first().evaluate(el => getComputedStyle(el).display), 'flex',
       'Section tabs should use an inline-flex formatting context (computed display serializes as flex)');
     assert.equal(await page.locator('#toolbar').evaluate(el => getComputedStyle(el).position), 'static',
