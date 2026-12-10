@@ -212,6 +212,22 @@ const voiceRoutes = [
     assert.ok(response && response.ok(), 'Workbench page did not load');
     assert.equal(await page.locator('.module input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
+    assert.equal(await page.locator('.na-row').count(), 25, 'Every readiness check should offer an N/A option');
+    assert.equal(await page.locator('#bar').getAttribute('data-level'), 'low');
+    assert.equal(await page.locator('.progress').getAttribute('role'), 'progressbar');
+    await page.locator('.module-toggle').first().click();
+    assert.equal(await page.locator('.module').first().getAttribute('class'), 'module collapsed');
+    await page.locator('.module-toggle').first().click();
+    const naRow = page.locator('.module').nth(1).locator('.na-row').nth(0);
+    await naRow.locator('input[type="checkbox"]').check();
+    await naRow.locator('input[type="text"]').fill('Not applicable to this shipment scope');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('mukulWorkbenchV1') || '{}').notApplicable?.[5]?.reason === 'Not applicable to this shipment scope');
+    const csvPromise = page.waitForEvent('download');
+    await page.locator('#csv').click();
+    const csvDownload = await csvPromise;
+    assert.match(csvDownload.suggestedFilename(), /workbench-checklist\.csv$/i);
+    assert.match(await page.locator('#save-time').innerText(), /Last saved locally/);
+
     await page.locator('#project').fill('Mango pilot - QA');
     await page.locator('#reviewer').fill('Operations');
     await page.locator('.module').nth(0).locator('input[type="checkbox"]').nth(0).check();
