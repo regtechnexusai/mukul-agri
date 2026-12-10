@@ -17,7 +17,7 @@ ALLOWED_ORIGINS = "https://mukul-agri-staging.pages.dev"
 binding = "DB"
 database_name = "mukul-marketplace-intake-staging"
 # Replace with the ID of the NEW staging-only D1 database before deployment.
-database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+database_id = "71df13b1-3929-4848-b7ba-73310075e5c1"
 migrations_dir = "migrations"
 
 # Cloudflare Rate Limiting supports 10- or 60-second windows.
