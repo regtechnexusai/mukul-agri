@@ -451,6 +451,8 @@ const voiceRoutes = [
       'Mobile section navigation should remain available while scrolling');
     assert.equal(await page.locator('.site-header .header-inner').evaluate(el => getComputedStyle(el).minHeight), '68px',
       'Mobile homepage header should use the compact 68px height');
+    assert.equal(await page.locator('p').evaluateAll(ps => ps.every(p => getComputedStyle(p).textAlign === 'justify')), true,
+      'Every paragraph across the Workbench should use justified alignment');
     assert.equal(await page.locator('main').evaluate(el => getComputedStyle(el).paddingTop), '58px',
       'Main content should account for the sticky header in document flow and only offset the fixed section bar');
     assert.notEqual(await page.locator('#toasts').evaluate(el => getComputedStyle(el).top), 'auto',

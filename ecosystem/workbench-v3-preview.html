@@ -148,6 +148,7 @@ section,article{scroll-margin-top:calc(var(--nav-h) + var(--chip-h) + 16px)}
 h1{font-family:var(--font-d);font-weight:700;font-size:clamp(30px,4.6vw,52px);line-height:1.08;color:var(--leaf);margin:16px 0 6px;letter-spacing:-.01em}
 h1 .bn{display:block;font-size:.62em;font-weight:600;color:var(--leaf2);margin-top:8px;line-height:1.35}
 .lead{max-width:780px;color:var(--muted);font-size:15.5px;margin-top:10px}
+.lead{text-align:justify;text-justify:inter-word}
 .lead .bn{display:block;margin-top:6px;font-size:14.5px}
 .hero-grid{display:grid;grid-template-columns:1.25fr .95fr;gap:22px;margin-top:26px;align-items:start}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
@@ -156,6 +157,7 @@ h1 .bn{display:block;font-size:.62em;font-weight:600;color:var(--leaf2);margin-t
 .privacy::before{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--ok-soft),transparent 70%)}
 .privacy h2{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--leaf2);display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .privacy p{font-size:12.8px;color:var(--muted);position:relative}
+.privacy p{text-align:justify;text-justify:inter-word}
 .privacy p strong{color:var(--ink)}
 .howto{margin-top:16px;padding:16px 20px}
 .howto h2{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--leaf2);margin-bottom:10px}
@@ -480,6 +482,12 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
 }
 @media(min-width:761px){main{padding-top:calc(var(--chip-h) + 26px)}}
 
+
+/* Site-wide paragraph alignment: apply to every paragraph in screen and print layouts. */
+p{
+  text-align:justify !important;
+  text-justify:inter-word;
+}
 </style>
 </head>
 <body class="lang-both density-comfort view-sections">
@@ -530,7 +538,7 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
 <nav class="chips no-print" id="chips" aria-label="Workbench sections"></nav>
 
 <main>
-  <div class="card preview-notice" style="padding:12px 16px;border-left:4px solid var(--mango);margin-bottom:16px"><strong>Preview build — not the production Workbench.</strong> Do not enter real or confidential transaction data. / প্রিভিউ সংস্করণ — প্রোডাকশন ওয়ার্কবেঞ্চ নয়। বাস্তব বা গোপন লেনদেনের তথ্য দেবেন না।</div>
+  <div class="card preview-notice" style="padding:12px 16px;border-left:4px solid var(--mango);margin-bottom:16px"><strong>Public pilot — limited release.</strong> This tool supports preparation only; it is not an official certification, export approval or professional advice. Do not enter real or confidential transaction data. / জনসাধারণের জন্য পাইলট সংস্করণ — সীমিত পরীক্ষামূলক প্রকাশ। এই টুলটি প্রস্তুতিতে সহায়তা করে; এটি কোনো সরকারি সনদ, রপ্তানি অনুমোদন বা পেশাগত পরামর্শ নয়। বাস্তব বা গোপন লেনদেনের তথ্য দেবেন না।</div>
   <div class="print-only" id="printHead"></div>
 
   <section id="top">
@@ -1038,7 +1046,7 @@ function update(){
  if(drawerIdx!=null)syncDrawer();
  $("#printHead").innerHTML=`<h1>Agricultural Ecosystem Readiness Workbench — MUKUL Agriculture Hub</h1>
   <div class="pm"><span><b>Project / commodity</b>${esc(state.fields.project||"—")}</span><span><b>Review date</b>${esc(state.fields.reviewDate||"—")}</span><span><b>Prepared by</b>${esc(state.fields.preparedBy||"—")}</span><span><b>Destination / market</b>${esc(state.fields.destination||"—")}</span></div>
-  <div class="preview-stamp">PREVIEW BUILD — not the production Workbench. / প্রিভিউ সংস্করণ — প্রোডাকশন ওয়ার্কবেঞ্চ নয়।</div>
+  <div class="preview-stamp">PUBLIC PILOT RELEASE — preparation support only, not official certification. / পাবলিক পাইলট — শুধু প্রস্তুতিমূলক সহায়তা, সরকারি সনদ নয়।</div>
   <div class="pi">${c.ev} of ${c.applicable} applicable checks evidenced · ${c.na} marked N/A · ${pl(c.open,"check")} open · ${c.pct}% — Decision: ${esc($("#dStatus").selectedOptions[0].textContent)} — Evidence review: ${esc($("#dEvidence").selectedOptions[0].textContent)}${c.miss?` — INTEGRITY: ${c.miss} N/A reason(s) missing at print time`:""} — Generated ${esc(new Date().toLocaleString())}. Working assessment only — not a certification, legal opinion, export approval or provider endorsement.</div>`;
 }
 function buildFocus(){
