@@ -1,0 +1,29 @@
+name = "marketplace-intake"
+main = "src/index.js"
+compatibility_date = "2026-12-11"
+workers_dev = true
+preview_urls = true
+
+# The default environment intentionally has no database or rate-limit bindings.
+# The staging environment below is the only environment configured for this service.
+
+[env.staging]
+name = "marketplace-intake-staging"
+
+[env.staging.vars]
+ALLOWED_ORIGINS = "https://mukul-agri-staging.pages.dev"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "mukul-marketplace-intake-staging"
+database_id = "71df13b1-3929-4848-b7ba-73310075e5c1"
+migrations_dir = "migrations"
+
+[[env.staging.ratelimits]]
+name = "RATE_LIMIT"
+# Account-unique namespace reserved for this staging Worker.
+namespace_id = "7122026121101"
+
+  [env.staging.ratelimits.simple]
+  limit = 5
+  period = 60
