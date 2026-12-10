@@ -755,7 +755,7 @@ function migrate(raw){
      it.entries=(x.entries||[]).map(e=>{if(!e||typeof e!=="object"||typeof e.source!=="string"||typeof e.date!=="string"||typeof e.ref!=="string")throw new Error("Invalid evidence reference for item "+(i+1)+".");return{id:typeof e.id==="string"?e.id:uid(),source:e.source,date:e.date,ref:e.ref};}).filter(e=>e.source.trim());
    });
    s.updatedAt=typeof raw.updatedAt==="string"?raw.updatedAt:null;
-   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="verification-pending";
+   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="reviewed";
    const open=s.items.filter(x=>!x.evidenced&&!x.na).length,miss=s.items.filter(x=>x.na&&!x.naReason.trim()).length;
    if(s.fields.decisionStatus==="ready"&&(open>0||miss>0||!s.fields.rationale.trim()))s.fields.decisionStatus="conditional";
    return s;
@@ -773,7 +773,7 @@ function migrate(raw){
    (raw.notes||[]).slice(0,5).forEach((v,i)=>s.sections[i].notes=String(v||""));
    if(raw.notApplicable!=null&&!Array.isArray(raw.notApplicable))throw new Error("Invalid legacy N/A records.");
    (raw.notApplicable||[]).slice(0,N).forEach((x,i)=>{if(x&&x.checked){if(s.items[i].evidenced)throw new Error("Legacy item "+(i+1)+" is both evidenced and N/A.");s.items[i].na=true;s.items[i].naReason=String(x.reason||"");if(!s.items[i].naReason.trim())throw new Error("Legacy N/A item "+(i+1)+" requires a reason.");}});
-   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="verification-pending";
+   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="reviewed";
    const open=s.items.filter(x=>!x.evidenced&&!x.na).length,miss=s.items.filter(x=>x.na&&!x.naReason.trim()).length;
    if(s.fields.decisionStatus==="ready"&&(open>0||miss>0||!s.fields.rationale.trim()))s.fields.decisionStatus="conditional";
    return s;
