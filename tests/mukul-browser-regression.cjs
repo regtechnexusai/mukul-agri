@@ -443,6 +443,8 @@ const voiceRoutes = [
       'Homepage mobile menu toggle should be visible on mobile');
     assert.equal(await page.locator('.site-footer .footer-logo').getAttribute('src'), '/mukul-logo.webp?v=20261201',
       'Workbench footer should use the homepage MUKUL logo');
+    await page.waitForFunction(() => document.querySelectorAll('#chips a').length === 6, { timeout: 5000 }).catch(() => {});
+    assert.deepEqual(previewErrors, [], 'Workbench v3 preview must initialize without JavaScript errors');
     assert.equal(await page.locator('.chips').evaluate(el => getComputedStyle(el).height), '44px',
       'Mobile section navigation should use the compact 44px height');
     assert.equal(await page.locator('.chips').evaluate(el => getComputedStyle(el).position), 'fixed',
