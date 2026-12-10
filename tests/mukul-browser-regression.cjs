@@ -217,7 +217,7 @@ const voiceRoutes = [
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ record: { crop: 'Rice', unexpected: 'untrusted' } })),
     });
-    await page.waitForFunction(() => document.querySelector('#status')?.textContent.includes('256 KB'));
+    await page.waitForFunction(() => document.querySelector('#status')?.textContent.includes('MUKUL JSON'));
     assert.equal(await page.evaluate(() => localStorage.getItem('mukulFarmRecord')), null,
       'Unsupported JSON fields must not be restored');
 
