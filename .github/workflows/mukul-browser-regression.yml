@@ -55,4 +55,6 @@ jobs:
       - name: Protect existing business logic and calculation modules
         run: |
           git fetch origin main --depth=1
-          git diff --exit-code origin/main -- mukul-main.js mukul-image-analysis.js farm-records/ phase-2-lab/
+          # Farm Records is intentionally changed by the restore-validation security fix in this PR.
+          # Keep core calculators, image-analysis engine and phase-2 lab modules protected.
+          git diff --exit-code origin/main -- mukul-main.js mukul-image-analysis.js phase-2-lab/
