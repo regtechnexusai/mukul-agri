@@ -212,6 +212,7 @@ const voiceRoutes = [
     assert.ok(response && response.ok(), 'Workbench page did not load');
     assert.equal(await page.locator('.module .item > input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
+    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '0 of 25 checks evidenced', 'Initial progress announcement should be zero');
     assert.equal(await page.locator('.na-row').count(), 25, 'Every readiness check should offer an N/A option');
     assert.equal(await page.locator('.na-row').first().isVisible(), true, 'N/A option should remain visible');
     assert.equal(await page.locator('.na-row').first().locator('input[type="text"]').isVisible(), false, 'N/A reason field should start hidden');
@@ -234,7 +235,7 @@ const voiceRoutes = [
     assert.equal(await page.locator('#bar').getAttribute('data-level'), 'low');
     assert.equal(await page.locator('.progress').getAttribute('role'), 'progressbar');
     assert.equal(await page.locator('.progress').evaluate(el => getComputedStyle(el).height), '14px', 'Progress track should remain visibly defined at zero completion');
-    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '0 of 25 checks evidenced');
+    assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '1 of 25 checks evidenced', 'Progress announcement should update after the first evidence check is selected');
     assert.equal(await page.locator('.module .item span[lang="bn"]').count(), 25, 'Every checklist item Bengali description should declare Bengali language');
     assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), 'Agricultural Ecosystem Readiness Workbench | MUKUL');
     assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'https://mukulagri.com/ecosystem/workbench.html');
