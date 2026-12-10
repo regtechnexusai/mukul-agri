@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { chromium } = require('playwright');
 
 const base = 'http://127.0.0.1:4173';
@@ -249,12 +250,30 @@ const voiceRoutes = [
     assert.match(await page.locator('.module-toggle').first().innerText(), /▼/);
     const naRow = page.locator('.module').nth(1).locator('.na-row').nth(0);
     await naRow.locator('input[type="checkbox"]').check();
+    assert.equal(await page.locator('#csv').isDisabled(), true, 'CSV export must be blocked while an N/A reason is missing');
+    assert.equal(await page.locator('#print').isDisabled(), true, 'PDF/print export must be blocked while an N/A reason is missing');
+    assert.equal(await page.locator('#evidenceStatus option[value="verified"]').isDisabled(), true, 'Independent verification must be blocked while checklist items are unresolved');
+    await page.locator('#backup').click();
+    assert.match(await page.locator('#save-status').innerText(), /Backup not created: 1 N\/A item\(s\) need a reason/);
+    assert.equal(await naRow.locator('input[type="text"]').isVisible(), true, 'Missing N/A reason should be revealed');
+    assert.equal(await naRow.locator('input[type="text"]').getAttribute('aria-invalid'), 'true');
     await naRow.locator('input[type="text"]').fill('Not applicable to this shipment scope');
+    assert.equal(await page.locator('#csv').isDisabled(), false, 'CSV export should unlock when all N/A reasons are complete');
+    assert.equal(await page.locator('#print').isDisabled(), false, 'PDF/print export should unlock when all N/A reasons are complete');
+    await page.locator('.module').first().locator('textarea').fill('Section-level note test');
+    const backupAfterReasonPromise = page.waitForEvent('download');
+    await page.locator('#backup').click();
+    const backupAfterReason = await backupAfterReasonPromise;
+    assert.equal(backupAfterReason.suggestedFilename(), 'mukul-workbench-backup.json');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('mukulWorkbenchV1') || '{}').notApplicable?.[5]?.reason === 'Not applicable to this shipment scope');
     const csvPromise = page.waitForEvent('download');
     await page.locator('#csv').click();
     const csvDownload = await csvPromise;
     assert.match(csvDownload.suggestedFilename(), /workbench-checklist\.csv$/i);
+    const csvText = fs.readFileSync(await csvDownload.path(), 'utf8');
+    assert.match(csvText.split(/\r?\n/)[0], /Item notes.*Section notes \(applies to entire section\)/, 'CSV should distinguish item notes from section notes');
+    const firstCsvRow = csvText.split(/\r?\n/)[1];
+    assert.match(firstCsvRow, /,"","Section-level note test"$/, 'Section note should be clearly assigned to the section-notes column after an empty item-notes field');
     assert.match(await page.locator('#save-time').innerText(), /Last saved locally/);
 
     await page.locator('#project').fill('Mango pilot - QA');
@@ -290,9 +309,9 @@ const voiceRoutes = [
     assert.doesNotMatch(await page.locator('.notice').innerText(), /Closing or refreshing the tab may clear your entries/i);
 
 
-    const backupPromise = page.waitForEvent('download');
+    const workbenchBackupPromise = page.waitForEvent('download');
     await page.locator('#backup').click();
-    const backup = await backupPromise;
+    const backup = await workbenchBackupPromise;
     assert.match(backup.suggestedFilename(), /workbench-backup\.json$/i);
     const backupPath = await backup.path();
     assert.ok(backupPath, 'Workbench JSON backup was not downloaded');
@@ -325,6 +344,10 @@ const voiceRoutes = [
     await page.waitForFunction(() => document.querySelector('#save-status')?.textContent.includes('Invalid MUKUL workbench backup'));
     assert.equal(await page.evaluate(() => localStorage.getItem('mukulWorkbenchV1')), beforeInvalid,
       'Oversized backup must not replace existing workbench data');
+    for (const check of await page.locator('.module .item > input[type="checkbox"]').all()) await check.check();
+    assert.equal(await page.locator('#evidenceStatus option[value="verified"]').isDisabled(), false, 'Independent verification should unlock when every checklist item is resolved');
+    await page.locator('#evidenceStatus').selectOption('verified');
+    assert.equal(await page.locator('#evidenceStatus').inputValue(), 'verified');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 1, 'Workbench has mobile horizontal overflow');
     await page.close();
