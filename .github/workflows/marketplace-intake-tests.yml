@@ -1,0 +1,31 @@
+name: MUKUL Marketplace Intake Worker Tests
+
+on:
+  pull_request:
+    paths:
+      - "workers/marketplace-intake/**"
+      - ".github/workflows/marketplace-intake-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "workers/marketplace-intake/**"
+      - ".github/workflows/marketplace-intake-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/marketplace-intake
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run intake validation and safety tests
+        run: npm test
