@@ -1,6 +1,6 @@
 name = "marketplace-intake"
 main = "src/index.js"
-compatibility_date = "2026-12-11"
+compatibility_date = "2026-12-10"
 workers_dev = true
 preview_urls = true
 
