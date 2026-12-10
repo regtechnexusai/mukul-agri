@@ -33,7 +33,9 @@ function validate(input) {
   const kind = input.kind;
   if (kind !== "buyer" && kind !== "seller") return fail("Kind must be buyer or seller.");
   const name = clean(input.name, 80);
-  const mobile = clean(input.mobile, 20).replace(/[ ()-]/g, "");
+  let mobile = clean(input.mobile, 20).replace(/[ ()-]/g, "");
+  if (mobile.startsWith("+880")) mobile = "0" + mobile.slice(4);
+  else if (mobile.startsWith("880")) mobile = "0" + mobile.slice(3);
   const product = clean(input.product, 100);
   const district = clean(input.district, 60);
   const quantity = Number(input.quantity);
