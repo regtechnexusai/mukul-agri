@@ -8,18 +8,19 @@
 
   var mount = document.createElement("div");
   mount.id = "mukul-google-translate";
-  mount.setAttribute("aria-label", "Translate this page");
-  mount.innerHTML = '<span class="mukul-translate-label">🌐 Translate</span><div id="google_translate_element"></div>';
+  mount.setAttribute("aria-label", "Read this page in your language");
+  mount.innerHTML = '<div class="mukul-translate-inner"><span class="mukul-translate-label">Read this page in your language / আপনার ভাষায় পড়ুন</span><div id="google_translate_element"></div></div>';
   var style = document.createElement("style");
   style.textContent = [
-    "#mukul-google-translate{position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 28px);padding:8px 10px;background:#fff;border:1px solid #dce6df;border-radius:14px;box-shadow:0 5px 22px rgba(22,62,42,.16);font:600 12px/1.2 Arial,sans-serif;color:#174c35}",
-    "#mukul-google-translate .mukul-translate-label{white-space:nowrap}",
+    "#mukul-google-translate{position:relative;z-index:20;width:100%;box-sizing:border-box;padding:12px 20px;background:linear-gradient(110deg,#eef6ff,#f0faf6);border-bottom:1px solid #dce6df;font:600 13px/1.35 Arial,sans-serif;color:#174c35}",
+    "#mukul-google-translate .mukul-translate-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}",
+    "#mukul-google-translate .mukul-translate-label{white-space:normal;font-weight:750}",
     "#mukul-google-translate .goog-te-gadget{font:12px Arial,sans-serif;color:#52665a}",
-    "#mukul-google-translate .goog-te-gadget-simple{border:1px solid #cbd9cf!important;border-radius:9px;padding:6px 8px;background:#f8fbf5}",
+    "#mukul-google-translate .goog-te-gadget-simple{border:1px solid #cbd9cf!important;border-radius:9px;padding:7px 10px;background:#fff;box-shadow:0 2px 7px rgba(22,62,42,.07)}",
     "#mukul-google-translate .goog-te-gadget-simple .goog-te-menu-value{color:#174c35}",
     "#mukul-google-translate img{display:inline!important;vertical-align:middle}",
     "body{top:0!important}",
-    "@media(max-width:480px){#mukul-google-translate{right:9px;bottom:9px;padding:7px 8px;gap:5px}#mukul-google-translate .mukul-translate-label{font-size:11px}}",
+    "@media(max-width:600px){#mukul-google-translate{padding:11px 14px}#mukul-google-translate .mukul-translate-inner{justify-content:flex-start;gap:7px}#mukul-google-translate .mukul-translate-label{font-size:12px}#mukul-google-translate .goog-te-gadget-simple{max-width:100%}}",
     /* Some MUKUL page styles intentionally hide the legacy translator mount. Override only inside this widget. */
     "#mukul-google-translate #google_translate_element{display:block!important;visibility:visible!important;}",
     "#mukul-google-translate .goog-te-gadget{display:block!important;visibility:visible!important;font:12px Arial,sans-serif!important;}",
@@ -27,7 +28,9 @@
     "#mukul-google-translate .goog-te-gadget-simple{display:inline-block!important;visibility:visible!important;}"
   ].join("");
   document.head.appendChild(style);
-  document.body.appendChild(mount);
+  var header = document.querySelector(".site-header, .header, .mukul-shared-header, header");
+  if (header && header.parentNode) header.parentNode.insertBefore(mount, header.nextSibling);
+  else document.body.insertBefore(mount, document.body.firstChild);
 
   window.googleTranslateElementInit = function () {
     if (!window.google || !google.translate || !google.translate.TranslateElement) return;
