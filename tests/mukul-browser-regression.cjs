@@ -292,7 +292,7 @@ const voiceRoutes = [
     assert.equal(localCopy.fields.decisionStatus, 'conditionally_ready');
     assert.equal(localCopy.fields.evidenceStatus, 'incomplete');
     assert.equal(localCopy.checks.filter(Boolean).length, 1);
-    assert.match(await page.locator('#count').innerText(), /1 of 25/);
+    assert.equal(await page.locator('#count').innerText(), '1 of 24 applicable checks evidenced · 1 marked N/A', 'N/A checks must be excluded from the applicable completion count');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     assert.equal(await page.locator('#project').inputValue(), 'Mango pilot - QA', 'Project reference did not persist after reload');
