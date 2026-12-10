@@ -1,4 +1,4 @@
-name = "marketplace-intake-staging"
+name = "marketplace-intake"
 main = "src/index.js"
 compatibility_date = "2026-12-11"
 workers_dev = true
@@ -20,10 +20,9 @@ database_name = "mukul-marketplace-intake-staging"
 database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
 migrations_dir = "migrations"
 
-# Create a dedicated Cloudflare Rate Limiting namespace first, then replace
-# the placeholder below with its numeric namespace ID.
-[[env.staging.unsafe.bindings]]
+# Cloudflare Rate Limiting supports 10- or 60-second windows.
+# Replace this placeholder with a unique positive integer namespace ID.
+[[env.staging.ratelimits]]
 name = "RATE_LIMIT"
-type = "ratelimit"
 namespace_id = "REPLACE_WITH_STAGING_RATE_LIMIT_NAMESPACE_ID"
-simple = { limit = 5, period = 600 }
+simple = { limit = 5, period = 60 }
