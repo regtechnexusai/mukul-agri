@@ -530,7 +530,7 @@ footer::before{content:"";position:absolute;inset:0;background:radial-gradient(6
 <nav class="chips no-print" id="chips" aria-label="Workbench sections"></nav>
 
 <main>
-  <div class="card preview-notice" style="padding:12px 16px;border-left:4px solid var(--mango);margin-bottom:16px"><strong>Preview build — not the production Workbench.</strong> Do not enter real or confidential transaction data. / প্রিভিউ সংস্করণ — প্রোডাকশন ওয়ার্কবেঞ্চ নয়। বাস্তব বা গোপন লেনদেনের তথ্য দেবেন না।</div>
+  <div class="card preview-notice" style="padding:12px 16px;border-left:4px solid var(--mango);margin-bottom:16px"><strong>Public pilot — limited release.</strong> This tool supports preparation only; it is not an official certification, export approval or professional advice. Do not enter real or confidential transaction data. / জনসাধারণের জন্য পাইলট সংস্করণ — সীমিত পরীক্ষামূলক প্রকাশ। এই টুলটি প্রস্তুতিতে সহায়তা করে; এটি কোনো সরকারি সনদ, রপ্তানি অনুমোদন বা পেশাগত পরামর্শ নয়। বাস্তব বা গোপন লেনদেনের তথ্য দেবেন না।</div>
   <div class="print-only" id="printHead"></div>
 
   <section id="top">
@@ -1038,7 +1038,7 @@ function update(){
  if(drawerIdx!=null)syncDrawer();
  $("#printHead").innerHTML=`<h1>Agricultural Ecosystem Readiness Workbench — MUKUL Agriculture Hub</h1>
   <div class="pm"><span><b>Project / commodity</b>${esc(state.fields.project||"—")}</span><span><b>Review date</b>${esc(state.fields.reviewDate||"—")}</span><span><b>Prepared by</b>${esc(state.fields.preparedBy||"—")}</span><span><b>Destination / market</b>${esc(state.fields.destination||"—")}</span></div>
-  <div class="preview-stamp">PREVIEW BUILD — not the production Workbench. / প্রিভিউ সংস্করণ — প্রোডাকশন ওয়ার্কবেঞ্চ নয়।</div>
+  <div class="preview-stamp">PUBLIC PILOT RELEASE — preparation support only, not official certification. / পাবলিক পাইলট — শুধু প্রস্তুতিমূলক সহায়তা, সরকারি সনদ নয়।</div>
   <div class="pi">${c.ev} of ${c.applicable} applicable checks evidenced · ${c.na} marked N/A · ${pl(c.open,"check")} open · ${c.pct}% — Decision: ${esc($("#dStatus").selectedOptions[0].textContent)} — Evidence review: ${esc($("#dEvidence").selectedOptions[0].textContent)}${c.miss?` — INTEGRITY: ${c.miss} N/A reason(s) missing at print time`:""} — Generated ${esc(new Date().toLocaleString())}. Working assessment only — not a certification, legal opinion, export approval or provider endorsement.</div>`;
 }
 function buildFocus(){
