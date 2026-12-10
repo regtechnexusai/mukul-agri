@@ -449,6 +449,16 @@ const voiceRoutes = [
       'Mobile section navigation should use the compact 44px height');
     assert.equal(await page.locator('.chips').evaluate(el => getComputedStyle(el).position), 'fixed',
       'Mobile section navigation should remain available while scrolling');
+    assert.equal(await page.locator('.site-header .header-inner').evaluate(el => getComputedStyle(el).minHeight), '64px',
+      'Mobile homepage header should use the compact 64px height');
+    assert.equal(await page.locator('main').evaluate(el => getComputedStyle(el).paddingTop), '58px',
+      'Main content should account for the sticky header in document flow and only offset the fixed section bar');
+    assert.notEqual(await page.locator('#toasts').evaluate(el => getComputedStyle(el).top), 'auto',
+      'Mobile notifications should appear below the fixed navigation instead of covering bottom content');
+    await page.evaluate(() => toast('Regression notification', 'ok'));
+    await page.locator('#toasts .t-dismiss').click();
+    assert.equal(await page.locator('#toasts .toast').count(), 0,
+      'Mobile notification should be dismissible');
     assert.equal(await page.locator('.chips a').first().evaluate(el => getComputedStyle(el).display), 'flex',
       'Section tabs should use an inline-flex formatting context (computed display serializes as flex)');
     assert.equal(await page.locator('#toolbar').evaluate(el => getComputedStyle(el).position), 'static',
