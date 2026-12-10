@@ -766,7 +766,7 @@ siteMenu.addEventListener("click",()=>{const open=siteNav.classList.toggle("open
 siteNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{siteNav.classList.remove("open");siteMenu.setAttribute("aria-expanded","false");siteMenu.setAttribute("aria-label","Open menu");siteMenu.textContent="☰";}));
 document.getElementById("footerYear").textContent=new Date().getFullYear();
 document.getElementById("header-language-select").addEventListener("change",e=>{const sel=document.getElementById("langSel");sel.value=e.target.value==="bn"?"bn":"en";sel.dispatchEvent(new Event("change"));});
-const $=s=>document.querySelector(s),$=s=>Array.from(document.querySelectorAll(s));
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"id"+Date.now()+Math.random().toString(36).slice(2,8);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
