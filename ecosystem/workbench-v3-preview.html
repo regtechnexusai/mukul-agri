@@ -1,0 +1,1261 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench v3 Preview | MUKUL Agriculture Hub</title>
+<meta name="description" content="Privacy-first bilingual (English–বাংলা) readiness workbench for agricultural buyers, logistics, storage, export and institutional partnerships. Evidence-gated checks, reasoned N/A, local-only storage, CSV / PDF / JSON export.">
+<meta property="og:title" content="Agricultural Ecosystem Readiness Workbench | MUKUL Agriculture Hub">
+<meta property="og:description" content="Turn ecosystem guides into a structured preparation exercise. Bilingual, local-only, no data leaves your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mukulagri.com/ecosystem/workbench-v3-preview.html">
+<meta property="og:image" content="https://mukulagri.com/ecosystem/og-workbench.png">
+<meta name="theme-color" content="#123f2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --leaf:#123f2e;--leaf2:#1c5a40;--moss:#3e7a52;--paddy:#8fbf4d;
+  --mango:#f2a41c;--mango-deep:#8a5800;--ripe:#e4572e;--river:#1668b3;--plum:#7b4fa6;
+  --jute:#f4eddc;--paper:#fffdf6;--paper2:#fbf6e9;--ink:#1d2a24;--muted:#5c6b60;
+  --ok:#2f7d4f;--ok-soft:#e2f2e6;--warn:#b97d10;--warn-soft:#fff3d6;--danger:#c0392b;--danger-soft:#fbe7e3;
+  --info:#1668b3;--info-soft:#e3eefb;--scrim:rgba(14,26,20,.55);
+  --line:#d8cdb4;--line2:#e7dfc9;--r:14px;--r-sm:10px;--nav-h:64px;--chip-h:46px;
+  --shadow:0 1px 2px rgba(29,42,36,.06),0 8px 28px -12px rgba(18,63,46,.22);
+  --shadow-lg:0 24px 70px -28px rgba(18,63,46,.45);
+  --font-d:"Fraunces",Georgia,serif;--font-b:"Manrope",system-ui,sans-serif;--font-bn:"Noto Sans Bengali","Hind Siliguri",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:var(--font-b);color:var(--ink);background:var(--jute);font-size:15.5px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+:lang(bn),.bn{font-family:var(--font-bn)}
+body.lang-en .bn{display:none!important}
+body.lang-bn .en{display:none!important}
+body.lang-bn{font-family:var(--font-bn)}
+body.density-compact{font-size:14px}
+body.density-compact .item{padding:10px 14px}
+body.density-compact .sec-head{padding:14px 18px}
+::selection{background:var(--mango);color:var(--leaf)}
+*{scrollbar-width:thin;scrollbar-color:var(--leaf2) var(--jute)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--jute)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--leaf2),var(--moss));border-radius:8px;border:3px solid var(--jute)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--mango-deep),var(--mango))}
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
+.bg i:nth-child(1){width:52vw;height:52vw;left:-14vw;top:-18vw;background:radial-gradient(circle at 35% 35%,#2c7a52,transparent 65%);animation:drift1 46s ease-in-out infinite alternate}
+.bg i:nth-child(2){width:44vw;height:44vw;right:-12vw;top:6vh;background:radial-gradient(circle at 60% 40%,#f2a41c,transparent 62%);opacity:.34;animation:drift2 52s ease-in-out infinite alternate}
+.bg i:nth-child(3){width:40vw;height:40vw;left:22vw;bottom:-22vw;background:radial-gradient(circle at 50% 50%,#1668b3,transparent 62%);opacity:.22;animation:drift3 60s ease-in-out infinite alternate}
+.bg i:nth-child(4){width:26vw;height:26vw;right:16vw;bottom:4vh;background:radial-gradient(circle at 50% 50%,#8fbf4d,transparent 60%);opacity:.3;animation:drift1 38s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-8vw,10vh) scale(.92)}}
+@keyframes drift3{to{transform:translate(6vw,-9vh) scale(1.08)}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.055;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){.bg i{animation:none}}
+.nav{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--nav-h);background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:18px;padding:0 clamp(14px,3vw,32px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--leaf);font-weight:800;letter-spacing:.02em}
+.brand svg{width:34px;height:34px;flex:none}
+.brand small{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.nav-links a{color:var(--leaf2);text-decoration:none;font-weight:700;font-size:13.5px;padding:8px 12px;border-radius:8px;position:relative}
+.nav-links a:hover{background:var(--ok-soft);color:var(--leaf)}
+.nav-links a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;background:var(--mango);transform:scaleX(0);transition:transform .25s;transform-origin:left}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-save{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.nav-save .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,125,79,.45)}70%{box-shadow:0 0 0 8px rgba(47,125,79,0)}100%{box-shadow:0 0 0 0 rgba(47,125,79,0)}}
+.chips{position:fixed;top:var(--nav-h);left:0;right:0;z-index:59;height:var(--chip-h);display:flex;gap:6px;align-items:center;padding:0 clamp(14px,3vw,32px);overflow-x:auto;background:color-mix(in srgb,var(--jute) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.chips a{flex:none;font-size:12px;font-weight:700;color:var(--leaf2);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid transparent;transition:.2s}
+.chips a:hover{border-color:var(--line);background:var(--paper)}
+.chips a.on{background:var(--leaf);color:var(--paper);border-color:var(--leaf)}
+.chips a.on .n{color:var(--mango)}
+.chips .n{font-family:var(--font-d);color:var(--mango-deep);margin-right:4px}
+main{max-width:1180px;margin:0 auto;padding:calc(var(--nav-h) + var(--chip-h) + 26px) clamp(14px,3vw,32px) 60px}
+section,article{scroll-margin-top:calc(var(--nav-h) + var(--chip-h) + 16px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--mango-deep);background:var(--warn-soft);border:1px solid #ecd9a8;padding:6px 14px;border-radius:999px}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mango)}
+h1{font-family:var(--font-d);font-weight:700;font-size:clamp(30px,4.6vw,52px);line-height:1.08;color:var(--leaf);margin:16px 0 6px;letter-spacing:-.01em}
+h1 .bn{display:block;font-size:.62em;font-weight:600;color:var(--leaf2);margin-top:8px;line-height:1.35}
+.lead{max-width:780px;color:var(--muted);font-size:15.5px;margin-top:10px}
+.lead .bn{display:block;margin-top:6px;font-size:14.5px}
+.hero-grid{display:grid;grid-template-columns:1.25fr .95fr;gap:22px;margin-top:26px;align-items:start}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow)}
+.privacy{padding:18px 20px;border-left:5px solid var(--moss);position:relative;overflow:hidden}
+.privacy::before{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--ok-soft),transparent 70%)}
+.privacy h2{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--leaf2);display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.privacy p{font-size:12.8px;color:var(--muted);position:relative}
+.privacy p strong{color:var(--ink)}
+.howto{margin-top:16px;padding:16px 20px}
+.howto h2{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--leaf2);margin-bottom:10px}
+.howto ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+@media(max-width:640px){.howto ol{grid-template-columns:1fr}}
+.howto li{display:flex;gap:10px;font-size:12.6px;color:var(--muted)}
+.howto li b{flex:none;width:22px;height:22px;border-radius:7px;background:var(--leaf);color:var(--mango);font-family:var(--font-d);display:grid;place-items:center;font-size:12px}
+.howto li .bn{display:block;margin-top:2px}
+.meta{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.meta{grid-template-columns:1fr}}
+.field label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--leaf2);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;font:inherit;color:var(--ink);background:var(--paper2);border:1.5px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;transition:border-color .2s,box-shadow .2s;min-height:44px}
+.field textarea{min-height:88px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 3px rgba(62,122,82,.18)}
+.field input::placeholder,.field textarea::placeholder{color:#9aa79c}
+.progress{margin-top:22px;padding:22px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;position:relative;overflow:hidden}
+.progress::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(143,191,77,.10),rgba(242,164,28,.10) 55%,rgba(22,104,179,.07));pointer-events:none}
+@media(max-width:640px){.progress{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:var(--line2)}
+.ring .val{stroke:var(--ripe);stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.22,1,.36,1),stroke .5s}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-d);font-weight:700;font-size:34px;color:var(--leaf)}
+.ring .pct small{font-size:15px;font-weight:600;color:var(--muted)}
+.p-body{position:relative;width:100%}
+.p-title{font-family:var(--font-d);font-size:19px;font-weight:600;color:var(--leaf);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.p-title .bn{font-size:15px;color:var(--leaf2)}
+.p-line{font-size:13px;font-weight:700;color:var(--leaf2);margin-top:6px}
+.p-counts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.count{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:999px;border:1px solid}
+.count b{font-family:var(--font-d);font-size:15px}
+.count.ev{color:var(--ok);background:var(--ok-soft);border-color:#bcdcc6}
+.count.na{color:var(--mango-deep);background:var(--warn-soft);border-color:#ecd9a8}
+.count.op{color:var(--danger);background:var(--danger-soft);border-color:#eccac4}
+.bar{height:12px;border-radius:8px;background:var(--line2);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0%;border-radius:8px;background:var(--ripe);transition:width .7s cubic-bezier(.22,1,.36,1),background .5s;position:relative}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:sheen 2.8s infinite}
+@keyframes sheen{60%{transform:translateX(100%)}100%{transform:translateX(100%)}}
+.p-help{font-size:12.5px;color:var(--muted);margin-top:9px}
+.p-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.p-chips button{font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;border-radius:999px;padding:6px 11px;border:1.5px solid var(--line);background:var(--paper);color:var(--leaf2);display:inline-flex;gap:6px;align-items:center;transition:.2s;min-height:32px}
+.p-chips button:hover{transform:translateY(-1px);border-color:var(--acc,var(--moss));box-shadow:var(--shadow)}
+.p-chips .sw{width:9px;height:9px;border-radius:3px;background:var(--acc,var(--moss))}
+.p-chips .frac{font-family:var(--font-d);color:var(--muted)}
+.banner{display:none;margin-top:16px;padding:14px 18px;border-radius:var(--r-sm);border:1.5px solid;font-size:13px;align-items:flex-start;gap:12px}
+.banner.show{display:flex}
+.banner.warn{background:var(--warn-soft);border-color:#e5c980;color:#6b4a00}
+.banner.info{background:var(--info-soft);border-color:#bcd4ee;color:#12467c}
+.banner.danger{background:var(--danger-soft);border-color:#e4b6ae;color:#7c221a}
+.banner svg{flex:none;width:18px;height:18px;margin-top:1px}
+.banner .jump{font:inherit;font-weight:800;font-size:12px;background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;padding:2px 4px}
+.banner .grow{flex:1}
+.toolbar{position:sticky;top:calc(var(--nav-h) + var(--chip-h));z-index:40;margin:26px 0 18px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow)}
+.search{position:relative;flex:1 1 220px;min-width:180px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.search input{width:100%;font:inherit;padding:9px 12px 9px 34px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper2);min-height:42px}
+.search input:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 3px rgba(62,122,82,.18)}
+.fchips{display:flex;gap:5px;flex-wrap:wrap}
+.fchips button{font:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--muted);min-height:38px;transition:.18s}
+.fchips button:hover{color:var(--leaf);border-color:var(--moss)}
+.fchips button.on{background:var(--leaf);border-color:var(--leaf);color:var(--paper)}
+.fchips button.on .c{color:var(--mango)}
+.fchips .c{font-family:var(--font-d);margin-left:4px;color:var(--mango-deep)}
+.tsel{font:inherit;font-size:12.5px;font-weight:700;color:var(--leaf2);background:var(--paper2);border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;min-height:38px;cursor:pointer}
+.tsel:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 3px rgba(62,122,82,.18)}
+.tbtn{font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1.5px solid var(--leaf2);background:var(--leaf2);color:var(--paper);min-height:38px;transition:.18s}
+.tbtn:hover{background:var(--leaf);border-color:var(--leaf);transform:translateY(-1px)}
+.tbtn.ghost{background:transparent;color:var(--leaf2)}
+.tbtn.ghost:hover{background:var(--ok-soft)}
+.tbtn svg{width:14px;height:14px}
+.shown{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:auto;white-space:nowrap}
+.section{margin-bottom:20px;border-top:4px solid var(--acc);overflow:hidden}
+.section.hide{display:none}
+.sec-head{display:flex;align-items:flex-start;gap:14px;padding:18px 20px;flex-wrap:wrap}
+.sec-num{font-family:var(--font-d);font-weight:700;font-size:26px;color:var(--acc);line-height:1;flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,var(--paper));border:1.5px solid color-mix(in srgb,var(--acc) 35%,var(--paper))}
+.sec-titles{flex:1;min-width:220px}
+.sec-titles h2{font-family:var(--font-d);font-size:20px;font-weight:600;color:var(--leaf);line-height:1.25}
+.sec-titles h2 .bn{font-size:16px;color:var(--leaf2)}
+.sec-desc{font-size:12.5px;color:var(--muted);margin-top:3px}
+.sec-frac{font-family:var(--font-d);font-weight:700;font-size:15px;color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--paper));padding:5px 12px;border-radius:999px;white-space:nowrap}
+.sec-tools{display:flex;gap:6px;flex-wrap:wrap}
+.mini{font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;padding:7px 11px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--leaf2);min-height:34px;display:inline-flex;gap:5px;align-items:center;transition:.18s}
+.mini:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-1px)}
+.mini svg{width:13px;height:13px}
+.collapse{font:inherit;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--acc) 40%,var(--paper));background:color-mix(in srgb,var(--acc) 8%,var(--paper));color:var(--leaf2);min-height:38px;transition:.2s}
+.collapse:hover{background:color-mix(in srgb,var(--acc) 16%,var(--paper))}
+.collapse .chev{transition:transform .3s;width:12px;height:12px}
+.section.closed .collapse .chev{transform:rotate(-90deg)}
+.sec-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1)}
+.section.closed .sec-body{grid-template-rows:0fr}
+.sec-inner{overflow:hidden;min-height:0}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;padding:14px 20px;border-top:1px solid var(--line2);align-items:start;transition:background .2s;position:relative}
+.item:hover{background:color-mix(in srgb,var(--acc) 4%,var(--paper))}
+.item.hide{display:none}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--st,transparent);transition:background .3s}
+.item.st-ev{--st:var(--ok)}
+.item.st-na{--st:var(--mango)}
+.item.st-miss{--st:var(--danger)}
+.boxes{display:flex;gap:8px;padding-top:2px}
+.box{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;cursor:pointer;border-radius:12px;transition:.2s}
+.box input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%;height:100%}
+.box .sq{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);background:var(--paper);display:grid;place-items:center;transition:.2s;pointer-events:none}
+.box svg{width:15px;height:15px;opacity:0;transform:scale(.5);transition:.2s;pointer-events:none}
+.box.ev:hover .sq{border-color:var(--ok)}
+.box.ev input:checked+.sq{background:var(--ok);border-color:var(--ok)}
+.box.ev input:checked+.sq svg{opacity:1;transform:scale(1);color:#fff}
+.box.ev input:checked+.sq svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .35s .05s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.box.na:hover .sq{border-color:var(--mango)}
+.box.na input:checked+.sq{background:var(--mango);border-color:var(--mango)}
+.box.na input:checked+.sq svg{opacity:1;transform:scale(1);color:var(--leaf)}
+.box input:focus-visible+.sq{outline:3px solid var(--mango);outline-offset:2px}
+.box input:disabled+.sq{opacity:.4}
+.box .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%) translateY(4px);background:var(--leaf);color:var(--paper);font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s;z-index:5}
+.box:hover .tip,.box input:focus-visible~.tip{opacity:1;transform:translateX(-50%) translateY(0)}
+.i-text{min-width:0}
+.i-en{font-weight:700;font-size:14px;color:var(--ink)}
+.i-bn{font-size:13px;color:var(--muted);margin-top:2px}
+.i-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.tag{font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 9px;border-radius:999px;border:1px solid}
+.tag.ev{color:var(--ok);background:var(--ok-soft);border-color:#bcdcc6}
+.tag.na{color:var(--mango-deep);background:var(--warn-soft);border-color:#ecd9a8}
+.tag.miss{color:var(--danger);background:var(--danger-soft);border-color:#eccac4}
+.tag.open{color:var(--muted);background:var(--paper2);border-color:var(--line)}
+.tag.ent{color:var(--info);background:var(--info-soft);border-color:#bcd4ee}
+.na-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.22,1,.36,1)}
+.na-wrap.on{grid-template-rows:1fr}
+.na-in{overflow:hidden;min-height:0}
+.na-field{margin-top:9px}
+.na-field label{display:block;font-size:11px;font-weight:800;color:var(--mango-deep);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.na-field input{width:100%;font:inherit;padding:9px 12px;border:1.5px solid #e5c980;border-radius:var(--r-sm);background:var(--warn-soft);min-height:42px}
+.na-field input:focus{outline:none;border-color:var(--mango);box-shadow:0 0 0 3px rgba(242,164,28,.22)}
+.na-field input.bad{border-color:var(--danger);background:var(--danger-soft);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.i-side{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.detail{font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--leaf2);min-height:36px;transition:.18s;white-space:nowrap}
+.detail:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-1px)}
+.detail svg{width:13px;height:13px}
+@media(max-width:640px){.item{grid-template-columns:auto 1fr}.i-side{grid-column:2;flex-direction:row;align-items:center}}
+.sec-notes{padding:14px 20px 18px;border-top:1px dashed var(--line)}
+.sec-notes label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--leaf2);margin-bottom:6px}
+.sec-notes textarea{width:100%;font:inherit;min-height:64px;resize:vertical;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--paper2)}
+.sec-notes textarea:focus{outline:none;border-color:var(--moss);box-shadow:0 0 0 3px rgba(62,122,82,.18)}
+.focus{display:none}
+body.view-focus .focus{display:block}
+body.view-focus .sections{display:none}
+.frow{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line2)}
+.frow:first-child{border-top:none}
+.frow .mod{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--acc);white-space:nowrap}
+.frow .txt{font-weight:700;font-size:13.5px;min-width:0}
+.frow .txt .bn{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.fquick{display:flex;gap:6px}
+.fquick button{font:inherit;font-size:11px;font-weight:800;cursor:pointer;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);min-height:34px;transition:.15s}
+.fquick button.ev:hover,.fquick button.ev.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.fquick button.na:hover,.fquick button.na.on{background:var(--mango);border-color:var(--mango);color:var(--leaf)}
+.empty{padding:34px;text-align:center;color:var(--muted);font-size:13.5px}
+.empty svg{width:34px;height:34px;color:var(--line);margin-bottom:8px}
+@media(max-width:640px){.frow{grid-template-columns:1fr auto}.frow .mod{grid-column:1/-1}}
+.decision{padding:22px;border-top:4px solid var(--plum)}
+.decision h2{font-family:var(--font-d);font-size:22px;font-weight:600;color:var(--leaf)}
+.decision h2 .bn{font-size:16px;color:var(--leaf2)}
+.d-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:640px){.d-grid{grid-template-columns:1fr}}
+.d-warn{margin-top:14px;padding:12px 16px;border-radius:var(--r-sm);font-size:13px;font-weight:600;display:none;align-items:flex-start;gap:10px;border:1.5px solid}
+.d-warn.show{display:flex}
+.d-warn.warn{background:var(--warn-soft);border-color:#e5c980;color:#6b4a00}
+.d-warn.danger{background:var(--danger-soft);border-color:#e4b6ae;color:#7c221a}
+.d-warn.ok{background:var(--ok-soft);border-color:#bcdcc6;color:#1d5236}
+.d-warn svg{flex:none;width:17px;height:17px;margin-top:1px}
+.d-note{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.actions{margin-top:22px;padding:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.abtn{font:inherit;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;border:1.5px solid var(--leaf2);background:var(--leaf2);color:var(--paper);min-height:46px;transition:.2s;box-shadow:var(--shadow)}
+.abtn:hover{background:var(--leaf);border-color:var(--leaf);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.abtn svg{width:16px;height:16px}
+.abtn.alt{background:var(--mango);border-color:var(--mango);color:var(--leaf)}
+.abtn.alt:hover{background:#e09408;border-color:#e09408}
+.abtn.ghost{background:transparent;color:var(--leaf2);box-shadow:none}
+.abtn.ghost:hover{background:var(--ok-soft)}
+.abtn.danger{background:transparent;color:var(--danger);border-color:#e4b6ae;box-shadow:none}
+.abtn.danger:hover{background:var(--danger-soft);border-color:var(--danger)}
+.save-line{width:100%;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:var(--muted);font-weight:600;border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+.save-line .lock{color:var(--ok)}
+footer{background:var(--leaf);color:#cfe0d3;margin-top:40px;position:relative;overflow:hidden}
+footer::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 90% at 85% 10%,rgba(242,164,28,.16),transparent 60%),radial-gradient(50% 80% at 10% 90%,rgba(143,191,77,.14),transparent 60%)}
+.f-in{position:relative;max-width:1180px;margin:0 auto;padding:44px clamp(14px,3vw,32px) 30px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px}
+@media(max-width:860px){.f-in{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.f-in{grid-template-columns:1fr}}
+.f-in h3{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--mango);margin-bottom:12px}
+.f-in a{display:block;color:#cfe0d3;text-decoration:none;font-size:13px;padding:4px 0;font-weight:600}
+.f-in a:hover{color:var(--mango)}
+.f-brand{font-family:var(--font-d);font-size:20px;font-weight:600;color:#fff}
+.f-tag{font-size:12.5px;margin-top:6px;color:#a9c4b1}
+.f-credit{font-size:11.5px;margin-top:12px;color:#8fb09a}
+.f-base{position:relative;border-top:1px solid rgba(255,255,255,.14);padding:16px clamp(14px,3vw,32px);max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:11.5px;color:#9dbba6;justify-content:space-between}
+.scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(3px);z-index:80;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--paper);z-index:90;transform:translateX(102%);transition:transform .38s cubic-bezier(.22,1,.36,1);box-shadow:var(--shadow-lg);display:flex;flex-direction:column}
+.drawer.on{transform:translateX(0)}
+.dr-head{padding:18px 22px;border-bottom:1px solid var(--line2);display:flex;gap:12px;align-items:flex-start;background:linear-gradient(120deg,color-mix(in srgb,var(--acc,var(--moss)) 10%,var(--paper)),var(--paper))}
+.dr-head .mod{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc,var(--moss))}
+.dr-head h3{font-family:var(--font-d);font-size:17px;font-weight:600;color:var(--leaf);line-height:1.3;margin-top:3px}
+.dr-head .bn{font-size:13px;color:var(--muted);margin-top:3px}
+.dr-x{margin-left:auto;flex:none;width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;display:grid;place-items:center;color:var(--muted);transition:.2s}
+.dr-x:hover{color:var(--danger);border-color:var(--danger);transform:rotate(90deg)}
+.dr-x svg{width:16px;height:16px}
+.dr-body{flex:1;overflow-y:auto;padding:20px 22px}
+.dr-sec{margin-bottom:22px}
+.dr-sec>h4{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf2);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.dr-sec>h4::after{content:"";flex:1;height:1px;background:var(--line2)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:grid;place-items:center;font-size:12px;font-weight:800;padding:11px 6px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper2);color:var(--muted);transition:.18s;min-height:44px;text-align:center}
+.seg input:focus-visible+span{outline:3px solid var(--mango);outline-offset:2px}
+.seg label:hover span{border-color:var(--moss)}
+.seg input:checked+span.s-open{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+.seg input:checked+span.s-ev{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.seg input:checked+span.s-na{background:var(--warn-soft);border-color:var(--mango);color:var(--mango-deep)}
+.ent{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1.5px solid var(--line2);border-radius:var(--r-sm);background:var(--paper2);margin-bottom:8px;transition:.2s;cursor:grab}
+.ent:hover{border-color:var(--moss);box-shadow:var(--shadow)}
+.ent.drag{opacity:.4;border-style:dashed}
+.ent .grip{color:var(--line);flex:none;margin-top:2px;cursor:grab}
+.ent .grip svg{width:14px;height:14px}
+.ent .e-body{flex:1;min-width:0}
+.ent .e-src{font-weight:800;font-size:13px;color:var(--ink)}
+.ent .e-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.ent .e-act{display:flex;gap:4px}
+.ent .e-act button{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;display:grid;place-items:center;color:var(--muted);transition:.15s}
+.ent .e-act button:hover{color:var(--leaf);border-color:var(--moss)}
+.ent .e-act button.del:hover{color:var(--danger);border-color:var(--danger)}
+.ent .e-act svg{width:13px;height:13px}
+.ent-form{border:1.5px dashed var(--line);border-radius:var(--r-sm);padding:14px;background:color-mix(in srgb,var(--ok-soft) 40%,var(--paper))}
+.ent-form .row{display:grid;grid-template-columns:1fr 130px;gap:10px}
+@media(max-width:420px){.ent-form .row{grid-template-columns:1fr}}
+.ent-form .field{margin-bottom:10px}
+.ent-form .f-act{display:flex;gap:8px;justify-content:flex-end}
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal.on{opacity:1;pointer-events:auto}
+.modal .m-card{width:min(440px,100%);background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:24px;transform:translateY(14px) scale(.97);transition:transform .3s cubic-bezier(.22,1,.36,1);border-top:4px solid var(--mango)}
+.modal.on .m-card{transform:none}
+.modal h3{font-family:var(--font-d);font-size:20px;font-weight:600;color:var(--leaf);margin-bottom:8px}
+.modal p{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+.modal .m-act{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(560px,calc(100% - 28px));pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--leaf);color:var(--paper);padding:12px 18px;border-radius:12px;box-shadow:var(--shadow-lg);font-size:13px;font-weight:600;width:100%;animation:tin .35s cubic-bezier(.22,1,.36,1);border-left:4px solid var(--mango)}
+.toast.ok{border-left-color:var(--paddy)}
+.toast.warn{border-left-color:var(--mango)}
+.toast.err{border-left-color:var(--ripe)}
+.toast svg{width:16px;height:16px;flex:none;color:var(--mango)}
+.toast.ok svg{color:var(--paddy)}
+.toast.err svg{color:var(--ripe)}
+.toast .t-msg{flex:1}
+.toast .t-undo{font:inherit;font-size:12px;font-weight:800;cursor:pointer;background:var(--mango);color:var(--leaf);border:none;border-radius:8px;padding:7px 13px;min-height:34px;transition:.15s}
+.toast .t-undo:hover{background:#ffc14d}
+.toast.out{animation:tout .3s forwards}
+@keyframes tin{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes tout{to{opacity:0;transform:translateY(10px) scale(.96)}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.bar i::after{animation:none}.nav-save .dot{animation:none}}
+.print-only{display:none}
+.print-extra{display:none}
+@media print{
+  @page{margin:13mm}
+  body{background:#fff;font-size:10.5pt}
+  .bg,.nav,.chips,.toolbar,.no-print,.toasts,.drawer,.scrim,.modal,body::after,.howto,.privacy,.hero-grid,.progress,.banner,.eyebrow,h1,.lead,.actions,footer{display:none!important}
+  main{padding:0;max-width:none}
+  .print-only{display:block;margin-bottom:12px;border-bottom:2.5px solid var(--leaf);padding-bottom:10px}
+  .print-only h1{display:block!important;font-size:17pt;margin:0 0 4px;color:var(--leaf)}
+  .print-only .pm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:9pt;margin-top:8px}
+  .print-only .pm b{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .print-only .pi{font-size:8.8pt;margin-top:8px;color:#333}
+  .sections{display:block!important}
+  .section{display:block!important;break-inside:avoid;box-shadow:none;border:1px solid #b9b1a0;border-top:3px solid var(--acc);margin-bottom:9px}
+  .section.hide{display:block!important}
+  .sec-body{grid-template-rows:1fr!important}
+  .sec-inner{overflow:visible}
+  .sec-head{padding:9px 12px}
+  .sec-tools,.collapse,.box,.i-side,.i-tags{display:none!important}
+  .item{break-inside:avoid;padding:7px 12px;grid-template-columns:1fr}
+  .item.hide{display:grid!important}
+  .na-wrap{display:none}
+  .print-extra{display:block!important;font-size:8.8pt;color:#222;margin-top:3px;line-height:1.45}
+  .print-extra .pe-status{font-weight:700}
+  .print-extra .pe-miss{color:var(--danger);font-weight:700}
+  .sec-notes{padding:7px 12px}
+  .sec-notes label,.sec-notes textarea{display:none}
+  .decision{break-inside:avoid;box-shadow:none;border:1px solid #b9b1a0;padding:12px}
+  .decision .field label{font-size:7.5pt}
+  .decision select,.decision textarea{display:none}
+  .d-warn.show{display:flex!important;border:1px solid #888;background:none;color:#000}
+  .d-note{font-size:8pt}
+  a{color:inherit;text-decoration:none}
+}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body class="lang-both density-comfort view-sections">
+<noscript><div style="padding:16px;background:#fbe7e3;color:#7c221a;font-weight:700;text-align:center">This workbench requires JavaScript. / এই ওয়ার্কবেঞ্চের জন্য JavaScript প্রয়োজন।</div></noscript>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-slash" viewBox="0 0 24 24"><path d="M6 18 18 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V9m0 0 5 5m-5-5-5 5M4 3h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a7 7 0 0 1 0 14h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Zm0 7v5m0 3v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="6" r="1.6" fill="currentColor"/><circle cx="9" cy="12" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="9" cy="18" r="1.6" fill="currentColor"/><circle cx="15" cy="18" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v13H5V3Zm3 0v6h8V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5m0-8v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="nav no-print">
+  <a class="brand" href="https://mukulagri.com/" aria-label="MUKUL Agriculture Hub home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#123f2e"/><path d="M20 7c-6 5-9 9.5-9 14a9 9 0 0 0 18 0c0-4.5-3-9-9-14Z" fill="#8fbf4d"/><path d="M20 12v18M20 18l4.5-3M20 23l-4.5-3" stroke="#123f2e" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="30" cy="10" r="4" fill="#f2a41c"/></svg>
+    <span>MUKUL<small>Agriculture Hub</small></span>
+  </a>
+  <nav class="nav-links" aria-label="Site">
+    <a href="https://mukulagri.com/">Home</a>
+    <a href="https://mukulagri.com/ecosystem/">Ecosystem</a>
+    <a href="https://mukulagri.com/knowledge/">Knowledge</a>
+  </nav>
+  <div class="nav-save" aria-live="polite"><span class="dot"></span><span id="navSaveTxt">Local session</span></div>
+</header>
+
+<nav class="chips no-print" id="chips" aria-label="Workbench sections"></nav>
+
+<main>
+  <div class="card" style="padding:12px 16px;border-left:4px solid var(--mango);margin-bottom:16px"><strong>Preview build — not the production Workbench.</strong> Do not enter real or confidential transaction data. / প্রিভিউ সংস্করণ — প্রোডাকশন ওয়ার্কবেঞ্চ নয়। বাস্তব বা গোপন লেনদেনের তথ্য দেবেন না।</div>
+  <div class="print-only" id="printHead"></div>
+
+  <section id="top">
+    <span class="eyebrow reveal">Phase 3 · Practical pilot tool</span>
+    <h1 class="reveal" style="--d:.06s">Agricultural Ecosystem<br>Readiness Workbench
+      <span class="bn" lang="bn">কৃষি ইকোসিস্টেম প্রস্তুতি ওয়ার্কবেঞ্চ</span>
+    </h1>
+    <p class="lead reveal" style="--d:.12s">
+      <span class="en">Turn the ecosystem guides into a structured preparation exercise. Select the checks completed, record evidence references and identify open questions before approaching a buyer, service provider, export authority or institutional partner.</span>
+      <span class="bn" lang="bn">ইকোসিস্টেম নির্দেশিকাগুলোকে বাস্তব প্রস্তুতির কাজে ব্যবহার করুন। ক্রেতা, সেবাদাতা, রপ্তানি কর্তৃপক্ষ বা প্রাতিষ্ঠানিক অংশীদারের সঙ্গে যোগাযোগের আগে সম্পন্ন যাচাই, প্রমাণের সূত্র এবং অসম্পূর্ণ বিষয় নথিভুক্ত করুন।</span>
+    </p>
+
+    <div class="hero-grid">
+      <div>
+        <div class="card privacy reveal" style="--d:.18s">
+          <h2><svg width="15" height="15" aria-hidden="true"><use href="#i-lock"/></svg> Privacy &amp; status · গোপনীয়তা</h2>
+          <p><strong>This tool runs in your browser tab.</strong> It does not submit data to MUKUL, create an account, save entries to a server or verify any person, product, facility or organisation. Entries are saved in this browser's local storage on this device — they are not stored on MUKUL servers, and may become unavailable if you clear browser site data, use another browser or device, or storage is blocked. <strong>Download a JSON backup for safekeeping.</strong> Do not enter personal IDs, bank details, passwords, confidential contracts or commercially sensitive data. A completed checklist is not a certification, legal opinion, export approval or provider endorsement.</p>
+        </div>
+        <div class="card howto reveal" style="--d:.22s">
+          <h2>How to use this workbench · ব্যবহারের নিয়ম</h2>
+          <ol>
+            <li><b>1</b><span><span class="en">Enter a non-sensitive project reference.</span><span class="bn" lang="bn">সংবেদনশীল নয় এমন প্রকল্পের নাম দিন।</span></span></li>
+            <li><b>2</b><span><span class="en">Tick only checks supported by evidence, or mark N/A with a reason.</span><span class="bn" lang="bn">প্রমাণ থাকলেই চেক নির্বাচন করুন, অথবা কারণসহ প্রযোজ্য নয় চিহ্নিত করুন।</span></span></li>
+            <li><b>3</b><span><span class="en">Note source names, document dates or follow-up actions — do not paste confidential documents.</span><span class="bn" lang="bn">উৎস, নথির তারিখ ও পরবর্তী কাজ লিখুন — গোপন নথি এখানে পেস্ট করবেন না।</span></span></li>
+            <li><b>4</b><span><span class="en">Print or save as PDF for your own working file.</span><span class="bn" lang="bn">নিজের কাজের নথির জন্য প্রিন্ট বা PDF হিসেবে সংরক্ষণ করুন।</span></span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="card meta reveal" style="--d:.24s">
+        <div class="field"><label for="fProject">Project / commodity reference <span class="bn" lang="bn">· প্রকল্প</span></label>
+          <input id="fProject" type="text" placeholder="e.g. Mango export preparation" autocomplete="off"></div>
+        <div class="field"><label for="fDate">Review date <span class="bn" lang="bn">· তারিখ</span></label>
+          <input id="fDate" type="date"></div>
+        <div class="field"><label for="fBy">Prepared by (role / initials) <span class="bn" lang="bn">· প্রস্তুতকারী</span></label>
+          <input id="fBy" type="text" placeholder="e.g. Operations team" autocomplete="off"></div>
+        <div class="field"><label for="fDest">Destination / district / market <span class="bn" lang="bn">· গন্তব্য</span></label>
+          <input id="fDest" type="text" placeholder="e.g. Chapainawabganj / destination market" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <div class="card progress reveal" style="--d:.3s">
+      <div class="ring" role="img" aria-label="Readiness progress">
+        <svg width="132" height="132" viewBox="0 0 132 132">
+          <circle class="track" cx="66" cy="66" r="56" fill="none" stroke-width="12"/>
+          <circle class="val" id="ringVal" cx="66" cy="66" r="56" fill="none" stroke-width="12" stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+        </svg>
+        <div class="pct"><span id="pctTxt">0<small>%</small></span></div>
+      </div>
+      <div class="p-body">
+        <div class="p-title"><span class="en">Readiness progress</span><span class="bn" lang="bn">প্রস্তুতির অগ্রগতি</span></div>
+        <div class="p-line" id="pLine" aria-live="polite"></div>
+        <div class="p-counts">
+          <span class="count ev"><b id="cEv">0</b> <span class="en">evidenced</span><span class="bn" lang="bn">প্রমাণিত</span></span>
+          <span class="count na"><b id="cNa">0</b> <span class="en">marked N/A</span><span class="bn" lang="bn">প্রযোজ্য নয়</span></span>
+          <span class="count op"><b id="cOp">25</b> <span class="en">still open</span><span class="bn" lang="bn">অমীমাংসিত</span></span>
+        </div>
+        <div class="bar" role="progressbar" id="barWrap" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Evidenced share of applicable checks"><i id="barFill"></i></div>
+        <p class="p-help" id="pHelp"></p>
+        <div class="p-chips" id="pChips"></div>
+      </div>
+    </div>
+
+    <div class="banner danger" id="integrityBanner" role="alert">
+      <svg aria-hidden="true"><use href="#i-warn"/></svg>
+      <div class="grow"><strong id="ibTitle"></strong> <span id="ibBody"></span> <span id="ibJumps"></span></div>
+    </div>
+    <div class="banner info" id="sampleBanner">
+      <svg aria-hidden="true"><use href="#i-info"/></svg>
+      <div class="grow"><span class="en">A sample pilot record (<strong>Mango Export</strong>) is loaded so you can explore the workbench. Start fresh to begin your own assessment.</span>
+      <span class="bn" lang="bn">ওয়ার্কবেঞ্চ ঘুরে দেখার জন্য একটি নমুনা রেকর্ড (ম্যাঙ্গো এক্সপোর্ট) লোড করা হয়েছে। নিজের মূল্যায়ন শুরু করতে নতুন করে শুরু করুন।</span></div>
+      <button class="jump" id="startFresh">Start fresh / নতুন শুরু</button>
+      <button class="jump" id="dismissSample" aria-label="Dismiss sample notice">✕</button>
+    </div>
+  </section>
+
+  <div class="toolbar no-print" id="toolbar">
+    <div class="search">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="Search checks… / চেক খুঁজুন…" aria-label="Search checks in English or Bengali">
+    </div>
+    <div class="fchips" id="fchips" role="group" aria-label="Filter checks"></div>
+    <select class="tsel" id="viewSel" aria-label="View mode">
+      <option value="sections">Sections view</option>
+      <option value="focus">Focus list</option>
+    </select>
+    <select class="tsel" id="sortSel" aria-label="Sort focus list" hidden>
+      <option value="priority">Sort: priority</option>
+      <option value="section">Sort: section order</option>
+      <option value="status">Sort: status</option>
+    </select>
+    <select class="tsel" id="langSel" aria-label="Language display">
+      <option value="both">EN + বাংলা</option>
+      <option value="en">English</option>
+      <option value="bn">বাংলা</option>
+    </select>
+    <select class="tsel" id="densSel" aria-label="Density">
+      <option value="comfort">Comfortable</option>
+      <option value="compact">Compact</option>
+    </select>
+    <select class="tsel" id="viewsSel" aria-label="Saved views"></select>
+    <button class="tbtn ghost" id="saveView" title="Save current search, filter and view"><svg aria-hidden="true"><use href="#i-save"/></svg> Save view</button>
+    <button class="tbtn ghost" id="delView" title="Delete selected saved view" aria-label="Delete saved view"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+    <span class="shown" id="shownTxt"></span>
+  </div>
+
+  <div class="sections" id="sections"></div>
+  <div class="card focus" id="focusList" aria-label="Focus list of checks"></div>
+
+  <section class="card decision reveal" id="decision">
+    <h2><span class="en">Decision record</span> <span class="bn" lang="bn">· সিদ্ধান্তের নোট</span></h2>
+    <div class="d-grid">
+      <div class="field"><label for="dStatus">Decision status <span class="bn" lang="bn">· সিদ্ধান্তের অবস্থা</span></label>
+        <select id="dStatus">
+          <option value="pending">Pending evidence | প্রমাণ অপেক্ষমাণ</option>
+          <option value="ready">Ready | প্রস্তুত</option>
+          <option value="conditional">Conditionally ready | শর্তসাপেক্ষে প্রস্তুত</option>
+          <option value="not-ready">Not ready | প্রস্তুত নয়</option>
+          <option value="on-hold">On hold | স্থগিত</option>
+        </select>
+        <div class="print-extra" id="pxStatus"></div></div>
+      <div class="field"><label for="dEvidence">Evidence review <span class="bn" lang="bn">· প্রমাণ পর্যালোচনা</span></label>
+        <select id="dEvidence">
+          <option value="not-reviewed">Not reviewed | পর্যালোচনা হয়নি</option>
+          <option value="incomplete">Evidence incomplete | প্রমাণ অসম্পূর্ণ</option>
+          <option value="reviewed">Evidence reviewed | প্রমাণ পর্যালোচিত</option>
+          <option value="verification-pending">Independent verification pending | স্বাধীন যাচাই অপেক্ষমাণ</option>
+          <option value="verified" disabled>Independently verified | স্বাধীনভাবে যাচাইকৃত (external verification required)</option>
+        </select>
+        <div class="print-extra" id="pxEvidence"></div></div>
+    </div>
+    <div class="field" style="margin-top:16px"><label for="dRationale">Decision rationale, conditions &amp; next actions <span class="bn" lang="bn">· কারণ, শর্ত ও পরবর্তী কাজ</span></label>
+      <textarea id="dRationale" placeholder="State what is ready, supporting evidence, unresolved risks, owner and due date. / প্রস্তুতির অবস্থা, প্রমাণ, অমীমাংসিত ঝুঁকি, দায়িত্বপ্রাপ্ত ব্যক্তি ও সময়সীমা লিখুন।"></textarea>
+      <div class="print-extra" id="pxRationale"></div></div>
+    <div class="d-warn" id="dWarn" role="status"><svg aria-hidden="true"><use href="#i-warn"/></svg><span id="dWarnTxt"></span></div>
+    <div class="d-warn ok" id="dOk" role="status"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Every applicable check is evidenced and every N/A carries a reason. This remains a working assessment, not a certification.</span></div>
+    <p class="d-note">A selected status is a working assessment, not a certification. Select “Ready” or “Independently verified” only when appropriate supporting evidence has actually been reviewed. Each “Not applicable” selection requires a reason in its associated field and is excluded from the applicable denominator. Keep source documents in your own approved secure repository — not in this browser tool.</p>
+  </section>
+
+  <section class="card actions no-print reveal" id="actions">
+    <button class="abtn alt" id="btnCsv"><svg aria-hidden="true"><use href="#i-down"/></svg> Download checklist CSV</button>
+    <button class="abtn" id="btnPrint"><svg aria-hidden="true"><use href="#i-print"/></svg> Print / Save as PDF</button>
+    <button class="abtn ghost" id="btnBackup"><svg aria-hidden="true"><use href="#i-down"/></svg> Download workbench backup</button>
+    <button class="abtn ghost" id="btnRestore"><svg aria-hidden="true"><use href="#i-up"/></svg> Restore backup</button>
+    <button class="abtn danger" id="btnClear"><svg aria-hidden="true"><use href="#i-trash"/></svg> Clear this workbench</button>
+    <div class="save-line">
+      <span class="lock">🔒 Local browser save only · JSON backup stays on your device · No submission endpoint · No cloud save · No provider verification · No transaction facility</span>
+      <span id="saveState">Not saved yet.</span>
+    </div>
+  </section>
+</main>
+
+<footer class="no-print">
+  <div class="f-in">
+    <div>
+      <div class="f-brand">MUKUL Agriculture Hub</div>
+      <p class="f-tag">Responsible agricultural information.<br><span lang="bn">দায়িত্বশীল কৃষি তথ্য।</span></p>
+      <p class="f-credit">Project initiative by RegTech Nexus AI</p>
+    </div>
+    <div><h3>Explore</h3>
+      <a href="https://mukulagri.com/">Home</a>
+      <a href="https://mukulagri.com/ecosystem/">Agricultural ecosystem</a>
+      <a href="https://mukulagri.com/knowledge/">Knowledge Hub</a>
+    </div>
+    <div><h3>Guides</h3>
+      <a href="https://mukulagri.com/ecosystem/">Buyer &amp; seller</a>
+      <a href="https://mukulagri.com/ecosystem/">Logistics</a>
+      <a href="https://mukulagri.com/ecosystem/">Storage &amp; quality</a>
+    </div>
+    <div><h3>Readiness</h3>
+      <a href="#top">This workbench</a>
+      <a href="https://mukulagri.com/ecosystem/">Export</a>
+      <a href="https://mukulagri.com/ecosystem/">Partnerships</a>
+    </div>
+  </div>
+  <div class="f-base">
+    <span>© 2026 MUKUL Agriculture Hub</span>
+    <span>Planning aid only · No certification or transaction service</span>
+  </div>
+</footer>
+
+<div class="scrim no-print" id="scrim"></div>
+<aside class="drawer no-print" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drTitle">
+  <div class="dr-head" id="drHead">
+    <div>
+      <div class="mod" id="drMod"></div>
+      <h3 id="drTitle"></h3>
+      <div class="bn" id="drBn" lang="bn"></div>
+    </div>
+    <button class="dr-x" id="drClose" aria-label="Close details"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dr-body">
+    <div class="dr-sec">
+      <h4>Status · অবস্থা</h4>
+      <div class="seg" role="radiogroup" aria-label="Check status">
+        <label><input type="radio" name="drStatus" value="open"><span class="s-open">Open<br><span lang="bn">খোলা</span></span></label>
+        <label><input type="radio" name="drStatus" value="ev"><span class="s-ev">Evidenced<br><span lang="bn">প্রমাণিত</span></span></label>
+        <label><input type="radio" name="drStatus" value="na"><span class="s-na">N/A<br><span lang="bn">প্রযোজ্য নয়</span></span></label>
+      </div>
+      <div class="na-wrap" id="drNaWrap"><div class="na-in">
+        <div class="na-field field" style="margin-top:12px">
+          <label for="drNaReason">Reason for not applicable (required) · কারণ লিখুন</label>
+          <input id="drNaReason" type="text" placeholder="e.g. Domestic sale — export module not engaged / যেমন: দেশীয় বিক্রয়">
+        </div>
+      </div></div>
+    </div>
+    <div class="dr-sec">
+      <h4>Evidence references · প্রমাণের সূত্র</h4>
+      <div id="drEntries"></div>
+      <div class="ent-form">
+        <div class="row">
+          <div class="field"><label for="eSrc">Source / document name *</label><input id="eSrc" type="text" placeholder="e.g. Phytosanitary certificate PC-2214"></div>
+          <div class="field"><label for="eDate">Document date</label><input id="eDate" type="date"></div>
+        </div>
+        <div class="field"><label for="eRef">Reference note / follow-up</label><input id="eRef" type="text" placeholder="e.g. Verified against official portal on 08 Dec"></div>
+        <div class="f-act">
+          <button class="tbtn ghost" id="eCancel" hidden>Cancel</button>
+          <button class="tbtn" id="eAdd"><svg aria-hidden="true"><use href="#i-plus"/></svg> <span id="eAddTxt">Add reference</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="dr-sec">
+      <h4>Item note / next action · পরবর্তী কাজ</h4>
+      <div class="field"><textarea id="drNote" placeholder="Open question, owner, due date… / অসম্পূর্ণ প্রশ্ন, দায়িত্ব, সময়সীমা…"></textarea></div>
+    </div>
+  </div>
+</aside>
+
+<div class="modal no-print" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="m-card">
+    <h3 id="mTitle"></h3>
+    <p id="mBody"></p>
+    <div class="field" id="mFieldWrap" hidden><label for="mInput" id="mInputLabel"></label><input id="mInput" type="text"></div>
+    <div class="m-act">
+      <button class="abtn ghost" id="mCancel">Cancel</button>
+      <button class="abtn" id="mOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts no-print" id="toasts" aria-live="polite"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+const SECTIONS=[
+ {id:"buyer",acc:"#f2a41c",en:"Buyer & seller readiness",bn:"ক্রেতা–বিক্রেতা প্রস্তুতি",dEn:"Product clarity, buyer requirements and counterparty safeguards.",dBn:"পণ্যের স্পষ্টতা, ক্রেতার চাহিদা ও প্রতিপক্ষের সুরক্ষা।",nEn:"Evidence references / open questions / next actions",nBn:"প্রমাণের সূত্র / অসম্পূর্ণ প্রশ্ন / পরবর্তী কাজ",checks:[
+  ["Product identity and variety are described.","পণ্যের পরিচয় ও জাত স্পষ্টভাবে লেখা হয়েছে।"],
+  ["Quantity, unit, packaging and readiness date are documented.","পরিমাণ, একক, প্যাকেজিং ও সরবরাহের সম্ভাব্য তারিখ নথিভুক্ত।"],
+  ["Quality claims are backed by measurements, records or test evidence.","মানসংক্রান্ত দাবি পরিমাপ, নথি বা পরীক্ষার প্রমাণে সমর্থিত।"],
+  ["Buyer acceptance criteria, inspection and rejection process are agreed in writing.","ক্রেতার গ্রহণযোগ্যতার মানদণ্ড, পরীক্ষা ও প্রত্যাখ্যান প্রক্রিয়া লিখিত।"],
+  ["Counterparty identity and authorised representative are independently checked.","ব্যবসার পরিচয় ও অনুমোদিত প্রতিনিধির পরিচয় স্বাধীনভাবে যাচাই।"]]},
+ {id:"logistics",acc:"#1668b3",en:"Logistics readiness",bn:"পরিবহন ও সরবরাহ প্রস্তুতি",dEn:"Product journey, handling, handover and liability.",dBn:"পণ্যের যাত্রা, হ্যান্ডলিং, হস্তান্তর ও দায়।",nEn:"Evidence references / open questions / next actions",nBn:"প্রমাণের সূত্র / অসম্পূর্ণ প্রশ্ন / পরবর্তী কাজ",checks:[
+  ["Collection point, aggregation steps and delivery destination are mapped.","সংগ্রহস্থল, একত্রীকরণ ও গন্তব্য নির্ধারিত।"],
+  ["Commodity-appropriate packaging, ventilation and handling needs are specified.","পণ্যের উপযোগী প্যাকেজিং, বায়ু চলাচল ও ব্যবস্থাপনার চাহিদা নির্ধারিত।"],
+  ["Provider capacity, service area and lead time are confirmed directly.","সেবাদাতার সক্ষমতা, সেবার এলাকা ও সময় সরাসরি নিশ্চিত।"],
+  ["Loading, unloading, delays, loss and damage evidence process is agreed.","লোডিং, আনলোডিং, বিলম্ব, ক্ষতি ও প্রমাণ সংরক্ষণের পদ্ধতি নির্ধারিত।"],
+  ["Charges, exclusions, insurance and claims responsibility are documented.","চার্জ, বাদ পড়া খরচ, বীমা ও ক্ষতিপূরণের দায়িত্ব নথিভুক্ত।"]]},
+ {id:"storage",acc:"#3e7a52",en:"Storage & quality readiness",bn:"সংরক্ষণ ও মান যাচাই",dEn:"Facility suitability, monitoring, sampling and test scope.",dBn:"গুদামের উপযোগিতা, পর্যবেক্ষণ, নমুনা ও পরীক্ষার পরিধি।",nEn:"Evidence references / open questions / next actions",nBn:"প্রমাণের সূত্র / অসম্পূর্ণ প্রশ্ন / পরবর্তী কাজ",checks:[
+  ["Commodity and intended storage duration are identified.","পণ্য ও সংরক্ষণের সম্ভাব্য সময়কাল নির্ধারিত।"],
+  ["Storage conditions are checked against current commodity-specific guidance.","পণ্যের উপযোগী হালনাগাদ নির্দেশিকার সঙ্গে সংরক্ষণ পরিবেশ মিলিয়ে দেখা হয়েছে।"],
+  ["Facility operator, address, permissions and capacity evidence are reviewed.","পরিচালক, ঠিকানা, অনুমতি ও ধারণক্ষমতার প্রমাণ পর্যালোচিত।"],
+  ["Sanitation, pest controls, fire safety and monitoring records are reviewed.","পরিচ্ছন্নতা, পোকা নিয়ন্ত্রণ, অগ্নি নিরাপত্তা ও পর্যবেক্ষণ নথি পর্যালোচিত।"],
+  ["Sampling method, sample identity, test date and laboratory scope are recorded.","নমুনা পদ্ধতি, পরিচয়, পরীক্ষার তারিখ ও পরীক্ষাগারের পরিধি নথিভুক্ত।"]]},
+ {id:"export",acc:"#e4572e",en:"Export readiness",bn:"রপ্তানি প্রস্তুতি",dEn:"Destination-specific requirements must be checked with official competent authorities.",dBn:"গন্তব্যভিত্তিক চাহিদা সরকারি কর্তৃপক্ষের সঙ্গে যাচাই করতে হবে।",nEn:"Official sources / date checked / open questions / next actions",nBn:"সরকারি উৎস / যাচাইয়ের তারিখ / অসম্পূর্ণ প্রশ্ন",checks:[
+  ["Destination country and relevant competent authorities are identified.","গন্তব্য দেশ ও সংশ্লিষ্ট কর্তৃপক্ষ চিহ্নিত।"],
+  ["Import permission, plant-health, food-safety and product restrictions are checked from official sources.","আমদানি অনুমতি, উদ্ভিদ স্বাস্থ্য, খাদ্য নিরাপত্তা ও পণ্যভিত্তিক বিধিনিষেধ সরকারি উৎসে যাচাই।"],
+  ["Official source URL, publication/update date and date checked are recorded.","সরকারি উৎসের URL, প্রকাশ/হালনাগাদের তারিখ ও যাচাইয়ের তারিখ লেখা হয়েছে।"],
+  ["Traceability, lot identification, testing and certificate needs are mapped.","ট্রেসেবিলিটি, লট শনাক্তকরণ, পরীক্ষা ও সনদের চাহিদা নির্ধারিত।"],
+  ["Customs, contract, payment, insurance and foreign-exchange responsibilities are reviewed with competent advisers.","কাস্টমস, চুক্তি, মূল্য পরিশোধ, বীমা ও বৈদেশিক মুদ্রার দায়িত্ব উপযুক্ত পরামর্শকের সঙ্গে পর্যালোচিত।"]]},
+ {id:"partnership",acc:"#7b4fa6",en:"Institutional & research partnership readiness",bn:"প্রাতিষ্ঠানিক ও গবেষণা সহযোগিতা",dEn:"Governance, scope, data protection and integrity.",dBn:"শাসন, পরিধি, তথ্য সুরক্ষা ও সততা।",nEn:"Evidence references / open questions / next actions",nBn:"প্রমাণের সূত্র / অসম্পূর্ণ প্রশ্ন / পরবর্তী কাজ",checks:[
+  ["Organisation identity, mandate and authorised signatory are confirmed.","প্রতিষ্ঠানের পরিচয়, ম্যান্ডেট ও অনুমোদিত স্বাক্ষরকারী নিশ্চিত।"],
+  ["Roles, deliverables, funding, timelines and escalation are written down.","দায়িত্ব, ফলাফল, অর্থায়ন, সময়সীমা ও সমস্যা উত্থাপনের পদ্ধতি লিখিত।"],
+  ["Conflicts of interest, references and reputational concerns are assessed.","স্বার্থের সংঘাত, রেফারেন্স ও সুনাম-সংক্রান্ত ঝুঁকি মূল্যায়িত।"],
+  ["Data access, consent, retention, security and permitted use are agreed.","তথ্যে প্রবেশাধিকার, সম্মতি, সংরক্ষণকাল, নিরাপত্তা ও অনুমোদিত ব্যবহার নির্ধারিত।"],
+  ["Research method, limitations, funding disclosure and publication review are agreed.","গবেষণা পদ্ধতি, সীমাবদ্ধতা, অর্থায়নের প্রকাশ ও প্রকাশনা পর্যালোচনা নির্ধারিত।"]]}
+];
+const N=25,KEY="mukul-workbench-v3",VIEWS_KEY="mukul-workbench-views-v3";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"id"+Date.now()+Math.random().toString(36).slice(2,8);
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const secOf=i=>Math.floor(i/5);
+const pl=(n,w)=>n+" "+w+(n===1?"":"s");
+const trimKeys=o=>{if(Array.isArray(o))return o.map(trimKeys);if(o&&typeof o==="object"){const r={};for(const k in o)r[k.trim()]=trimKeys(o[k]);return r;}return typeof o==="string"?o.trim():o;};
+const D_MAP={pending:"pending",ready:"ready",conditional:"conditional",conditionally_ready:"conditional",not_ready:"not-ready","not-ready":"not-ready",on_hold:"on-hold","on-hold":"on-hold"};
+const E_MAP={"not-reviewed":"not-reviewed",not_reviewed:"not-reviewed",incomplete:"incomplete",evidence_incomplete:"incomplete",reviewed:"reviewed",evidence_reviewed:"reviewed","verification-pending":"verification-pending",independent_verification_pending:"verification-pending",verified:"verified",independently_verified:"verified"};
+
+function blank(){return{schemaVersion:3,updatedAt:null,
+ fields:{project:"",reviewDate:today(),preparedBy:"",destination:"",decisionStatus:"pending",evidenceReview:"not-reviewed",rationale:""},
+ sections:SECTIONS.map(()=>({notes:""})),
+ items:Array.from({length:N},()=>({evidenced:false,na:false,naReason:"",note:"",entries:[]}))};}
+let state=blank();
+let ui={lang:"both",density:"comfort",view:"sections",filter:"all",query:"",sort:"priority"};
+let savedViews=[
+ {name:"Full checklist",filter:"all",view:"sections",query:"",sort:"priority"},
+ {name:"Open items",filter:"open",view:"focus",query:"",sort:"priority"},
+ {name:"Needs reason",filter:"missing",view:"focus",query:"",sort:"priority"}
+];
+let undoSnap=null,drawerIdx=null,editingEntry=null,lastFocus=null,saveTimer=null;
+
+function seed(){ return blank(); }
+function migrate(raw){
+ raw=trimKeys(raw);
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error("Backup must be a JSON object.");
+ const s=blank();
+ if(Number(raw.schemaVersion)>=2&&Array.isArray(raw.items)){
+   if(raw.items.length!==N)throw new Error("Backup must contain exactly 25 checklist items.");
+   if(raw.fields!=null&&(typeof raw.fields!=="object"||Array.isArray(raw.fields)))throw new Error("Invalid project fields.");
+   if(raw.sections!=null&&(!Array.isArray(raw.sections)||raw.sections.length!==5))throw new Error("Backup must contain exactly five section records.");
+   if(raw.fields)Object.assign(s.fields,raw.fields);
+   s.fields.decisionStatus=D_MAP[s.fields.decisionStatus]||"pending";
+   s.fields.evidenceReview=E_MAP[s.fields.evidenceReview]||"not-reviewed";
+   for(const k of ["project","reviewDate","preparedBy","destination","rationale"])if(typeof s.fields[k]!=="string")throw new Error("Invalid field: "+k);
+   if(Array.isArray(raw.sections))raw.sections.forEach((x,i)=>{if(!x||typeof x!=="object"||typeof x.notes!=="string")throw new Error("Invalid section record.");s.sections[i].notes=x.notes;});
+   raw.items.forEach((x,i)=>{
+     if(!x||typeof x!=="object"||typeof x.evidenced!=="boolean"||typeof x.na!=="boolean")throw new Error("Invalid checklist item "+(i+1)+".");
+     if(x.evidenced&&x.na)throw new Error("Checklist item "+(i+1)+" cannot be both evidenced and N/A.");
+     if(x.na&&!(typeof x.naReason==="string"&&x.naReason.trim()))throw new Error("N/A item "+(i+1)+" requires a reason.");
+     const it=s.items[i];it.evidenced=x.evidenced;it.na=x.na;it.naReason=String(x.naReason||"");it.note=String(x.note||"");
+     if(x.entries!=null&&!Array.isArray(x.entries))throw new Error("Invalid evidence references for item "+(i+1)+".");
+     it.entries=(x.entries||[]).map(e=>{if(!e||typeof e!=="object"||typeof e.source!=="string"||typeof e.date!=="string"||typeof e.ref!=="string")throw new Error("Invalid evidence reference for item "+(i+1)+".");return{id:typeof e.id==="string"?e.id:uid(),source:e.source,date:e.date,ref:e.ref};}).filter(e=>e.source.trim());
+   });
+   s.updatedAt=typeof raw.updatedAt==="string"?raw.updatedAt:null;
+   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="verification-pending";
+   const open=s.items.filter(x=>!x.evidenced&&!x.na).length,miss=s.items.filter(x=>x.na&&!x.naReason.trim()).length;
+   if(s.fields.decisionStatus==="ready"&&(open>0||miss>0||!s.fields.rationale.trim()))s.fields.decisionStatus="conditional";
+   return s;
+ }
+ if(Array.isArray(raw.checks)){
+   if(raw.checks.length!==N)throw new Error("Legacy backup must contain exactly 25 checklist values.");
+   const f=raw.fields||{};
+   s.fields.project=String(f.project||"");s.fields.reviewDate=String(f.reviewdate||f.reviewDate||today());
+   s.fields.preparedBy=String(f.reviewer||f.preparedBy||"");s.fields.destination=String(f.scope||f.destination||"");
+   s.fields.decisionStatus=D_MAP[String(f.decisionStatus||f.decision||"pending")]||"pending";
+   s.fields.evidenceReview=E_MAP[String(f.evidenceStatus||f.evidenceReview||"not-reviewed")]||"not-reviewed";
+   s.fields.rationale=String(f.rationale||"");
+   raw.checks.forEach((v,i)=>{if(typeof v!=="boolean")throw new Error("Invalid legacy checklist value at item "+(i+1)+".");s.items[i].evidenced=v;});
+   if(raw.notes!=null&&!Array.isArray(raw.notes))throw new Error("Invalid legacy notes.");
+   (raw.notes||[]).slice(0,5).forEach((v,i)=>s.sections[i].notes=String(v||""));
+   if(raw.notApplicable!=null&&!Array.isArray(raw.notApplicable))throw new Error("Invalid legacy N/A records.");
+   (raw.notApplicable||[]).slice(0,N).forEach((x,i)=>{if(x&&x.checked){if(s.items[i].evidenced)throw new Error("Legacy item "+(i+1)+" is both evidenced and N/A.");s.items[i].na=true;s.items[i].naReason=String(x.reason||"");if(!s.items[i].naReason.trim())throw new Error("Legacy N/A item "+(i+1)+" requires a reason.");}});
+   if(s.fields.evidenceReview==="verified")s.fields.evidenceReview="verification-pending";
+   const open=s.items.filter(x=>!x.evidenced&&!x.na).length,miss=s.items.filter(x=>x.na&&!x.naReason.trim()).length;
+   if(s.fields.decisionStatus==="ready"&&(open>0||miss>0||!s.fields.rationale.trim()))s.fields.decisionStatus="conditional";
+   return s;
+ }
+ throw new Error("Unrecognised backup format.");
+}
+function persist(){
+ state.updatedAt=new Date().toISOString();
+ try{
+   localStorage.setItem(KEY,JSON.stringify(state));
+   localStorage.setItem(VIEWS_KEY,JSON.stringify(savedViews));
+   $("#saveState").textContent="Saved locally: "+new Date().toLocaleString();
+   $("#navSaveTxt").textContent="Saved "+new Date().toLocaleTimeString();
+   return true;
+ }catch(e){
+   $("#saveState").textContent="Not saved — browser storage unavailable or full. Download a JSON backup.";
+   $("#navSaveTxt").textContent="Not saved";
+   toast("Local save failed. Download a JSON backup before leaving this page.","err");
+   return false;
+ }
+}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(persist,400);}
+function snapshot(){undoSnap=clone(state);}
+function undo(){if(!undoSnap)return;state=undoSnap;undoSnap=null;syncInputs();update();persist();toast("Change undone.","ok");}
+
+function counts(){
+ let ev=0,na=0,miss=0;
+ state.items.forEach(it=>{if(it.evidenced)ev++;else if(it.na){na++;if(!it.naReason.trim())miss++;}});
+ const applicable=N-na,open=N-ev-na;
+ const pct=applicable>0?Math.round(ev/applicable*100):(miss===0?100:0);
+ return{ev,na,miss,open,applicable,pct,resolved:ev+(na-miss)};
+}
+function itemStatus(it){return it.evidenced?"ev":it.na?(it.naReason.trim()?"na":"miss"):"open";}
+function matches(i){
+ const it=state.items[i],s=SECTIONS[secOf(i)],c=s.checks[i%5];
+ const q=ui.query.trim().toLowerCase();
+ if(q&&!(c[0].toLowerCase().includes(q)||c[1].includes(ui.query.trim())||s.en.toLowerCase().includes(q)||s.bn.includes(ui.query.trim())))return false;
+ const st=itemStatus(it);
+ if(ui.filter==="open")return st==="open";
+ if(ui.filter==="ev")return st==="ev";
+ if(ui.filter==="na")return it.na;
+ if(ui.filter==="missing")return st==="miss";
+ return true;
+}
+
+function buildSections(){
+ $("#sections").innerHTML=SECTIONS.map((s,si)=>`
+ <article class="section card reveal" id="sec-${si}" data-si="${si}" style="--acc:${s.acc};--d:${.05*si}s">
+   <div class="sec-head">
+     <div class="sec-num">${si+1}</div>
+     <div class="sec-titles">
+       <h2><span class="en">${esc(s.en)}</span> <span class="bn" lang="bn">${esc(s.bn)}</span></h2>
+       <p class="sec-desc"><span class="en">${esc(s.dEn)}</span> <span class="bn" lang="bn">${esc(s.dBn)}</span></p>
+     </div>
+     <span class="sec-frac" id="frac-${si}">0/5</span>
+     <div class="sec-tools no-print">
+       <button class="mini" data-bulk="ev" data-si="${si}"><svg aria-hidden="true"><use href="#i-check"/></svg> Evidence all</button>
+       <button class="mini" data-bulk="reset" data-si="${si}"><svg aria-hidden="true"><use href="#i-undo"/></svg> Reset</button>
+     </div>
+     <button class="collapse no-print" data-collapse="${si}" aria-expanded="true" aria-controls="body-${si}">
+       <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+       <span class="c-txt"><span class="en">Collapse section</span><span class="bn" lang="bn">অংশ বন্ধ করুন</span></span>
+     </button>
+   </div>
+   <div class="sec-body" id="body-${si}"><div class="sec-inner">
+     ${s.checks.map((c,ci)=>{const i=si*5+ci;return`
+     <div class="item" id="item-${i}" data-i="${i}">
+       <div class="boxes">
+         <label class="box ev"><input type="checkbox" data-ev="${i}" aria-label="Evidence marked: ${esc(c[0])}"><span class="sq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tip">Evidence marked / প্রমাণিত</span></label>
+         <label class="box na"><input type="checkbox" data-na="${i}" aria-label="Not applicable: ${esc(c[0])}"><span class="sq"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slash"/></svg></span><span class="tip">Not applicable / প্রযোজ্য নয়</span></label>
+       </div>
+       <div class="i-text">
+         <div class="i-en en">${esc(c[0])}</div>
+         <div class="i-bn bn" lang="bn">${esc(c[1])}</div>
+         <div class="i-tags" id="tags-${i}"></div>
+         <div class="na-wrap" id="naw-${i}"><div class="na-in">
+           <div class="na-field"><label for="nar-${i}">Reason for not applicable (required) · প্রযোজ্য নয় নির্বাচনের কারণ</label>
+           <input id="nar-${i}" type="text" data-nar="${i}" placeholder="e.g. Domestic sale — export module not engaged / যেমন: দেশীয় বিক্রয়"></div>
+         </div></div>
+         <div class="print-extra" id="px-${i}"></div>
+       </div>
+       <div class="i-side no-print">
+         <button class="detail" data-detail="${i}"><svg aria-hidden="true"><use href="#i-eye"/></svg> Details</button>
+       </div>
+     </div>`;}).join("")}
+     <div class="sec-notes">
+       <label for="sn-${si}"><span class="en">${esc(s.nEn)}</span> — <span class="bn" lang="bn">${esc(s.nBn)}</span></label>
+       <textarea id="sn-${si}" data-sn="${si}" placeholder="Source names, document dates, follow-up actions — no confidential documents. / উৎস, নথির তারিখ, পরবর্তী কাজ — গোপন নথি নয়।"></textarea>
+       <div class="print-extra" id="snx-${si}"></div>
+     </div>
+   </div></div>
+ </article>`).join("");
+ $("#chips").innerHTML=SECTIONS.map((s,i)=>`<a href="#sec-${i}" data-chip="${i}"><span class="n">${i+1}</span><span class="en">${esc(s.en.split(" readiness")[0])}</span><span class="bn" lang="bn">${esc(s.bn)}</span></a>`).join("")+`<a href="#decision" data-chip="d"><span class="n">✦</span>Decision</a>`;
+ $("#pChips").innerHTML=SECTIONS.map((s,i)=>`<button data-goto="${i}" style="--acc:${s.acc}"><span class="sw"></span><span class="en">${esc(s.en.split(" readiness")[0])}</span><span class="bn" lang="bn">${esc(s.bn.split(" ")[0])}</span><span class="frac" id="pc-${i}">0/5</span></button>`).join("");
+ $("#fchips").innerHTML=[["all","All"],["open","Open"],["ev","Evidenced"],["na","N/A"],["missing","Needs reason"]].map(f=>`<button data-filter="${f[0]}">${f[1]}<span class="c" id="fc-${f[0]}"></span></button>`).join("");
+}
+
+function update(){
+ const c=counts();
+ $("#cEv").textContent=c.ev;$("#cNa").textContent=c.na;$("#cOp").textContent=c.open;
+ $("#pctTxt").innerHTML=c.pct+"<small>%</small>";
+ $("#pLine").innerHTML=`<span class="en">${c.ev} of ${c.applicable} applicable ${c.applicable===1?"check":"checks"} evidenced · ${c.na} marked N/A</span> <span class="bn" lang="bn">${c.applicable}টি প্রযোজ্য চেকের মধ্যে ${c.ev}টি প্রমাণিত · ${c.na}টি প্রযোজ্য নয়</span>`;
+ const col=c.pct<40?"var(--ripe)":c.pct<80?"#d98e04":"var(--ok)";
+ const ring=$("#ringVal");ring.style.strokeDashoffset=(351.86*(1-c.pct/100)).toFixed(2);ring.style.stroke=col;
+ const bf=$("#barFill");bf.style.width=c.pct+"%";bf.style.background=col;
+ $("#barWrap").setAttribute("aria-valuenow",c.pct);
+ $("#pHelp").innerHTML=`<span class="en">${pl(c.open,"check")} still open; ${c.na} marked N/A and excluded from the denominator${c.miss?` · <strong style="color:var(--danger)">${c.miss} N/A missing a reason</strong>`:""}.</span> <span class="bn" lang="bn">${c.open}টি চেক এখনও খোলা; ${c.na}টি প্রযোজ্য নয় এবং হিসাবের বাইরে।</span>`;
+ SECTIONS.forEach((s,si)=>{
+   let e=0,n=0;for(let k=0;k<5;k++){const it=state.items[si*5+k];if(it.evidenced)e++;else if(it.na)n++;}
+   const applicable=5-n;
+   $("#frac-"+si).textContent=e+"/"+applicable+(n?" · "+n+" N/A":"");
+   $("#pc-"+si).textContent=e+"/"+applicable;
+ });
+ let shown=0;
+ state.items.forEach((it,i)=>{
+   const row=$("#item-"+i),st=itemStatus(it);
+   row.classList.toggle("st-ev",st==="ev");row.classList.toggle("st-na",st==="na");row.classList.toggle("st-miss",st==="miss");
+   const evB=row.querySelector("[data-ev]"),naB=row.querySelector("[data-na]"),nar=$("#nar-"+i);
+   evB.checked=it.evidenced;naB.checked=it.na;evB.disabled=it.na;
+   $("#naw-"+i).classList.toggle("on",it.na);
+   nar.required=it.na;if(nar.value!==it.naReason)nar.value=it.naReason;
+   nar.classList.toggle("bad",it.na&&!it.naReason.trim());
+   const tags=[];
+   if(st==="ev")tags.push('<span class="tag ev">Evidenced · প্রমাণিত</span>');
+   else if(st==="na")tags.push('<span class="tag na">N/A · প্রযোজ্য নয়</span>');
+   else if(st==="miss")tags.push('<span class="tag miss">Reason required · কারণ প্রয়োজন</span>');
+   else tags.push('<span class="tag open">Open · খোলা</span>');
+   if(it.entries.length)tags.push(`<span class="tag ent">${it.entries.length} reference${it.entries.length>1?"s":""}</span>`);
+   if(it.note.trim())tags.push('<span class="tag ent">note</span>');
+   $("#tags-"+i).innerHTML=tags.join("");
+   const px=[];
+   const stLabel=st==="ev"?"EVIDENCED":st==="na"?"NOT APPLICABLE":st==="miss"?"NOT APPLICABLE — REASON MISSING":"OPEN";
+   px.push('<span class="pe-status'+(st==="miss"?" pe-miss":"")+'">Status: '+stLabel+"</span>");
+   if(it.na)px.push("N/A reason: "+esc(it.naReason||"— MISSING —"));
+   if(it.note.trim())px.push("Item note: "+esc(it.note));
+   it.entries.forEach(e=>px.push("Reference: "+esc(e.source)+(e.date?" ("+esc(e.date)+")":"")+(e.ref?" — "+esc(e.ref):"")));
+   $("#px-"+i).innerHTML=px.join("<br>");
+   const m=matches(i);row.classList.toggle("hide",!m);if(m)shown++;
+ });
+ SECTIONS.forEach((s,si)=>{
+   let any=false;for(let k=0;k<5;k++)if(matches(si*5+k))any=true;
+   $("#sec-"+si).classList.toggle("hide",!any);
+   $("#snx-"+si).innerHTML=state.sections[si].notes.trim()?("<strong>"+esc(s.nEn)+":</strong> "+esc(state.sections[si].notes)):"";
+ });
+ $("#shownTxt").textContent=shown+" of 25 shown";
+ const fc={all:N,open:0,ev:0,na:0,missing:0};
+ state.items.forEach(it=>{const st=itemStatus(it);if(st==="open")fc.open++;if(st==="ev")fc.ev++;if(it.na)fc.na++;if(st==="miss")fc.missing++;});
+ Object.keys(fc).forEach(k=>{const el=$("#fc-"+k);if(el)el.textContent=fc[k];});
+ $$("#fchips button").forEach(b=>b.classList.toggle("on",b.dataset.filter===ui.filter));
+ const ib=$("#integrityBanner");
+ if(c.miss>0){
+   ib.classList.add("show");
+   $("#ibTitle").textContent=c.miss+" N/A selection"+(c.miss>1?"s":"")+" need"+(c.miss>1?"":"s")+" a reason.";
+   $("#ibBody").textContent="Exports are blocked until every N/A carries a reason. / প্রতিটি প্রযোজ্য নয়-এর কারণ লেখা না হওয়া পর্যন্ত এক্সপোর্ট বন্ধ।";
+   $("#ibJumps").innerHTML=state.items.map((it,i)=>it.na&&!it.naReason.trim()?`<button class="jump" data-jump="${i}">§${secOf(i)+1}·${i%5+1}</button>`:"").join(" ");
+ }else ib.classList.remove("show");
+ const verOpt=$("#dEvidence option[value=verified]");
+ verOpt.disabled=true;
+ verOpt.textContent="Independently verified | স্বাধীনভাবে যাচাইকৃত (requires external verification; unavailable here)";
+ if(state.fields.evidenceReview==="verified"){state.fields.evidenceReview="verification-pending";$("#dEvidence").value="verification-pending";toast("Independent verification cannot be self-declared in this Workbench; status reset to pending.","warn");scheduleSave();}
+ if(state.fields.decisionStatus==="ready"&&(c.open>0||c.miss>0||!state.fields.rationale.trim())){
+   state.fields.decisionStatus="conditional";$("#dStatus").value="conditional";scheduleSave();
+ }
+ const dw=$("#dWarn"),dok=$("#dOk");dw.className="d-warn";dok.classList.remove("show");
+ const msgs=[];
+ if(state.fields.decisionStatus==="ready"&&(c.open>0||c.miss>0||!state.fields.rationale.trim()))msgs.push("Ready is blocked: close all applicable checks, provide reasons for every N/A, and complete the decision rationale.");
+ if(c.miss>0)msgs.push(c.miss+" N/A item(s) need a reason before export.");
+ if(msgs.length){dw.classList.add("show",c.miss>0?"danger":"warn");$("#dWarnTxt").textContent=msgs.join(" ");}
+ else if(c.open===0&&c.miss===0&&state.fields.rationale.trim()){dok.classList.add("show");}
+ $("#pxStatus").textContent=$("#dStatus").selectedOptions[0].textContent;
+ $("#pxEvidence").textContent=$("#dEvidence").selectedOptions[0].textContent;
+ $("#pxRationale").innerHTML=state.fields.rationale.trim()?esc(state.fields.rationale):"<em>No rationale recorded.</em>";
+ if(ui.view==="focus")buildFocus();
+ if(drawerIdx!=null)syncDrawer();
+ $("#printHead").innerHTML=`<h1>Agricultural Ecosystem Readiness Workbench — MUKUL Agriculture Hub</h1>
+  <div class="pm"><span><b>Project / commodity</b>${esc(state.fields.project||"—")}</span><span><b>Review date</b>${esc(state.fields.reviewDate||"—")}</span><span><b>Prepared by</b>${esc(state.fields.preparedBy||"—")}</span><span><b>Destination / market</b>${esc(state.fields.destination||"—")}</span></div>
+  <div class="pi">${c.ev} of ${c.applicable} applicable checks evidenced · ${c.na} marked N/A · ${pl(c.open,"check")} open · ${c.pct}% — Decision: ${esc($("#dStatus").selectedOptions[0].textContent)} — Evidence review: ${esc($("#dEvidence").selectedOptions[0].textContent)}${c.miss?` — INTEGRITY: ${c.miss} N/A reason(s) missing at print time`:""} — Generated ${esc(new Date().toLocaleString())}. Working assessment only — not a certification, legal opinion, export approval or provider endorsement.</div>`;
+}
+function buildFocus(){
+ const list=$("#focusList");
+ let idx=state.items.map((_,i)=>i).filter(matches);
+ const rank={miss:0,open:1,na:2,ev:3};
+ if(ui.sort==="priority")idx.sort((a,b)=>rank[itemStatus(state.items[a])]-rank[itemStatus(state.items[b])]||a-b);
+ else if(ui.sort==="status")idx.sort((a,b)=>itemStatus(state.items[a]).localeCompare(itemStatus(state.items[b]))||a-b);
+ else idx.sort((a,b)=>a-b);
+ if(!idx.length){list.innerHTML=`<div class="empty"><svg aria-hidden="true"><use href="#i-search"/></svg><br>No checks match this view. Adjust the search or filter.<br><span lang="bn">এই ভিউতে কোনো চেক মেলেনি।</span></div>`;return;}
+ list.innerHTML=idx.map(i=>{
+   const si=secOf(i),s=SECTIONS[si],c=s.checks[i%5],it=state.items[i],st=itemStatus(it);
+   return`<div class="frow" style="--acc:${s.acc}">
+     <span class="mod">${si+1}·${i%5+1} ${esc(s.en.split(" readiness")[0])}</span>
+     <span class="txt"><span class="en">${esc(c[0])}</span><span class="bn" lang="bn">${esc(c[1])}</span>
+       ${st==="miss"?'<span class="tag miss" style="margin-left:6px">Reason required</span>':""}</span>
+     <span class="fquick">
+       <button class="ev ${it.evidenced?"on":""}" data-fev="${i}" aria-label="Toggle evidenced">✓</button>
+       <button class="na ${it.na?"on":""}" data-fna="${i}" aria-label="Toggle not applicable">N/A</button>
+     </span>
+     <button class="detail" data-detail="${i}"><svg aria-hidden="true"><use href="#i-eye"/></svg></button>
+   </div>`;}).join("");
+}
+
+function setEvidence(i,on){const it=state.items[i];snapshot();it.evidenced=on;if(on){it.na=false;it.naReason="";}update();scheduleSave();}
+function setNA(i,on){const it=state.items[i];snapshot();it.na=on;if(on){it.evidenced=false;}else it.naReason="";update();scheduleSave();
+ if(on&&ui.view==="sections"){const f=$("#nar-"+i);if(f)setTimeout(()=>f.focus(),380);}}
+function bulk(si,mode){
+ snapshot();
+ for(let k=0;k<5;k++){const it=state.items[si*5+k];
+   if(mode==="ev"){it.evidenced=true;it.na=false;it.naReason="";}
+   else{it.evidenced=false;it.na=false;it.naReason="";}}
+ update();persist();
+ toast(mode==="ev"?`Section ${si+1}: all five checks marked evidenced.`:`Section ${si+1} statuses reset.`,"ok",true);
+}
+function clearAll(fromSample){
+ snapshot();state=blank();$("#sampleBanner").classList.remove("show");
+ syncInputs();update();persist();
+ toast(fromSample?"Fresh workbench ready. Sample record removed.":"Workbench cleared.","ok",true);
+}
+function syncInputs(){
+ $("#fProject").value=state.fields.project;$("#fDate").value=state.fields.reviewDate;
+ $("#fBy").value=state.fields.preparedBy;$("#fDest").value=state.fields.destination;
+ $("#dStatus").value=state.fields.decisionStatus;$("#dEvidence").value=state.fields.evidenceReview;
+ $("#dRationale").value=state.fields.rationale;
+ SECTIONS.forEach((s,i)=>{$("#sn-"+i).value=state.sections[i].notes;});
+}
+function toast(msg,kind,withUndo){
+ const wrap=$("#toasts");
+ const t=document.createElement("div");t.className="toast "+(kind||""); t.innerHTML=`<svg aria-hidden="true"><use href="#${kind==="err"?"i-warn":kind==="ok"?"i-check":"i-info"}"/></svg><span class="t-msg">${esc(msg)}</span>`+(withUndo?'<button class="t-undo">Undo</button>':"");
+ wrap.appendChild(t);
+ const kill=()=>{t.classList.add("out");setTimeout(()=>t.remove(),320);};
+ if(withUndo)t.querySelector(".t-undo").addEventListener("click",()=>{undo();kill();});
+ setTimeout(kill,withUndo?9000:4200);
+ while(wrap.children.length>3)wrap.firstChild.remove();
+}
+let modalCb=null;
+function openModal(title,body,okLabel,inputCfg,cb){
+ $("#mTitle").textContent=title;$("#mBody").textContent=body;$("#mOk").textContent=okLabel||"Confirm";
+ const fw=$("#mFieldWrap");
+ if(inputCfg){fw.hidden=false;$("#mInputLabel").textContent=inputCfg.label;$("#mInput").value=inputCfg.value||"";$("#mInput").placeholder=inputCfg.placeholder||"";}
+ else fw.hidden=true;
+ modalCb=cb;$("#modal").classList.add("on");$("#scrim").classList.add("on");
+ lastFocus=document.activeElement;
+ setTimeout(()=>(inputCfg?$("#mInput"):$("#mOk")).focus(),80);
+}
+function closeModal(){$("#modal").classList.remove("on");if(!$("#drawer").classList.contains("on"))$("#scrim").classList.remove("on");modalCb=null;if(lastFocus)lastFocus.focus();}
+$("#mCancel").addEventListener("click",closeModal);
+$("#mOk").addEventListener("click",()=>{const v=$("#mInput").value;const cb=modalCb;closeModal();if(cb)cb(v);});
+
+function openDrawer(i){
+ drawerIdx=i;editingEntry=null;lastFocus=document.activeElement;
+ const si=secOf(i),s=SECTIONS[si],c=s.checks[i%5];
+ $("#drawer").style.setProperty("--acc",s.acc);
+ $("#drMod").textContent=`Section ${si+1} · Check ${i%5+1} — ${s.en}`;
+ $("#drTitle").textContent=c[0];$("#drBn").textContent=c[1];
+ $("#drNote").value=state.items[i].note;
+ $("#eSrc").value="";$("#eDate").value="";$("#eRef").value="";$("#eCancel").hidden=true;$("#eAddTxt").textContent="Add reference";
+ syncDrawer();renderEntries();
+ $("#drawer").classList.add("on");$("#scrim").classList.add("on");
+ setTimeout(()=>$("#drClose").focus(),120);
+}
+function syncDrawer(){
+ if(drawerIdx==null)return;
+ const it=state.items[drawerIdx];
+ const val=it.evidenced?"ev":it.na?"na":"open";
+ $$("input[name=drStatus]").forEach(r=>r.checked=r.value===val);
+ $("#drNaWrap").classList.toggle("on",it.na);
+ if($("#drNaReason").value!==it.naReason)$("#drNaReason").value=it.naReason;
+ $("#drNaReason").classList.toggle("bad",it.na&&!it.naReason.trim());
+}
+function closeDrawer(){drawerIdx=null;$("#drawer").classList.remove("on");if(!$("#modal").classList.contains("on"))$("#scrim").classList.remove("on");if(lastFocus)lastFocus.focus();}
+function renderEntries(){
+ if(drawerIdx==null)return;
+ const it=state.items[drawerIdx];
+ $("#drEntries").innerHTML=it.entries.length?it.entries.map(e=>`
+  <div class="ent" draggable="true" data-eid="${e.id}">
+    <span class="grip" title="Drag to reorder"><svg aria-hidden="true"><use href="#i-grip"/></svg></span>
+    <div class="e-body"><div class="e-src">${esc(e.source)}</div>
+    <div class="e-meta">${e.date?esc(e.date):"no date"}${e.ref?" · "+esc(e.ref):""}</div></div>
+    <div class="e-act"><button data-eedit="${e.id}" aria-label="Edit reference"><svg aria-hidden="true"><use href="#i-pen"/></svg></button>
+    <button class="del" data-edel="${e.id}" aria-label="Delete reference"><svg aria-hidden="true"><use href="#i-trash"/></svg></button></div>
+  </div>`).join(""):'<p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">No references yet. Add the source document, its date and a verification note. / এখনও কোনো সূত্র নেই।</p>';
+}
+$("#drClose").addEventListener("click",closeDrawer);
+$("#scrim").addEventListener("click",()=>{closeDrawer();closeModal();});
+$$("input[name=drStatus]").forEach(r=>r.addEventListener("change",()=>{
+ if(drawerIdx==null)return;const it=state.items[drawerIdx];snapshot();
+ if(r.value==="ev"){it.evidenced=true;it.na=false;it.naReason="";}
+ else if(r.value==="na"){it.na=true;it.evidenced=false;setTimeout(()=>$("#drNaReason").focus(),350);}
+ else{it.evidenced=false;it.na=false;it.naReason="";}
+ update();scheduleSave();
+}));
+$("#drNaReason").addEventListener("input",e=>{if(drawerIdx==null)return;state.items[drawerIdx].naReason=e.target.value;update();scheduleSave();});
+$("#drNote").addEventListener("input",e=>{if(drawerIdx==null)return;state.items[drawerIdx].note=e.target.value;update();scheduleSave();});
+$("#eAdd").addEventListener("click",()=>{
+ if(drawerIdx==null)return;
+ const src=$("#eSrc").value.trim();
+ if(!src){$("#eSrc").focus();$("#eSrc").style.borderColor="var(--danger)";setTimeout(()=>$("#eSrc").style.borderColor="",900);toast("A source / document name is required.","err");return;}
+ const it=state.items[drawerIdx];snapshot();
+ const data={source:src,date:$("#eDate").value,ref:$("#eRef").value.trim()};
+ if(editingEntry){const e=it.entries.find(x=>x.id===editingEntry);if(e)Object.assign(e,data);editingEntry=null;$("#eCancel").hidden=true;$("#eAddTxt").textContent="Add reference";toast("Reference updated.","ok");}
+ else{it.entries.push(Object.assign({id:uid()},data));toast("Evidence reference added.","ok");}
+ $("#eSrc").value="";$("#eDate").value="";$("#eRef").value="";
+ renderEntries();update();persist();
+});
+$("#eCancel").addEventListener("click",()=>{editingEntry=null;$("#eSrc").value="";$("#eDate").value="";$("#eRef").value="";$("#eCancel").hidden=true;$("#eAddTxt").textContent="Add reference";});
+$("#drEntries").addEventListener("click",e=>{
+ const ed=e.target.closest("[data-eedit]"),del=e.target.closest("[data-edel]");
+ if(drawerIdx==null)return;const it=state.items[drawerIdx];
+ if(ed){const en=it.entries.find(x=>x.id===ed.dataset.eedit);if(!en)return;editingEntry=en.id;
+   $("#eSrc").value=en.source;$("#eDate").value=en.date;$("#eRef").value=en.ref;$("#eCancel").hidden=false;$("#eAddTxt").textContent="Update reference";$("#eSrc").focus();}
+ if(del){snapshot();it.entries=it.entries.filter(x=>x.id!==del.dataset.edel);renderEntries();update();persist();toast("Reference deleted.","warn",true);}
+});
+let dragId=null;
+$("#drEntries").addEventListener("dragstart",e=>{const row=e.target.closest(".ent");if(!row)return;dragId=row.dataset.eid;row.classList.add("drag");e.dataTransfer.effectAllowed="move";});
+$("#drEntries").addEventListener("dragend",e=>{const row=e.target.closest(".ent");if(row)row.classList.remove("drag");dragId=null;});
+$("#drEntries").addEventListener("dragover",e=>{e.preventDefault();const row=e.target.closest(".ent");if(!row||row.dataset.eid===dragId||drawerIdx==null)return;
+ const it=state.items[drawerIdx];const from=it.entries.findIndex(x=>x.id===dragId),to=it.entries.findIndex(x=>x.id===row.dataset.eid);
+ if(from<0||to<0)return;const[m]=it.entries.splice(from,1);it.entries.splice(to,0,m);renderEntries();scheduleSave();});
+
+function guardExport(){
+ const c=counts();
+ if(c.miss>0){toast(`Blocked: ${c.miss} N/A item(s) still need a reason. Complete them before exporting.`,"err");
+   const first=state.items.findIndex(it=>it.na&&!it.naReason.trim());
+   if(first>=0){if(ui.view==="focus"){ui.view="sections";$("#viewSel").value="sections";document.body.classList.remove("view-focus");document.body.classList.add("view-sections");$("#sortSel").hidden=true;update();}
+     const sec=$("#sec-"+secOf(first));sec.classList.remove("closed");
+     sec.scrollIntoView({behavior:"smooth",block:"center"});
+     setTimeout(()=>{const f=$("#nar-"+first);f.focus();f.classList.add("bad");},450);}
+   return false;}
+ return true;
+}
+function csvCell(v){let s=String(v==null?"":v);if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="\'"+s;return'"'+s.replace(/"/g,'""')+'"';}
+function downloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;a.hidden=true;document.body.appendChild(a);
+ try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+}
+function downloadCSV(){
+ if(!guardExport())return;
+ const c=counts();
+ const meta=[
+  ["MUKUL Agriculture Hub — Agricultural Ecosystem Readiness Workbench"],
+  ["Project / commodity reference",state.fields.project],
+  ["Review date",state.fields.reviewDate],
+  ["Prepared by",state.fields.preparedBy],
+  ["Destination / district / market",state.fields.destination],
+  ["Decision status",$("#dStatus").selectedOptions[0].textContent],
+  ["Evidence review",$("#dEvidence").selectedOptions[0].textContent],
+  ["Progress",`${c.ev} of ${c.applicable} applicable checks evidenced · ${c.na} marked N/A · ${c.open} open · ${c.pct}%`],
+  ["Integrity at export",c.miss?c.miss+" N/A reason(s) missing":"All N/A selections carry a reason"],
+  ["Exported",new Date().toLocaleString()],
+  ["Notice","Working assessment only — not a certification, legal opinion, export approval or provider endorsement."],
+  []
+ ];
+ const header=["Module","Check","Status","N/A reason","Item notes","Section notes (applies to entire section)"];
+ const rows=state.items.map((it,i)=>{
+   const si=secOf(i),s=SECTIONS[si];
+   const itemNotes=[it.note.trim(),...it.entries.map(e=>e.source+(e.date?" ("+e.date+")":"")+(e.ref?" — "+e.ref:""))].filter(Boolean).join(" | ");
+   return[s.en+" | "+s.bn,s.checks[i%5][0],it.evidenced?"Evidence marked":it.na?"Not applicable":"Not marked",it.na?it.naReason:"",itemNotes,state.sections[si].notes];
+ });
+ const csv=[...meta,header,...rows].map(r=>r.map(csvCell).join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ downloadBlob(blob,"mukul-workbench-checklist-"+today()+".csv");
+ toast("Checklist CSV downloaded locally (UTF-8, with metadata).","ok");
+}
+function downloadBackup(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+ downloadBlob(blob,"mukul-workbench-backup-"+today()+".json");
+ toast("JSON backup downloaded — it stays on your device.","ok");
+}
+$("#btnCsv").addEventListener("click",downloadCSV);
+$("#btnBackup").addEventListener("click",downloadBackup);
+$("#btnPrint").addEventListener("click",()=>{if(!guardExport())return;
+ const old=document.title;
+ document.title="MUKUL Workbench — "+(state.fields.project||"Untitled")+" — "+(state.fields.reviewDate||today());
+ window.print();setTimeout(()=>document.title=old,800);});
+$("#btnRestore").addEventListener("click",()=>$("#fileIn").click());
+$("#fileIn").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>262144){toast("Backup exceeds the 256 KiB limit.","err");e.target.value="";return;}
+ const r=new FileReader();
+ r.onload=()=>{try{const migrated=migrate(JSON.parse(r.result));snapshot();const previous=state;state=migrated;syncInputs();update();if(persist()){$("#sampleBanner").classList.remove("show");toast("Backup restored into this browser.","ok",true);}else{state=previous;syncInputs();update();throw new Error("Browser storage is unavailable; existing data was retained.");}}
+   catch(err){toast("Could not restore: "+err.message,"err");}};
+ r.readAsText(f);e.target.value="";
+});
+$("#btnClear").addEventListener("click",()=>openModal("Clear this workbench?","All local entries, notes, reasons and references will be removed from this browser. You can undo immediately afterwards, or restore a JSON backup later.","Clear workbench",null,()=>clearAll(false)));
+
+let closedBeforePrint=[];
+function beforePrint(){closedBeforePrint=$$(".section.closed").map(s=>s.dataset.si);closedBeforePrint.forEach(si=>$("#sec-"+si).classList.remove("closed"));}
+function afterPrint(){closedBeforePrint.forEach(si=>$("#sec-"+si).classList.add("closed"));closedBeforePrint=[];}
+window.addEventListener("beforeprint",beforePrint);
+window.addEventListener("afterprint",afterPrint);
+if(window.matchMedia){const mq=window.matchMedia("print");if(mq.addEventListener)mq.addEventListener("change",e=>e.matches?beforePrint():afterPrint());}
+
+$("#q").addEventListener("input",e=>{ui.query=e.target.value;update();});
+$("#fchips").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;ui.filter=b.dataset.filter;update();});
+$("#viewSel").addEventListener("change",e=>{ui.view=e.target.value;
+ document.body.classList.toggle("view-focus",ui.view==="focus");
+ document.body.classList.toggle("view-sections",ui.view==="sections");
+ $("#sortSel").hidden=ui.view!=="focus";update();});
+$("#sortSel").addEventListener("change",e=>{ui.sort=e.target.value;update();});
+$("#langSel").addEventListener("change",e=>{ui.lang=e.target.value;document.body.classList.remove("lang-both","lang-en","lang-bn");document.body.classList.add("lang-"+ui.lang);});
+$("#densSel").addEventListener("change",e=>{ui.density=e.target.value;document.body.classList.toggle("density-compact",ui.density==="compact");document.body.classList.toggle("density-comfort",ui.density!=="compact");});
+function renderViewsSel(){$("#viewsSel").innerHTML='<option value="">Saved views…</option>'+savedViews.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join("");}
+$("#viewsSel").addEventListener("change",e=>{
+ const v=savedViews[+e.target.value];if(!v)return;
+ ui.filter=v.filter;ui.query=v.query||"";ui.view=v.view;ui.sort=v.sort||"priority";
+ $("#q").value=ui.query;$("#viewSel").value=ui.view;$("#sortSel").value=ui.sort;$("#sortSel").hidden=ui.view!=="focus";
+ document.body.classList.toggle("view-focus",ui.view==="focus");document.body.classList.toggle("view-sections",ui.view==="sections");
+ update();toast("View applied: "+v.name,"ok");e.target.value="";
+});
+$("#saveView").addEventListener("click",()=>openModal("Save current view","Name this combination of search, filter, view mode and sort so you can return to it in one click.","Save view",{label:"View name",placeholder:"e.g. Export gaps — focus list"},name=>{
+ name=(name||"").trim();if(!name){toast("A view name is required.","err");return;}if(savedViews.length>=20){toast("Maximum 20 saved views. Delete one before adding another.","warn");return;}
+ savedViews.push({name,filter:ui.filter,query:ui.query,view:ui.view,sort:ui.sort});renderViewsSel();persist();toast("View saved: "+name,"ok");
+}));
+$("#delView").addEventListener("click",()=>{
+ const sel=$("#viewsSel");const i=+sel.value;
+ if(sel.value===""||!savedViews[i]){toast("Choose a saved view from the dropdown first.","warn");return;}
+ const name=savedViews[i].name;savedViews.splice(i,1);renderViewsSel();persist();toast("View deleted: "+name,"warn");
+});
+$("#sections").addEventListener("change",e=>{
+ const ev=e.target.closest("[data-ev]"),na=e.target.closest("[data-na]");
+ if(ev)setEvidence(+ev.dataset.ev,ev.checked);
+ if(na)setNA(+na.dataset.na,na.checked);
+});
+$("#sections").addEventListener("input",e=>{
+ const nar=e.target.closest("[data-nar]"),sn=e.target.closest("[data-sn]");
+ if(nar){state.items[+nar.dataset.nar].naReason=nar.value;update();scheduleSave();}
+ if(sn){state.sections[+sn.dataset.sn].notes=sn.value;update();scheduleSave();}
+});
+$("#sections").addEventListener("click",e=>{
+ const col=e.target.closest("[data-collapse]"),det=e.target.closest("[data-detail]"),bulkB=e.target.closest("[data-bulk]");
+ if(col){const si=col.dataset.collapse,sec=$("#sec-"+si);const closed=sec.classList.toggle("closed");
+   col.setAttribute("aria-expanded",String(!closed));
+   col.querySelector(".c-txt").innerHTML=closed?'<span class="en">Expand section</span><span class="bn" lang="bn">অংশ খুলুন</span>':'<span class="en">Collapse section</span><span class="bn" lang="bn">অংশ বন্ধ করুন</span>';}
+ if(det)openDrawer(+det.dataset.detail);
+ if(bulkB)bulk(+bulkB.dataset.si,bulkB.dataset.bulk);
+});
+$("#focusList").addEventListener("click",e=>{
+ const fev=e.target.closest("[data-fev]"),fna=e.target.closest("[data-fna]"),det=e.target.closest("[data-detail]");
+ if(fev){const i=+fev.dataset.fev;setEvidence(i,!state.items[i].evidenced);}
+ if(fna){const i=+fna.dataset.fna;setNA(i,!state.items[i].na);if(state.items[i].na)openDrawer(i);}
+ if(det)openDrawer(+det.dataset.detail);
+});
+$("#pChips").addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b)$("#sec-"+b.dataset.goto).scrollIntoView({behavior:"smooth"});});
+$("#integrityBanner").addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;const i=+j.dataset.jump;
+ $("#sec-"+secOf(i)).classList.remove("closed");$("#item-"+i).scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("#nar-"+i).focus(),450);});
+[["fProject","project"],["fDate","reviewDate"],["fBy","preparedBy"],["fDest","destination"],["dRationale","rationale"]].forEach(([id,key])=>{
+ $("#"+id).addEventListener("input",e=>{state.fields[key]=e.target.value;update();scheduleSave();});
+});
+$("#dStatus").addEventListener("change",e=>{
+ const next=e.target.value,c=counts();
+ if(next==="ready"&&(c.open>0||c.miss>0||!state.fields.rationale.trim())){
+   e.target.value=state.fields.decisionStatus;
+   toast("Ready not accepted: resolve all applicable checks, justify N/A selections and complete the rationale first.","err");return;
+ }
+ state.fields.decisionStatus=next;update();scheduleSave();
+});
+$("#dEvidence").addEventListener("change",e=>{state.fields.evidenceReview=e.target.value;update();scheduleSave();});
+$("#startFresh").addEventListener("click",()=>clearAll(true));
+$("#dismissSample").addEventListener("click",()=>$("#sampleBanner").classList.remove("show"));
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){if($("#modal").classList.contains("on"))closeModal();else if($("#drawer").classList.contains("on"))closeDrawer();}
+});
+function spy(){
+ const ids=SECTIONS.map((_,i)=>"sec-"+i).concat(["decision"]);
+ let cur=null;
+ ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<160)cur=id;});
+ $$("#chips a").forEach(a=>{
+   const target=a.dataset.chip==="d"?"decision":"sec-"+a.dataset.chip;
+   a.classList.toggle("on",target===cur);
+ });
+}
+window.addEventListener("scroll",spy,{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}}),{threshold:.08});
+buildSections();
+try{
+ const stored=localStorage.getItem(KEY);
+ if(stored){state=migrate(JSON.parse(stored));toast("Previous workbench entries restored from this browser. / আগের তথ্য ফিরিয়ে আনা হয়েছে।","ok");}
+ else{state=blank();}
+ const sv=localStorage.getItem(VIEWS_KEY);if(sv){const p=JSON.parse(sv);if(Array.isArray(p)&&p.length<=20)savedViews=p.filter(v=>v&&typeof v.name==="string"&&["all","open","ev","na","missing"].includes(v.filter)&&["sections","focus"].includes(v.view)&&["priority","section","status"].includes(v.sort)&&typeof (v.query||"")==="string").slice(0,20);}
+}catch(e){state=blank();toast("Saved browser data could not be read. Existing backup may be needed; a blank workbench was opened.","err");}
+syncInputs();renderViewsSel();update();
+$$(".reveal").forEach(el=>io.observe(el));
+spy();
+if(state.updatedAt){$("#saveState").textContent="Last saved locally: "+new Date(state.updatedAt).toLocaleString();$("#navSaveTxt").textContent="Saved "+new Date(state.updatedAt).toLocaleTimeString();}
+else persist();
+</script>
+</body>
+</html>
