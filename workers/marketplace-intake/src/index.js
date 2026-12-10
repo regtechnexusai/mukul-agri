@@ -1,6 +1,6 @@
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const PHONE_RE = /^(?:\\+?88)?01[3-9][0-9]{8}$/;
+const PHONE_RE = /^(?:[+]?88)?01[3-9][0-9]{8}$/;
 const MAX_BODY_BYTES = 12 * 1024;
 
 function json(body, status, origin) {
@@ -16,12 +16,14 @@ function json(body, status, origin) {
 }
 function clean(value, max) {
   if (typeof value !== "string") return "";
-  return value.replace(/[\\u0000-\\u001f\\u007f]/g, " ").trim().slice(0, max);
+  const safe = Array.from(value).filter(ch => {
+    const code = ch.charCodeAt(0);
+    return code > 31 && code !== 127;
+  }).join("");
+  return safe.trim().slice(0, max);
 }
-function validPhone(value) { return PHONE_RE.test(value); }
 async function digest(value) {
-  const bytes = new TextEncoder().encode(value);
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 function fail(message, status = 400) { return { ok: false, message, status }; }
@@ -31,7 +33,7 @@ function validate(input) {
   const kind = input.kind;
   if (kind !== "buyer" && kind !== "seller") return fail("Kind must be buyer or seller.");
   const name = clean(input.name, 80);
-  const mobile = clean(input.mobile, 20).replace(/[\\s()-]/g, "");
+  const mobile = clean(input.mobile, 20).replace(/[ ()-]/g, "");
   const product = clean(input.product, 100);
   const district = clean(input.district, 60);
   const quantity = Number(input.quantity);
@@ -42,14 +44,17 @@ function validate(input) {
   const availability = clean(input.availability, 60);
   const requiredBy = clean(input.requiredBy, 10);
 
-  if (!name || !validPhone(mobile) || !product || !district || !unit ||
+  if (!name || !PHONE_RE.test(mobile) || !product || !district || !unit ||
       !Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000) {
     return fail("Please provide valid name, Bangladesh mobile number, product, quantity, unit and district.");
   }
   if (kind === "seller" && (!Number.isFinite(price) || price <= 0 || price > 1000000000 || !details)) {
     return fail("Seller submissions require a valid asking price and product details.");
   }
-  if (requiredBy && !/^\\d{4}-\\d{2}-\\d{2}$/.test(requiredBy)) return fail("Required-by date must use YYYY-MM-DD.");
+  if (requiredBy && !(requiredBy.length === 10 && requiredBy[4] === "-" && requiredBy[7] === "-" &&
+      [...requiredBy.slice(0, 4), ...requiredBy.slice(5, 7), ...requiredBy.slice(8)].every(ch => ch >= "0" && ch <= "9"))) {
+    return fail("Required-by date must use YYYY-MM-DD.");
+  }
   return { ok: true, value: { kind, name, mobile, product, district, quantity, unit, priceBdt: price, category, details, availability, requiredBy } };
 }
 
@@ -68,10 +73,11 @@ export default {
       }});
     }
     if (origin && !allowed.includes(origin)) return json({ ok: false, error: "Origin not allowed." }, 403);
-    if (new URL(request.url).pathname === "/health" && request.method === "GET") {
+    const url = new URL(request.url);
+    if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "marketplace-intake", mode: "intake-only" }, 200, origin || undefined);
     }
-    if (new URL(request.url).pathname !== "/v1/marketplace/intakes" || request.method !== "POST") {
+    if (url.pathname !== "/v1/marketplace/intakes" || request.method !== "POST") {
       return json({ ok: false, error: "Not found." }, 404, origin || undefined);
     }
     if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
@@ -108,13 +114,13 @@ export default {
     const expires = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
     try {
       await env.DB.batch([
-        env.DB.prepare(`INSERT INTO marketplace_intakes
+        env.DB.prepare(\`INSERT INTO marketplace_intakes
           (reference_id, idempotency_hash, kind, name, mobile, product, category, quantity, unit, price_bdt, district, availability, details, required_by, status, contact_verified, created_at, expires_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_contact_verification', 0, ?, ?)`)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_contact_verification', 0, ?, ?)\`)
           .bind(reference, idemHash, item.kind, item.name, item.mobile, item.product, item.category, item.quantity, item.unit, item.priceBdt, item.district, item.availability, item.details, item.requiredBy, now, expires),
         env.DB.prepare("INSERT INTO marketplace_audit (reference_id, event_type, created_at) VALUES (?, 'intake_received', ?)").bind(reference, now)
       ]);
-    } catch (error) {
+    } catch {
       const duplicate = await env.DB.prepare("SELECT reference_id FROM marketplace_intakes WHERE idempotency_hash = ?").bind(idemHash).first();
       if (duplicate) return json({ ok: true, reference: duplicate.reference_id, status: "pending_contact_verification", duplicate: true }, 200, origin || undefined);
       return json({ ok: false, error: "The request could not be accepted. Please retry with the same idempotency key." }, 503, origin || undefined);
