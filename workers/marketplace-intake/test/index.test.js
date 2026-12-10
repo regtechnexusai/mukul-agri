@@ -17,7 +17,7 @@ test("accepts valid buyer intake", () => {
 test("accepts Bangladesh mobile in +880 format and normalizes spaces", () => {
   const result = validate({ ...buyer, mobile: "+880 1712345678" });
   assert.equal(result.ok, true);
-  assert.equal(result.value.mobile, "+880 1712345678".replace(/[ ()-]/g, ""));
+  assert.equal(result.value.mobile, "01712345678");
 });
 
 test("rejects invalid mobile number", () => {
