@@ -436,6 +436,12 @@ const voiceRoutes = [
     const response = await page.goto(base + '/ecosystem/workbench-v3-preview.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Workbench v3 preview should load');
     assert.match(await page.title(), /Workbench v3 Preview/i);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.locator('#toolbar').evaluate(el => getComputedStyle(el).position), 'static',
+      'Mobile toolbar must remain in document flow and must not cover checklist content');
+    assert.equal(await page.locator('#toolbar').evaluate(el => getComputedStyle(el).display), 'grid',
+      'Mobile toolbar should use a compact two-column control layout');
+    await page.setViewportSize({ width: 1365, height: 900 });
     await page.waitForFunction(() => {
       const line = document.querySelector('#pLine');
       return line && line.textContent.trim().length > 0;

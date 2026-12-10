@@ -159,6 +159,17 @@ h1 .bn{display:block;font-size:.62em;font-weight:600;color:var(--leaf2);margin-t
 .tbtn.ghost:hover{background:var(--ok-soft)}
 .tbtn svg{width:14px;height:14px}
 .shown{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:auto;white-space:nowrap}
+/* Mobile: keep the full filter panel in document flow so it never covers checklist content. */
+@media(max-width:640px){
+ .toolbar{position:static;top:auto;z-index:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:18px 0 16px;padding:12px;background:var(--paper);backdrop-filter:none}
+ .toolbar .search,.toolbar .fchips,.toolbar .shown{grid-column:1/-1;min-width:0;width:100%}
+ .toolbar .search input{width:100%;min-width:0}
+ .toolbar .fchips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 0 6px;scrollbar-width:thin}
+ .toolbar .fchips button{flex:none;white-space:nowrap}
+ .toolbar .tsel{width:100%;min-width:0}
+ .toolbar .tbtn{justify-content:center;min-width:0}
+ .toolbar .shown{text-align:right;margin:0}
+}
 .section{margin-bottom:20px;border-top:4px solid var(--acc);overflow:hidden}
 .section.hide{display:none}
 .sec-head{display:flex;align-items:flex-start;gap:14px;padding:18px 20px;flex-wrap:wrap}
