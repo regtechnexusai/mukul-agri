@@ -51,6 +51,31 @@ test("health reports missing staging bindings without exposing secret values", a
   assert.equal(JSON.stringify(body).includes("test-only-secret"), false);
 });
 
+test("health does not grant CORS access to an unapproved origin", async () => {
+  const env = {
+    ALLOWED_ORIGINS: "https://mukul-agri-staging.pages.dev",
+    DB: {}, RATE_LIMIT: {}, RATE_LIMIT_SALT: "test-only-secret"
+  };
+  const response = await worker.fetch(new Request("https://staging.invalid/health", {
+    headers: { Origin: "https://evil.invalid" }
+  }), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), null);
+});
+
+test("health grants CORS only to an approved origin", async () => {
+  const origin = "https://mukul-agri-staging.pages.dev";
+  const env = {
+    ALLOWED_ORIGINS: origin,
+    DB: {}, RATE_LIMIT: {}, RATE_LIMIT_SALT: "test-only-secret"
+  };
+  const response = await worker.fetch(new Request("https://staging.invalid/health", {
+    headers: { Origin: origin }
+  }), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), origin);
+});
+
 test("health confirms configured bindings without returning secret values", async () => {
   const env = {
     ALLOWED_ORIGINS: "https://mukul-agri-staging.pages.dev",
