@@ -51,7 +51,7 @@ jobs:
           test -s _site/ecosystem/workbench.html
           grep -Fq 'checks evidenced' _site/ecosystem/workbench.html
           grep -Fq 'No submission endpoint' _site/ecosystem/workbench.html
-          ! grep -Eq 'fetch[[:space:]]*\\\\(|XMLHttpRequest|localStorage|sessionStorage' _site/ecosystem/workbench.html
+          ! grep -Eq 'fetch[[:space:]]*[(]|XMLHttpRequest|localStorage|sessionStorage' _site/ecosystem/workbench.html
           touch _site/.nojekyll
           test -s _site/institutional-finance/index.html
           test "$(cat _site/CNAME)" = "mukulagri.com"
@@ -60,6 +60,7 @@ jobs:
         run: |
           set -eu
           python3 scripts/normalize-site-shell.py _site
+          mkdir -p _site/assets/js
           cp assets/js/google-translate.js _site/assets/js/google-translate.js
           cp mukul-site-shell.js _site/mukul-site-shell.js
           test -s _site/mukul-site-shell.js
