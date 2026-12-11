@@ -1,88 +1,51 @@
-# MUKUL Marketplace Intake API — staging foundation
+# MUKUL Marketplace — content-moderated listings
 
-This is an isolated Cloudflare Worker + D1 foundation. The public marketplace page remains a browser-only preview until the staging controls below are configured and tested.
+This Worker extends the existing isolated staging intake service into a public agricultural listing API with a content-only administrator review gate. The legacy intake tables and records remain untouched.
 
-## Scope
+## Operating model
 
-- Accept buyer purchase-interest and seller product-intake requests.
-- Validate fields server-side, including Bangladesh mobile numbers; international +880/880 formats are normalized to local 01XXXXXXXXX format.
-- Require a UUID `Idempotency-Key` to reduce accidental duplicate submissions.
-- Apply Cloudflare Rate Limiting using a salted hash of the connecting IP; raw IP addresses are not stored.
-- Restrict browser origins through `ALLOWED_ORIGINS`.
-- Store submissions as `pending_contact_verification`; return a reference only.
-- Keep audit events free of names, phone numbers and submitted content.
-- Set a 90-day expiry timestamp for intake records.
-
-## Explicit exclusions
-
-No OTP/SMS verification, admin dashboard, public listing, search, seller/buyer directory, counterparty messaging, payment, file/photo upload, automatic publication, or production deployment. The API does not verify a person or business. Do not describe a record as verified or a listing as published.
-
-## Staging configuration
-
-`wrangler.toml` defines only the named `staging` environment for the actual database and rate-limit bindings. The default environment has no database binding. The staging D1 database ID in this file is the ID supplied by the project owner for `mukul-marketplace-intake-staging`.
-
-Cloudflare Workers Builds settings for the dedicated Worker project:
-
-- Repository: `regtechnexusai/mukul-agri`
-- Root directory: `workers/marketplace-intake`
-- Deploy command: `npx wrangler deploy --env staging`
-- Preview command: `npx wrangler preview --env staging`
-- Keep Preview Builds disabled until a separate preview database/binding strategy has been configured and verified.
-
-The pinned Wrangler version is `4.135.0`, which supports the Workers Builds Preview command.
-
-### Required runtime secret
-
-Set `RATE_LIMIT_SALT` as a **Worker runtime secret** in the Cloudflare dashboard for `marketplace-intake-staging`. Use a high-entropy random value. Do not put the secret in GitHub, Wrangler vars, build variables, screenshots, or chat. The selected Workers Builds API token is for deployment authorization; it is not the runtime salt.
-
-### Runtime bindings
-
-- `DB`: the dedicated staging D1 database `mukul-marketplace-intake-staging`.
-- `RATE_LIMIT`: dedicated staging rate-limit namespace; configured initially to 5 requests per 60 seconds per hashed key. Cloudflare rate limits are approximate and applied per Cloudflare location.
-- `ALLOWED_ORIGINS`: exact staging origin `https://mukul-agri-staging.pages.dev`; no wildcard.
-
-Do not reuse production databases, bindings, secrets or routes. The Worker is configured for `workers.dev`; no custom domain or production route is declared.
-
-## Migration
-
-After reviewing the PR and confirming the D1 database ID in Cloudflare, apply the schema once:
-
-```sh
-npm run db:migrate:staging
-```
-
-This targets the named staging database remotely. It is a separate operation from Worker deployment. Verify the migration status and confirm the two tables and indexes exist before testing submissions.
+- Anyone may submit a product listing without an account, OTP, seller registration, subscription or payment.
+- Every new listing is stored as `pending_review`; it is never visible in the public listing API before approval.
+- An administrator reviews only the submitted title, description, product details, image URL and listing content. Approve publishes it; reject prevents publication.
+- The seller's Bangladesh mobile/WhatsApp number is public only after approval and only after the seller ticks explicit public-contact consent.
+- Buyers contact sellers directly. MUKUL does not collect payments, arrange delivery, guarantee product quality or verify seller identity/business documents.
+- Automated request validation, body-size limits, CORS allowlisting and rate limiting are technical abuse controls, not seller approval requirements.
 
 ## Routes
 
-- `GET /health`: service/configuration health only.
-- `POST /v1/marketplace/intakes`: accepts JSON with `kind` (`buyer` or `seller`), `name`, `mobile`, `product`, `quantity`, `unit`, `district`; seller submissions additionally require `priceBdt` and `details`. Optional fields: `category`, `availability`, `requiredBy`.
-- `OPTIONS`: CORS preflight for allowlisted origins.
+- `GET /health`: reports whether D1, rate limiting, salt and admin token are configured.
+- `GET /v1/marketplace/listings`: returns only published listings. Supports `q`, `category` and `district` query filters.
+- `POST /v1/marketplace/listings`: anonymous public submission; returns a reference and `pending_review`.
+- `GET /v1/marketplace/admin/pending`: protected pending review queue.
+- `POST /v1/marketplace/admin/listings/{reference}/approve`: protected approval and publication.
+- `POST /v1/marketplace/admin/listings/{reference}/reject`: protected rejection.
+- `OPTIONS`: CORS preflight.
 
-Example request headers:
+## Required Cloudflare staging configuration
 
-```
-Content-Type: application/json
-Idempotency-Key: 4f8c7d6e-3f21-4c6e-8c8d-123456789abc
-```
+Existing staging D1 and rate-limit bindings remain in `wrangler.toml`. The new migration `0002_marketplace_listings.sql` creates separate listing and listing-audit tables and does not alter the legacy intake schema.
 
-## Staging acceptance gates
+1. Set a high-entropy administrator token as a Worker runtime secret for `marketplace-intake-staging`: `npx wrangler secret put ADMIN_TOKEN --env staging`. Use at least 32 random characters. Do not commit it or paste it into source files.
+2. Confirm `RATE_LIMIT_SALT` is already configured as a runtime secret.
+3. Apply the new migration to the existing staging D1 database: `npx wrangler d1 migrations apply mukul-marketplace-intake-staging --remote --env staging`.
+4. Deploy the staging Worker: `npx wrangler deploy --env staging`.
+5. Verify `GET /health` returns 200 and all four configuration checks are true.
+6. Keep the exact staging Pages origin in `ALLOWED_ORIGINS`. Do not add production origin or production resources until production configuration is separately prepared and approved.
 
-1. Confirm the dedicated staging D1 database ID and apply the migration.
-2. Confirm the Worker runtime secret is set; never expose its value.
-3. Deploy only the `staging` environment to its `workers.dev` hostname.
-4. Test valid buyer and seller payloads; reject invalid mobile, missing seller price/details, oversized body, malformed JSON, invalid origin and missing idempotency key.
-5. Verify duplicate idempotency key returns the same reference and creates one intake.
-6. Verify rate limiting and that raw IP/name/mobile do not appear in Worker logs.
-7. Verify CORS rejects unapproved origins and no wildcard origin is emitted.
-8. Verify records are not publicly queryable and no listing or messaging is possible.
-9. Implement and test the expiry/deletion job before accepting real personal data.
-10. Obtain separate approval before connecting the public page, enabling SMS/OTP, or deploying any production service.
+The staging Worker must not be connected to a production database. GitHub Pages deployment does not deploy the Worker or apply D1 migrations.
 
-## Privacy and governance
+## Admin console
 
-Names and mobile numbers are personal data. Before real-user staging or production use, publish a clear privacy notice covering purpose, lawful basis, access, retention, withdrawal and contact details; restrict D1 access; document incident handling; and confirm applicable Bangladesh legal and telecom requirements. The 90-day timestamp is a proposed operational default, not a claim of statutory retention compliance.
+The restricted review console is `/ecosystem/marketplace-admin.html`. It sends the administrator token as a Bearer credential over HTTPS and keeps it only in the current page memory. The page is marked noindex/nofollow. The API enforces authorization server-side; hiding the page URL is not treated as security.
 
-## Local checks
+## Image handling
 
-The worker exports `validate` for deterministic unit tests. Run `npm test` in this directory. This source tree intentionally does not configure a production binding or production deployment.
+The current submission accepts an optional HTTPS image URL and validates the URL scheme. It does not upload image files or proxy remote images. Before accepting user-uploaded files, configure a dedicated R2 bucket, enforce MIME/size limits, scan or moderate files, and serve images from a controlled origin.
+
+## Tests
+
+Run `npm test` from this directory. Tests cover validation, public-contact consent, HTTPS image URLs, published-only public queries, and admin access denial.
+
+## Production readiness boundary
+
+This branch is a code implementation for staging review. It is not production-active until the staging migration, runtime secrets, Worker deployment and end-to-end tests are completed. Production requires its own Worker environment, D1 database, rate-limit namespace, secrets and exact CORS allowlist. Do not reuse staging identifiers or credentials.
