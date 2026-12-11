@@ -13,6 +13,9 @@ crons = ["0 * * * *"]
 [env.staging]
 name = "marketplace-intake-staging"
 
+[env.staging.triggers]
+crons = ["0 * * * *"]
+
 [env.staging.vars]
 ALLOWED_ORIGINS = "https://mukul-agri-staging.pages.dev"
 
@@ -35,6 +38,9 @@ namespace_id = "7122026121101"
 
 [env.production]
 name = "marketplace-intake-production"
+
+[env.production.triggers]
+crons = ["0 * * * *"]
 
 [env.production.vars]
 ALLOWED_ORIGINS = "https://mukulagri.com"
