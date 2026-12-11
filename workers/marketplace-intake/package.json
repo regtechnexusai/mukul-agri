@@ -6,7 +6,10 @@
     "test": "node --test",
     "deploy:staging": "wrangler deploy --env staging",
     "preview:staging": "wrangler preview --env staging",
-    "db:migrate:staging": "wrangler d1 migrations apply mukul-marketplace-intake-staging --remote --env staging"
+    "db:migrate:staging": "wrangler d1 migrations apply mukul-marketplace-intake-staging --remote --env staging",
+    "deploy:production": "wrangler deploy --env production",
+    "preview:production": "wrangler preview --env production",
+    "db:migrate:production": "wrangler d1 migrations apply mukul-marketplace-intake-production --remote --env production"
   },
   "engines": {
     "node": ">=22"
