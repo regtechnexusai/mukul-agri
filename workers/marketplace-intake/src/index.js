@@ -1,5 +1,5 @@
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
-const PHONE_RE = /^(?:\\+?88)?01[3-9][0-9]{8}$/;
+const PHONE_RE = /^(?:\+?88)?01[3-9][0-9]{8}$/;
 const MAX_BODY_BYTES = 16 * 1024;
 const CATEGORIES = new Set(["grains","fresh","inputs","machinery","services","livestock","other"]);
 function json(body,status,origin,allowed=[]){
@@ -30,7 +30,7 @@ async function rateLimit(request,env){
  const key=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
  const r=await env.RATE_LIMIT.limit({key});return r.success;
 }
-function admin(request,env){const expected=env.ADMIN_TOKEN||"";const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");return expected.length>=32 && supplied.length===expected.length && supplied===expected;}
+function admin(request,env){const expected=env.ADMIN_TOKEN||"";const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");return expected.length>=32 && supplied.length===expected.length && supplied===expected;}
 export default {async fetch(request,env){
  const origin=request.headers.get("Origin")||"",allowed=(env.ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);
  const url=new URL(request.url),path=url.pathname,method=request.method;
@@ -63,7 +63,7 @@ export default {async fetch(request,env){
   const rows=await env.DB.prepare("SELECT reference_id,title,description,seller_name,mobile,product,category,district,upazila,quantity,unit,price_bdt,image_url,created_at FROM marketplace_listings WHERE status='pending_review' ORDER BY created_at ASC LIMIT 100").all();
   return json({ok:true,listings:rows.results||[]},200,origin,allowed);
  }
- const action=path.match(/^\\/v1\\/marketplace\\/admin\\/listings\\/(MK-[A-Z0-9]{12})\\/(approve|reject)$/);
+ const action=path.match(/^\/v1\/marketplace\/admin\/listings\/(MK-[A-Z0-9]{12})\/(approve|reject)$/);
  if(action&&method==="POST"){
   if(!admin(request,env))return json({ok:false,error:"Unauthorized."},401,origin,allowed);
   const ref=action[1],decision=action[2],status=decision==="approve"?"published":"rejected",event=decision==="approve"?"listing_approved":"listing_rejected",now=new Date().toISOString();
