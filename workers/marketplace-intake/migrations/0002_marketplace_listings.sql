@@ -20,11 +20,11 @@ CREATE TABLE IF NOT EXISTS marketplace_listings (
 );
 CREATE INDEX IF NOT EXISTS idx_marketplace_listings_public ON marketplace_listings(status,created_at);
 CREATE INDEX IF NOT EXISTS idx_marketplace_listings_category ON marketplace_listings(category,district,status);
-CREATE TABLE IF NOT EXISTS marketplace_audit (
+CREATE TABLE IF NOT EXISTS marketplace_listing_audit (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  reference_id TEXT NOT NULL,
  event_type TEXT NOT NULL CHECK(event_type IN ('listing_submitted','listing_approved','listing_rejected','listing_withdrawn')),
  created_at TEXT NOT NULL,
  FOREIGN KEY(reference_id) REFERENCES marketplace_listings(reference_id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_marketplace_audit_ref ON marketplace_audit(reference_id,created_at);
+CREATE INDEX IF NOT EXISTS idx_marketplace_listing_audit_ref ON marketplace_listing_audit(reference_id,created_at);
