@@ -64,7 +64,26 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(v => v.trim()).filter(Boolean);
-    if (!allowed.length || !env.DB || !env.RATE_LIMIT || !env.RATE_LIMIT_SALT) {
+    const configuration = {
+      allowedOrigins: allowed.length > 0,
+      databaseBinding: Boolean(env.DB),
+      rateLimitBinding: Boolean(env.RATE_LIMIT),
+      rateLimitSalt: typeof env.RATE_LIMIT_SALT === "string" && env.RATE_LIMIT_SALT.length > 0
+    };
+    const missing = Object.entries(configuration).filter(([, present]) => !present).map(([name]) => name);
+    const configured = missing.length === 0;
+    const url = new URL(request.url);
+    // Staging-safe diagnostic: reports binding presence only; never returns secret values.
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json({
+        ok: configured,
+        service: "marketplace-intake",
+        mode: "intake-only",
+        configuration,
+        missing
+      }, configured ? 200 : 503, origin || undefined);
+    }
+    if (!configured) {
       return json({ ok: false, error: "Marketplace intake service is not configured." }, 503);
     }
     if (request.method === "OPTIONS") {
@@ -75,10 +94,6 @@ export default {
       }});
     }
     if (origin && !allowed.includes(origin)) return json({ ok: false, error: "Origin not allowed." }, 403);
-    const url = new URL(request.url);
-    if (url.pathname === "/health" && request.method === "GET") {
-      return json({ ok: true, service: "marketplace-intake", mode: "intake-only" }, 200, origin || undefined);
-    }
     if (url.pathname !== "/v1/marketplace/intakes" || request.method !== "POST") {
       return json({ ok: false, error: "Not found." }, 404, origin || undefined);
     }
