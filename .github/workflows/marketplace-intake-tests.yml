@@ -31,5 +31,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Validate staging Worker configuration without deploying
         run: npx wrangler deploy --dry-run --env staging
+      - name: Validate production Worker configuration without deploying
+        run: npx wrangler deploy --dry-run --env production
       - name: Run intake validation and safety tests
         run: npm test
