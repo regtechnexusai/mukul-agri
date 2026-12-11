@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker,{validate} from "../src/index.js";
+import worker,{validate,sendAdminNotification} from "../src/index.js";
 const valid={title:"Fresh Boro paddy",description:"Freshly harvested paddy available in good condition.",sellerName:"Test Farmer",mobile:"01712345678",product:"Paddy",category:"grains",district:"Bogura",upazila:"Shibganj",quantity:100,unit:"maund",priceBdt:1250,imageUrl:"",contactConsent:true};
 test("accepts a complete listing and normalizes Bangladesh international mobile format",()=>{const r=validate({...valid,mobile:"+880 1712345678"});assert.equal(r.ok,true);assert.equal(r.value.mobile,"01712345678");});
 test("rejects missing public-contact consent",()=>{assert.equal(validate({...valid,contactConsent:false}).ok,false);});
@@ -21,4 +21,23 @@ test("expires published listings after seven days, clears image reference and wr
  assert.match(calls[0],/COALESCE\(published_at,reviewed_at,created_at\)<=\?/);
  assert.match(calls[1],/status='withdrawn',image_url=''/);
  assert.match(calls[2],/listing_withdrawn/);
+});
+
+test("admin email notification includes review URL but never an administrator token",async()=>{
+ const original=globalThis.fetch;let sent=null;
+ globalThis.fetch=async(url,options)=>{sent={url,options,body:JSON.parse(options.body)};return new Response(JSON.stringify({id:"email_test"}),{status:200,headers:{"content-type":"application/json"}});};
+ try{
+  const result=await sendAdminNotification({RESEND_API_KEY:"provider-secret",ADMIN_NOTIFICATION_EMAIL:"admin@example.com",RESEND_FROM_EMAIL:"MUKUL <notify@example.com>",ADMIN_TOKEN:"x".repeat(48)},{title:"Fresh Boro paddy",reference:"MK-123456789ABC",product:"Paddy",district:"Bogura"});
+  assert.equal(result.sent,true);
+  assert.equal(sent.url,"https://api.resend.com/emails");
+  assert.equal(sent.body.to,"admin@example.com");
+  assert.match(sent.body.html,/marketplace-admin\.html/);
+  assert.match(sent.body.text,/MK-123456789ABC/);
+  assert.doesNotMatch(sent.body.text,/x{32,}/);
+  assert.doesNotMatch(sent.body.html,/x{32,}/);
+ }finally{globalThis.fetch=original;}
+});
+test("admin email notification safely reports missing configuration",async()=>{
+ const result=await sendAdminNotification({}, {title:"Test",reference:"MK-123456789ABC",product:"Paddy",district:"Bogura"});
+ assert.deepEqual(result,{sent:false,reason:"not_configured"});
 });
