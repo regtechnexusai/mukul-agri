@@ -1,218 +1,30 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MUKUL Agri Market | Agricultural Products & Supplier Discovery</title>
-<meta name="description" content="Explore the MUKUL Agri Market, discover agricultural product categories and learn how buyers and sellers will join the marketplace.">
-<link rel="canonical" href="https://mukulagri.com/ecosystem/marketplace.html">
-<meta name="robots" content="index,follow"><meta name="theme-color" content="#174c35">
-<link rel="icon" href="/mukul-logo.svg"><link rel="stylesheet" href="/shared-shell.css?v=20261207">
-<style>
-:root{--g:#174c35;--g2:#246b49;--ink:#172820;--muted:#64746b;--line:#dce6df;--soft:#f4f8f2;--cream:#fbf8ed;--gold:#e7b95a}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.6 Inter,Arial,sans-serif;background:#fff}a{color:inherit;text-decoration:none}button,input,select{font:inherit}.wrap{max-width:1220px;margin:auto;padding:0 22px}
-.topbar{background:#123b2a;color:#eaf4e7;font-size:12px}.topbar .wrap{display:flex;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px}
-.header{background:#fff;border-bottom:1px solid var(--line)}.headrow{min-height:78px;display:flex;align-items:center;gap:25px}.logo{width:180px;height:auto}.nav{display:flex;gap:21px;margin-left:auto;font-size:13px;font-weight:750;color:#365345}.nav a:hover{color:var(--g)}.sell-link{background:var(--g);color:#fff;padding:11px 16px;border-radius:11px;font-size:12px;font-weight:800}
-.hero{background:linear-gradient(110deg,#eff7e9 0%,#f9fbf5 58%,#e5f0d9 100%);padding:48px 0 40px;overflow:hidden}.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:25px;align-items:center}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.15em;color:var(--g2)}h1{font-size:clamp(36px,5vw,58px);line-height:1.04;letter-spacing:-.045em;color:#183e2b;margin:13px 0}.hero p{color:#5d7064;max-width:670px;font-size:16px}.search{display:flex;gap:8px;background:#fff;padding:7px;border:1px solid #d7e4d6;border-radius:15px;box-shadow:0 12px 30px #174c3510;max-width:700px;margin-top:22px}.search input{border:0;outline:0;min-width:0;flex:1;padding:10px 12px;color:var(--ink)}.search button{border:0;background:var(--g);color:#fff;padding:12px 20px;border-radius:10px;font-weight:800;cursor:pointer}.hero-art{min-height:225px;border-radius:24px;background:linear-gradient(145deg,#d9eabd,#9fc68a 52%,#246b49);position:relative;display:grid;place-items:center;overflow:hidden}.hero-art:before{content:"";position:absolute;width:330px;height:330px;border:1px solid #ffffff80;border-radius:50%;right:-60px;top:-130px;box-shadow:0 0 0 35px #ffffff15,0 0 0 70px #ffffff10}.basket{font-size:82px;filter:drop-shadow(0 12px 10px #1b472b35)}.hero-sticker{position:absolute;bottom:17px;left:17px;background:#ffffffed;border-radius:13px;padding:10px 14px;font-size:11px;font-weight:800;color:var(--g)}
-.quickcats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;padding:22px 0 26px}.quickcat{border:1px solid var(--line);border-radius:14px;background:#fff;padding:13px 8px;text-align:center;cursor:pointer;transition:.15s}.quickcat:hover,.quickcat.active{border-color:#7ca989;background:#f1f7ec}.quickcat span{display:block;font-size:25px}.quickcat strong{font-size:11px;color:#355544}
-.section{padding:30px 0 52px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:17px}.section-head h2{font-size:26px;letter-spacing:-.03em;color:#1b422e;margin:0}.section-head p{font-size:12px;color:var(--muted);margin:4px 0 0}.market-layout{display:grid;grid-template-columns:225px 1fr;gap:22px}.filters{border:1px solid var(--line);border-radius:17px;padding:18px;height:max-content;background:#fff}.filters h3{font-size:15px;color:var(--g);margin:0 0 14px}.filter-group{padding:13px 0;border-top:1px solid #edf1ed}.filter-group strong{display:block;font-size:12px;margin-bottom:9px}.filter-group label{display:flex;align-items:center;gap:8px;font-size:12px;color:#53665a;margin:8px 0;cursor:pointer}.filter-group input{accent-color:var(--g)}.clear{border:0;background:none;color:var(--g2);font-weight:800;font-size:11px;cursor:pointer;padding:0}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.result-count{font-size:12px;color:var(--muted)}.sort{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:#43584b;font-size:12px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.product{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;transition:transform .18s,box-shadow .18s}.product:hover{transform:translateY(-3px);box-shadow:0 12px 24px #174c3510}.product-visual{height:150px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,#f1f6e9,#fbf8ed);position:relative}.demo-tag{position:absolute;top:10px;left:10px;background:#fff;color:#7a5c21;border:1px solid #e9d7a5;border-radius:99px;padding:4px 8px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}.product-body{padding:14px}.product h3{font-size:14px;line-height:1.35;margin:0 0 6px;color:#203e2d}.product .meta{font-size:11px;color:var(--muted);margin:0 0 10px}.price{font-size:17px;font-weight:900;color:var(--g)}.unit{font-size:10px;font-weight:600;color:var(--muted)}.product-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}.origin{font-size:10px;color:#718078}.detail{border:1px solid #b9cfbd;background:#f7faf4;color:var(--g);padding:8px 10px;border-radius:9px;font-size:10px;font-weight:850;cursor:pointer}.empty{display:none;padding:40px;text-align:center;border:1px dashed #c7d6c9;border-radius:15px;color:var(--muted);font-size:13px}
-.split-cta{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:35px}.cta{border-radius:18px;padding:22px;background:#f3f8ef;border:1px solid #dce8d9}.cta:nth-child(2){background:#fbf8ed;border-color:#eee4c8}.cta h3{margin:0 0 6px;color:var(--g);font-size:18px}.cta p{font-size:12px;color:var(--muted);margin:0 0 14px}.cta-action{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--g);color:#fff;padding:10px 14px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer}.cta:nth-child(2) .cta-action{background:#7b632d}.cta-action:focus-visible{outline:3px solid #e7b95a;outline-offset:3px}
-.notice{margin:20px 0 40px;border:1px solid #e8d9ae;background:#fff9e9;border-radius:14px;padding:16px 18px;color:#67552c;font-size:12px}.notice strong{display:block;margin-bottom:4px}.notice p{margin:0}.footnote{font-size:11px;color:#758178;padding:0 0 30px}
-.modal{display:none;position:fixed;inset:0;background:#102a1dcc;z-index:100;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modal-card{width:min(500px,100%);background:#fff;border-radius:18px;padding:24px;position:relative}.modal-card h3{margin:0 35px 10px 0;color:var(--g);font-size:21px}.modal-card p{font-size:13px;color:var(--muted)}.close{position:absolute;right:14px;top:12px;border:0;background:#eff4ee;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}.modal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.modal-actions button{border:1px solid #b9cfbd;background:#f4f8f1;color:var(--g);border-radius:9px;padding:10px 13px;font-weight:800;font-size:11px}
-.footer{background:#123b2a;color:#e8f0e9;padding:25px 0;font-size:11px}.footer .wrap{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer a{text-decoration:underline}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr .65fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.quickcats{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:650px){.topbar .wrap{font-size:10px}.headrow{flex-wrap:wrap;padding-top:12px;padding-bottom:12px;gap:12px}.logo{width:150px}.nav{order:3;width:100%;overflow:auto;margin:0;gap:16px;font-size:11px}.sell-link{margin-left:auto}.hero{padding:34px 0 28px}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:135px}.basket{font-size:52px}.search{margin-top:16px}.search button{padding:10px 13px}.quickcats{gap:8px;padding:15px 0 20px}.quickcat{padding:10px 5px}.market-layout{grid-template-columns:1fr}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filters h3{grid-column:1/-1;margin:0}.filter-group{padding:8px 0}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-visual{height:112px;font-size:43px}.product-body{padding:10px}.product h3{font-size:12px}.price{font-size:14px}.detail{padding:7px}.split-cta{grid-template-columns:1fr}.section-head h2{font-size:22px}}
-
-/* Match the MUKUL main-page shell: stacked brand/navigation header and full global footer. */
-.header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.headbrand{min-height:94px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 0}
-.logo{display:block;width:clamp(190px,30vw,260px);max-height:82px;object-fit:contain}
-.sell-link{display:inline-flex;align-items:center;justify-content:center;background:#174c35;color:#fff;padding:15px 23px;border-radius:16px;font-size:14px;font-weight:850;white-space:nowrap}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0;padding:13px 0 15px;border-top:1px solid #edf2ed;font-size:14px;font-weight:800;color:#365345}
-.nav a{padding:7px 4px}
-.nav a[aria-current="page"]{color:#174c35}
-.site-footer{background:#143c2b;color:#e6f0e9;padding:42px 22px 22px}
-.footer-grid{max-width:1190px;margin:auto;display:grid;grid-template-columns:minmax(230px,1.35fr) repeat(4,minmax(0,1fr));gap:24px;align-items:start}
-.footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
-.footer-logo-link{display:block;width:min(100%,280px);max-width:100%}
-.footer-logo{display:block;width:100%;height:auto;object-fit:contain}
-.footer-brand p,.footer-col p{font-size:12px;line-height:1.7;color:#d4e4d9;margin:0}
-.footer-brand p a{display:inline}
-.footer-col{min-width:0}
-.footer-col h3{font-size:12px;margin:4px 0 12px;color:#e4f2d6}
-.footer-col a{display:block;font-size:12px;color:#e0eee4;margin:8px 0;overflow-wrap:anywhere}
-.footer-col a:hover{color:#fff}
-.footer-bottom{max-width:1190px;margin:28px auto 0;padding-top:17px;border-top:1px solid #ffffff26;font-size:10px;color:#d0e0d5;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.footer-legal-links{display:flex;gap:14px;flex-wrap:wrap}
-.footer-bottom a{text-decoration:underline}
-@media(max-width:900px){.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.footer-brand{grid-column:1/-1}}
-@media(max-width:650px){
- .headbrand{min-height:82px;padding:10px 0;gap:10px}
- .logo{width:clamp(155px,43vw,205px);max-height:65px}
- .sell-link{padding:13px 15px;border-radius:14px;font-size:12px}
- .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 0}
- .nav a{font-size:11px;line-height:1.45;text-align:left;padding:5px 2px;overflow-wrap:anywhere}
- .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
- .footer-brand{grid-column:1/-1}
- .footer-col a{padding:7px 0;line-height:1.5}
- .footer-bottom{line-height:1.6}
-}
-@media(max-width:390px){.sell-link{padding:11px 10px;font-size:11px}.nav{gap:3px}.nav a{font-size:10px}.footer-grid{grid-template-columns:minmax(0,1fr)}.footer-brand{grid-column:auto}}
-
-
-/* Browser-only workflow previews: no network, account, storage or submission. */
-.workflow-lab{margin:0 0 34px;padding:24px;border:1px solid var(--line);border-radius:20px;background:#f8fbf6}
-.workflow-lab>h2{margin:0;color:var(--g);font-size:24px}.workflow-intro{margin:6px 0 18px;color:var(--muted);font-size:12px}
-.workflow-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.workflow-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px}
-.workflow-card h3{margin:0 0 5px;color:var(--g);font-size:17px}.workflow-card>p{margin:0 0 14px;color:var(--muted);font-size:11px}
-.workflow-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.workflow-form label{display:flex;flex-direction:column;gap:5px;color:#45594d;font-size:11px;font-weight:750}
-.workflow-form label.full{grid-column:1/-1}
-.workflow-form input,.workflow-form select,.workflow-form textarea{width:100%;min-width:0;border:1px solid #d8e3d9;border-radius:8px;padding:10px;background:#fff;color:var(--ink);font:inherit;font-weight:400}
-.workflow-form textarea{min-height:72px;resize:vertical}
-.workflow-form button{grid-column:1/-1;border:0;border-radius:9px;padding:11px 14px;background:var(--g);color:#fff;font-weight:800;cursor:pointer}
-.workflow-result{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#eff7e9;border:1px solid #d3e5d0;color:#355544;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-.workflow-result.visible{display:block}
-.workflow-safety{margin:14px 0 0;color:#6d6246;font-size:11px}
-@media(max-width:650px){.workflow-lab{padding:16px}.workflow-grid{grid-template-columns:1fr}.workflow-form{grid-template-columns:1fr 1fr}}
-@media(max-width:390px){.workflow-form{grid-template-columns:1fr}.workflow-form label.full,.workflow-form button{grid-column:auto}}
-
-</style>
-</head>
-<body>
-<div class="topbar"><div class="wrap"><span>🌱 MUKUL Agri Market · Marketplace discovery</span><span>বাংলাদেশ-কেন্দ্রিক কৃষিপণ্য আবিষ্কার ও বাজার সংযোগ</span></div></div>
-<header class="header">
-<div class="wrap">
- <div class="headbrand"><a href="/" aria-label="MUKUL Agriculture Hub home"><img class="logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="400" height="154"></a><a class="sell-link" href="/ecosystem/marketplace-register.html">Join as buyer or seller ↗</a></div>
- <nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/knowledge/">Knowledge Hub</a><a href="/ecosystem/" aria-current="page">Agricultural ecosystem</a><a href="/institutional-finance/">Institutional finance</a></nav>
-</div></header>
-<main>
-<section class="hero"><div class="wrap hero-grid"><div><span class="eyebrow">BUY · SELL · SOURCE · CONNECT</span><h1>From farm to market,<br>in one place.</h1><p>Discover agricultural product categories, compare sample catalogue cards and learn how farmers, traders, buyers and service providers will connect through MUKUL. Seller onboarding and buyer registration are being prepared.</p><p lang="bn">কৃষিপণ্য খুঁজুন, সরবরাহকারীর তথ্য জানুন এবং ক্রেতার চাহিদা বুঝুন—কৃষক, ব্যবসায়ী ও কৃষি প্রতিষ্ঠানের জন্য একটি সমন্বিত বাজার-সংযোগের ধারণা।</p><p><a class="sell-link" href="/ecosystem/marketplace-register.html" style="display:inline-flex;margin-top:8px">Buyer & Seller Registration Information ↗</a></p><div class="search"><input id="searchInput" type="search" placeholder="Search rice, vegetables, seeds, machinery..." aria-label="Search demo products"><button id="searchBtn">Search</button></div></div><div class="hero-art" aria-hidden="true"><span class="basket">🧺</span><span class="hero-sticker">A smarter way to discover agri products</span></div></div></section>
-<div class="wrap"><div class="quickcats" aria-label="Product categories">
-<button class="quickcat active" data-cat="all"><span>🌾</span><strong>All products</strong></button><button class="quickcat" data-cat="grains"><span>🌾</span><strong>Grains & pulses</strong></button><button class="quickcat" data-cat="fresh"><span>🥬</span><strong>Fresh produce</strong></button><button class="quickcat" data-cat="inputs"><span>🌱</span><strong>Seeds & inputs</strong></button><button class="quickcat" data-cat="machinery"><span>🚜</span><strong>Machinery</strong></button><button class="quickcat" data-cat="services"><span>📦</span><strong>Agri services</strong></button>
-</div></div>
-<section class="section"><div class="wrap"><div class="section-head"><div><span class="eyebrow">DISCOVER THE MARKET</span><h2>Explore agricultural products</h2><p>Browse example listings and see how a buyer could compare product information.</p></div></div>
-<div class="market-layout">
-<aside class="filters"><h3>Refine your search</h3><div class="filter-group"><strong>Product category</strong><label><input type="radio" name="category" value="all" checked> All categories</label><label><input type="radio" name="category" value="grains"> Grains & pulses</label><label><input type="radio" name="category" value="fresh"> Fresh produce</label><label><input type="radio" name="category" value="inputs"> Seeds & inputs</label><label><input type="radio" name="category" value="machinery"> Machinery</label><label><input type="radio" name="category" value="services"> Agri services</label></div><div class="filter-group"><strong>Listing type</strong><label><input type="radio" name="type" value="all" checked> All examples</label><label><input type="radio" name="type" value="wholesale"> Wholesale</label><label><input type="radio" name="type" value="retail"> Retail</label></div><div class="filter-group"><button class="clear" id="clearFilters">Clear all filters</button></div></aside>
-<div><div class="toolbar"><span class="result-count" id="resultCount">6 example listings</span><select class="sort" id="sortSelect" aria-label="Sort examples"><option value="featured">Featured examples</option><option value="low">Indicative price: low to high</option><option value="high">Indicative price: high to low</option></select></div>
-<div class="cards" id="productGrid">
-<article class="product" data-cat="grains" data-type="wholesale" data-price="62" data-search="rice miniket grain wholesale bogura"><div class="product-visual">🌾<span class="demo-tag">Demo listing</span></div><div class="product-body"><h3>Miniket rice · sample lot</h3><p class="meta">Grains & pulses · Wholesale example</p><div class="price">৳62 <span class="unit">/ kg · sample only</span></div><div class="product-foot"><span class="origin">📍 Bogura, Bangladesh</span><button class="detail" data-name="Miniket rice · sample lot" data-info="Illustrative rice listing for layout testing. No real seller, stock or offer is represented.">View details</button></div></div></article>
-<article class="product" data-cat="fresh" data-type="wholesale" data-price="38" data-search="potato fresh vegetable wholesale munshiganj"><div class="product-visual">🥔<span class="demo-tag">Demo listing</span></div><div class="product-body"><h3>Potato · fresh harvest</h3><p class="meta">Fresh produce · Wholesale example</p><div class="price">৳38 <span class="unit">/ kg · sample only</span></div><div class="product-foot"><span class="origin">📍 Munshiganj, Bangladesh</span><button class="detail" data-name="Potato · fresh harvest" data-info="Illustrative fresh produce listing. Price, origin and availability are fictional demo data.">View details</button></div></div></article>
-<article class="product" data-cat="fresh" data-type="retail" data-price="55" data-search="tomato vegetable retail jashore"><div class="product-visual">🍅<span class="demo-tag">Demo listing</span></div><div class="product-body"><h3>Tomato · seasonal produce</h3><p class="meta">Fresh produce · Retail example</p><div class="price">৳55 <span class="unit">/ kg · sample only</span></div><div class="product-foot"><span class="origin">📍 Jashore, Bangladesh</span><button class="detail" data-name="Tomato · seasonal produce" data-info="Illustrative retail product card. This is not a live market quotation or seller offer.">View details</button></div></div></article>
-<article class="product" data-cat="inputs" data-type="retail" data-price="120" data-search="vegetable seeds seed packet retail"><div class="product-visual">🌱<span class="demo-tag">Demo listing</span></div><div class="product-body"><h3>Vegetable seed pack · example</h3><p class="meta">Seeds & inputs · Retail example</p><div class="price">৳120 <span class="unit">/ pack · sample only</span></div><div class="product-foot"><span class="origin">📍 Bangladesh</span><button class="detail" data-name="Vegetable seed pack · example" data-info="Fictional sample product. No seed variety, germination rate, certification or supplier claim is made.">View details</button></div></div></article>
-<article class="product" data-cat="machinery" data-type="wholesale" data-price="85000" data-search="power tiller machinery equipment wholesale"><div class="product-visual">🚜<span class="demo-tag">Demo listing</span></div><div class="product-body"><h3>Power tiller · equipment example</h3><p class="meta">Machinery · Wholesale example</p><div class="price">৳85,000 <span class="unit">/ unit · sample only</span></div><div class="product-foot"><span class="origin">📍 Bangladesh</span><button class="detail" data-name="Power tiller · equipment example" data-info="Illustrative machinery card only. No equipment specification, warranty, seller or price is verified.">View details</button></div></div></article>
-<article class="product" data-cat="services" data-type="wholesale" data-price="0" data-search="cold storage post harvest service logistics"><div class="product-visual">📦<span class="demo-tag">Demo listing</span></div><div class="product-body"><h3>Cold storage service · concept</h3><p class="meta">Agri services · Service example</p><div class="price">Request details <span class="unit">· no live quote</span></div><div class="product-foot"><span class="origin">📍 Location not specified</span><button class="detail" data-name="Cold storage service · concept" data-info="Service-category example only. No facility, capacity, availability, location or service provider is represented.">View details</button></div></div></article>
-</div><div class="empty" id="emptyState">No example listings match these filters. Try another category or search term.</div>
-</div></div>
-
-<section class="workflow-lab" aria-labelledby="workflowTitle">
- <h2 id="workflowTitle">Join the MUKUL Commission-Free Agri Market</h2>
- <p class="workflow-intro">বিক্রেতা পণ্য পোস্ট করতে এবং ক্রেতা কেনার আগ্রহ জানাতে পারবেন। নাম ও বাংলাদেশি মোবাইল নম্বর বাধ্যতামূলক। এই সংস্করণে ফর্মগুলো কেবল ব্রাউজারে প্রিভিউ তৈরি করে; সার্ভারে জমা হয় না।</p>
- <div class="workflow-grid">
-  <article class="workflow-card" id="buyer-sourcing">
-   <h3>Buyer · Purchase Interest</h3>
-   <p>পণ্য কিনতে আগ্রহী হলে আপনার যোগাযোগের তথ্য ও চাহিদা দিন।</p>
-   <form class="workflow-form" id="buyerPreviewForm">
-    <label>Buyer name *<input name="buyerName" required maxlength="80" autocomplete="name" placeholder="আপনার পূর্ণ নাম"></label>
-    <label>Mobile number *<input name="buyerMobile" required type="tel" inputmode="tel" autocomplete="tel" pattern="(?:\+?88)?01[3-9][0-9]{8}" title="বাংলাদেশি মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX" placeholder="01XXXXXXXXX"></label>
-    <label>Product required *<select name="commodity" required data-bd-crop aria-label="Commodity or product"></select></label>
-    <label>Required quantity *<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 5"></label>
-    <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option></select></label>
-    <label>Destination district<select name="district" data-bd-district required aria-label="Destination district"></select></label>
-    <label>Required grade / specification<input name="grade" maxlength="90" placeholder="e.g. size, variety, quality"></label>
-    <label>Required by<input name="date" type="date"></label>
-    <label class="full">Additional requirement<textarea name="notes" maxlength="240" placeholder="Packaging, delivery or handling preferences"></textarea></label>
-    <button type="submit">Preview buyer interest</button>
-   </form>
-   <div class="workflow-result" id="buyerPreviewResult" aria-live="polite"></div>
-  </article>
-  <article class="workflow-card" id="seller-draft">
-   <h3>Seller · Post a Product</h3>
-   <p>নিজের পণ্যের বিস্তারিত ও যোগাযোগের তথ্য দিয়ে বিক্রির পোস্ট প্রস্তুত করুন।</p>
-   <form class="workflow-form" id="sellerPreviewForm">
-    <label>Seller name *<input name="sellerName" required maxlength="80" autocomplete="name" placeholder="আপনার পূর্ণ নাম"></label>
-    <label>Mobile number *<input name="sellerMobile" required type="tel" inputmode="tel" autocomplete="tel" pattern="(?:\+?88)?01[3-9][0-9]{8}" title="বাংলাদেশি মোবাইল নম্বর দিন: 01XXXXXXXXX অথবা +8801XXXXXXXXX" placeholder="01XXXXXXXXX"></label>
-    <label>Product / crop<select name="product" required data-bd-crop aria-label="Product or crop"></select></label>
-    <label>Category<select name="category"><option>Grains & pulses</option><option>Fresh produce</option><option>Seeds & inputs</option><option>Machinery</option><option>Agri services</option></select></label>
-    <label>Available quantity *<input name="quantity" required type="number" min="1" max="1000000" placeholder="e.g. 2"></label>
-    <label>Asking price (BDT) *<input name="price" required type="number" min="0" max="100000000" step="0.01" placeholder="আপনার প্রস্তাবিত মূল্য"></label>
-    <label>Unit<select name="unit"><option>Metric tonnes</option><option>Kg</option><option>Pieces</option><option>Bags</option><option>Units</option></select></label>
-    <label>District<select name="district" data-bd-district required aria-label="Seller district"></select></label>
-    <label>Availability<select name="availability"><option>Ready / current stock</option><option>Upcoming harvest</option><option>Seasonal availability</option><option>To be confirmed</option></select></label>
-    <label class="full">Product details *<textarea name="details" required maxlength="1000" placeholder="জাত, মান, প্যাকেজিং, উৎপাদন/সংগ্রহের সময়, সরবরাহের শর্ত ইত্যাদি"></textarea></label>
-    <label class="full">Product photo (optional)<input name="photo" type="file" accept="image/*"></label>
-    <button type="submit">Preview seller product post</button>
-   </form>
-   <div class="workflow-result" id="sellerPreviewResult" aria-live="polite"></div>
-  </article>
- </div>
- <p class="workflow-safety">গুরুত্বপূর্ণ: এটি প্রাথমিক UI সংস্করণ। এখনো কোনো তথ্য সার্ভারে জমা, প্রকাশ বা অন্য পক্ষের কাছে পাঠানো হয় না। মোবাইল নম্বর শুধু ফর্মের প্রিভিউতে ব্যবহৃত হবে। প্রকৃত পোস্ট, Buyer interest, ছবি আপলোড, ডেটাবেস ও নিরাপদ যোগাযোগ চালু করতে Backend/API, OTP যাচাই ও Privacy controls সংযুক্ত করতে হবে।</p>
-</section>
-
-<div class="split-cta"><article class="cta" id="seller"><h3>Are you a farmer or seller?</h3><p>Prepare a sample product listing with crop, category, available quantity, district and availability details. This draft stays in your current browser session only.</p><a class="cta-action" href="#seller-draft">Prepare a seller listing ↓</a></article><article class="cta" id="buyer"><h3>Buying for a business?</h3><p>Prepare a sample sourcing brief with product, quantity, destination district, specification and required date—without contacting a supplier.</p><a class="cta-action" href="#buyer-sourcing">Prepare a buyer request ↓</a></article></div>
-<div class="notice"><strong>Important · Concept demo only</strong><p>All product cards, prices, locations and seller references on this page are synthetic examples for interface demonstration. They are not real offers, market prices, available stock or verified sellers. MUKUL does not currently accept seller registrations, publish real listings, connect buyers and sellers, process enquiries, place orders, arrange delivery or accept payments.</p><p lang="bn">এই পৃষ্ঠার সব পণ্য, মূল্য, অবস্থান ও বিক্রেতার তথ্য কেবল নমুনা—বাস্তব অফার, বাজারদর, মজুত বা যাচাইকৃত বিক্রেতা নয়। MUKUL বর্তমানে বিক্রেতা নিবন্ধন, বাস্তব পণ্য তালিকা, ক্রেতা-বিক্রেতা সংযোগ, অর্ডার, ডেলিভারি বা পেমেন্ট পরিচালনা করে না।</p></div>
-<p class="footnote">Design reference: marketplace discovery and category navigation inspired by common Amazon-style retail browsing; supplier discovery, structured buyer requests and supplier due-diligence concepts informed by Alibaba.com. MUKUL is an independent concept and is not affiliated with either company.</p>
-</div></section>
-</main>
-<footer class="site-footer mukul-global-footer">
- <div class="footer-grid">
-  <div class="footer-brand"><a class="footer-logo-link" href="/" aria-label="MUKUL Agriculture Hub home"><img class="footer-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub — Smarter Farming, Healthier Tomorrow" width="1186" height="376"></a><p>Agricultural knowledge and responsible market connections.</p><p>Project initiative by <a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer"><strong>RegTech Nexus AI</strong></a></p></div>
-  <div class="footer-col"><h3>Platform</h3><a href="/">Home</a><a href="/knowledge/">Knowledge Hub</a><a href="/institutional-finance/">Institutional finance</a><a href="/international/">International readiness</a><a href="/ecosystem/">Agricultural ecosystem</a></div>
-  <div class="footer-col"><h3>Marketplace</h3><a href="/ecosystem/marketplace.html">Agri Market</a><a href="/ecosystem/marketplace-register.html">Buyer & seller registration</a><a href="/ecosystem/logistics.html">Supply chain & logistics</a><a href="/ecosystem/storage-quality.html">Storage & quality</a></div>
-  <div class="footer-col"><h3>Principles</h3><a href="/ecosystem/partnerships.html">Partnership framework</a><a href="/farm-records/privacy.html">Privacy and limitations</a><a href="/farm-records/source-register.html">Source register</a></div>
-  <div class="footer-col"><h3>Connect</h3><a href="mailto:info@regtechnexusai.com">Email the project team</a><a href="https://regtechnexusai.com/" target="_blank" rel="noopener noreferrer">RegTech Nexus AI ↗</a><p>Sample catalogue only. Registration and transactions are not yet active.</p></div>
- </div>
- <div class="footer-bottom"><span>© 2026 MUKUL Agriculture Hub · Agri Market</span><span>Registration and transactions are not yet active</span><span class="footer-legal-links"><a href="/farm-records/privacy.html">Privacy</a><a href="/ecosystem/">Agricultural ecosystem</a><a href="/">Home</a></span></div>
-</footer>
-<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="close" id="modalClose" aria-label="Close">×</button><h3 id="modalTitle">Details</h3><p id="modalInfo"></p><div class="modal-actions"><button id="modalOk">Got it</button></div></div></div>
-<script src="/assets/js/marketplace-bangladesh-data.js?v=20261209"></script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MUKUL Agri Market | Agricultural Products</title><meta name="description" content="Discover agricultural products and contact sellers directly through the MUKUL Agri Market."><link rel="canonical" href="https://mukulagri.com/ecosystem/marketplace.html"><meta name="robots" content="index,follow"><link rel="icon" href="/mukul-logo.svg"><link rel="stylesheet" href="/shared-shell.css?v=20261207"><style>
+:root{--g:#174c35;--g2:#246b49;--ink:#172820;--muted:#64746b;--line:#dce6df;--soft:#f4f8f2}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.6 Inter,Arial,sans-serif}a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:0 20px}.topbar{background:#123b2a;color:#eaf4e7;font-size:12px;padding:8px 0}.header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}.headbrand{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:16px}.logo{width:clamp(160px,25vw,240px);max-height:75px;object-fit:contain}.nav{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #edf2ed;font-weight:750;font-size:13px}.nav a{text-decoration:none}.hero{background:linear-gradient(110deg,#eff7e9,#f9fbf5 60%,#e5f0d9);padding:38px 0}.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.08;color:#183e2b;margin:8px 0}.hero p{max-width:750px;color:#52675a}.eyebrow{font-size:11px;font-weight:900;letter-spacing:.13em;color:var(--g2)}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{display:inline-block;border:0;border-radius:10px;padding:11px 16px;background:var(--g);color:white;text-decoration:none;font-weight:800;cursor:pointer}.btn.alt{background:#e9f2e6;color:var(--g);border:1px solid #cbdccb}.section{padding:28px 0 48px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.toolbar input,.toolbar select,.form input,.form select,.form textarea{padding:11px;border:1px solid #d5e1d7;border-radius:9px;font:inherit;min-width:0}.toolbar input{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:white}.photo{height:170px;background:#f1f6e9;display:grid;place-items:center;overflow:hidden;font-size:55px}.photo img{width:100%;height:100%;object-fit:cover}.body{padding:14px}.body h3{margin:0 0 6px;color:var(--g);font-size:17px}.muted{font-size:12px;color:var(--muted)}.price{font-weight:900;color:var(--g);font-size:18px;margin:8px 0}.contact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.contact a{font-size:12px;text-decoration:none;border-radius:8px;padding:9px 11px;background:#edf6e9;color:#174c35;font-weight:850}.empty,.status{padding:18px;border-radius:12px;background:var(--soft);color:#52675a}.panel{border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:24px}.panel h2{margin-top:0;color:var(--g)}.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:750;color:#43584b}.form .full{grid-column:1/-1}.form textarea{min-height:95px}.consent{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:9px}.consent input{margin-top:4px}.notice{background:#fff8e8;border:1px solid #eadbb4;padding:13px;border-radius:11px;color:#69572e;font-size:12px}.site-footer{background:#143c2b;color:#e6f0e9;padding:35px 20px}.footer-grid{max-width:1180px;margin:auto;display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:20px}.footer-logo{width:min(100%,250px)}.footer-col a{display:block;color:#e0eee4;margin:7px 0;font-size:12px}.footer-bottom{max-width:1180px;margin:22px auto 0;padding-top:14px;border-top:1px solid #ffffff26;font-size:11px}@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{display:grid;grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.grid,.form,.footer-grid{grid-template-columns:1fr}.form .full{grid-column:auto}.photo{height:135px}.headbrand{min-height:72px}.logo{width:155px}}
+</style></head><body>
+<div class="topbar"><div class="wrap">🌱 MUKUL Agri Market · Bangladesh agricultural marketplace</div></div>
+<header class="header"><div class="wrap"><div class="headbrand"><a href="/"><img class="logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub"></a><a class="btn" href="#post">Post a product</a></div><nav class="nav"><a href="/">Home</a><a href="/knowledge/">Knowledge Hub</a><a href="/ecosystem/">Agricultural ecosystem</a><a href="/institutional-finance/">Institutional finance</a></nav></div></header>
+<main><section class="hero"><div class="wrap"><span class="eyebrow">BUY · SELL · CONNECT DIRECTLY</span><h1>From farm to market,<br>in one place.</h1><p>Browse agricultural products and contact sellers directly. Anyone can submit a listing without creating an account. Every listing is reviewed only for prohibited or harmful content before it becomes public.</p><div class="hero-actions"><a class="btn" href="#listings">Browse products</a><a class="btn alt" href="#post">Post your product</a></div></div></section>
+<section class="section wrap" id="listings"><div class="eyebrow">PUBLIC LISTINGS</div><h2>Explore agricultural products</h2><div class="toolbar"><input id="search" type="search" placeholder="Search products, sellers or descriptions" aria-label="Search products"><select id="category"><option value="">All categories</option><option value="grains">Grains & pulses</option><option value="fresh">Fresh produce</option><option value="inputs">Seeds & inputs</option><option value="machinery">Machinery</option><option value="services">Agri services</option><option value="livestock">Livestock</option><option value="other">Other</option></select></div><div class="grid" id="listingGrid"><div class="empty">Loading published listings…</div></div><p class="muted" id="listingStatus" aria-live="polite"></p>
+<div class="panel" id="post"><h2>Post an agricultural product</h2><p class="muted">Complete the form. Your post will enter content review and will appear publicly only after an administrator approves it. No account, OTP, seller registration or payment is required.</p><form class="form" id="listingForm">
+<label class="full">Listing title<input name="title" maxlength="120" required placeholder="Example: Fresh Boro paddy available"></label>
+<label>Product name<input name="product" maxlength="100" required></label><label>Category<select name="category" required><option value="">Choose category</option><option value="grains">Grains & pulses</option><option value="fresh">Fresh produce</option><option value="inputs">Seeds & inputs</option><option value="machinery">Machinery</option><option value="services">Agri services</option><option value="livestock">Livestock</option><option value="other">Other</option></select></label>
+<label>Seller / business display name<input name="sellerName" maxlength="80" required></label><label>Mobile / WhatsApp number<input name="mobile" inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX" required></label>
+<label>Quantity<input name="quantity" type="number" min="0.001" max="1000000" step="any" required></label><label>Unit<input name="unit" maxlength="30" placeholder="kg, maund, bag, piece" required></label>
+<label>Asking price (BDT)<input name="priceBdt" type="number" min="0" max="1000000000" step="any" required></label><label>District<input name="district" maxlength="60" required placeholder="District"></label>
+<label>Upazila (optional)<input name="upazila" maxlength="60"></label><label>Product image URL (optional)<input name="imageUrl" type="url" placeholder="https://…"></label>
+<label class="full">Product description<textarea name="description" maxlength="1600" required placeholder="Describe quality, variety, availability and other relevant details."></textarea></label>
+<label class="full consent"><input name="contactConsent" type="checkbox" required><span>I agree that my mobile/WhatsApp number and listing details will be publicly visible with the approved product listing. I understand that buyers will contact me directly.</span></label>
+<div class="full notice">MUKUL does not verify sellers, hold payments, arrange delivery or guarantee product quality. Do not post pornography, illegal drugs, prohibited goods, unlawful services, misleading content or another person's personal information.</div>
+<button class="btn full" type="submit">Submit for content review</button></form><div id="submitResult" class="status" hidden aria-live="polite"></div></div>
+</section></main>
+<footer class="site-footer"><div class="footer-grid"><div><a href="/"><img class="footer-logo" src="/mukul-logo.webp?v=20261201" alt="MUKUL Agriculture Hub"></a><p>Agricultural knowledge and responsible market connections.</p><p>Project initiative by RegTech Nexus AI.</p></div><div class="footer-col"><strong>Platform</strong><a href="/">Home</a><a href="/knowledge/">Knowledge Hub</a><a href="/ecosystem/">Agricultural ecosystem</a></div><div class="footer-col"><strong>Marketplace</strong><a href="/ecosystem/marketplace.html">Browse Agri Market</a><a href="#post">Post a product</a><a href="/ecosystem/marketplace-admin.html">Administrator access</a></div><div class="footer-col"><strong>Contact</strong><a href="mailto:info@regtechnexusai.com">Project team</a><a href="https://regtechnexusai.com/">RegTech Nexus AI</a></div></div><div class="footer-bottom">© 2026 MUKUL Agriculture Hub · Marketplace listings are subject to content review · <a href="/farm-records/privacy.html">Privacy</a></div></footer>
 <script>
-(function(){
-const cards=[...document.querySelectorAll('.product')],search=document.getElementById('searchInput'),count=document.getElementById('resultCount'),empty=document.getElementById('emptyState'),grid=document.getElementById('productGrid');
-let activeCat='all',activeType='all';
-function update(){
- const q=search.value.trim().toLowerCase();let shown=0;
- cards.forEach(c=>{const ok=(activeCat==='all'||c.dataset.cat===activeCat)&&(activeType==='all'||c.dataset.type===activeType)&&(!q||c.dataset.search.includes(q)||c.innerText.toLowerCase().includes(q));c.style.display=ok?'':'none';if(ok)shown++;});
- count.textContent=shown+' example listing'+(shown===1?'':'s');empty.style.display=shown?'none':'block';grid.style.display=shown?'grid':'none';
-}
-document.querySelectorAll('.quickcat').forEach(b=>b.addEventListener('click',()=>{activeCat=b.dataset.cat;document.querySelectorAll('.quickcat').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('input[name="category"][value="'+activeCat+'"]').checked=true;update();}));
-document.querySelectorAll('input[name="category"]').forEach(x=>x.addEventListener('change',()=>{activeCat=x.value;document.querySelectorAll('.quickcat').forEach(b=>b.classList.toggle('active',b.dataset.cat===activeCat));update();}));
-document.querySelectorAll('input[name="type"]').forEach(x=>x.addEventListener('change',()=>{activeType=x.value;update();}));
-document.getElementById('searchBtn').addEventListener('click',update);search.addEventListener('input',update);
-document.getElementById('clearFilters').addEventListener('click',()=>{activeCat='all';activeType='all';search.value='';document.querySelector('input[name="category"][value="all"]').checked=true;document.querySelector('input[name="type"][value="all"]').checked=true;document.querySelectorAll('.quickcat').forEach(b=>b.classList.toggle('active',b.dataset.cat==='all'));update();});
-document.getElementById('sortSelect').addEventListener('change',e=>{const sorted=[...cards].sort((a,b)=>e.target.value==='low'?Number(a.dataset.price)-Number(b.dataset.price):e.target.value==='high'?Number(b.dataset.price)-Number(a.dataset.price):cards.indexOf(a)-cards.indexOf(b));sorted.forEach(c=>grid.appendChild(c));});
-
-function bindLocalPreview(formId,resultId,titleText,fields){
- const form=document.getElementById(formId),result=document.getElementById(resultId);
- form.addEventListener('submit',event=>{
-  event.preventDefault();
-  const data=new FormData(form);
-  const lines=[titleText];
-  fields.forEach(([key,label])=>{const raw=data.get(key);const value=raw instanceof File?(raw.name||'') : String(raw||'').trim();if(value)lines.push(label+': '+value);});
-  lines.push('PREVIEW ONLY — not submitted, saved, verified, published or shared.');
-  result.textContent=lines.join('\n');
-  result.classList.add('visible');
- });
- form.addEventListener('input',()=>{result.classList.remove('visible');});
- form.addEventListener('change',()=>{result.classList.remove('visible');});
-}
-bindLocalPreview('buyerPreviewForm','buyerPreviewResult','Sample buyer sourcing request',[
- ['buyerName','Buyer name'],['buyerMobile','Buyer mobile'],['commodity','Product'],['quantity','Quantity'],['unit','Unit'],['district','Destination'],['grade','Specification'],['date','Required by'],['notes','Additional requirement']
-]);
-bindLocalPreview('sellerPreviewForm','sellerPreviewResult','Sample seller product draft',[
- ['sellerName','Seller name'],['sellerMobile','Seller mobile'],['product','Product'],['category','Category'],['quantity','Quantity'],['unit','Unit'],['price','Asking price (BDT)'],['district','District'],['availability','Availability'],['details','Product details'],['photo','Photo selected']
-]);
-
-const modal=document.getElementById('infoModal'),title=document.getElementById('modalTitle'),info=document.getElementById('modalInfo');
-function openModal(t,i){title.textContent=t;info.textContent=i;modal.classList.add('open');document.getElementById('modalClose').focus();}
-function closeModal(){modal.classList.remove('open');}
-document.querySelectorAll('.detail').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.name,b.dataset.info)));
-
-document.getElementById('modalClose').addEventListener('click',closeModal);document.getElementById('modalOk').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-update();
-})();
-</script>
-  <script src="/assets/js/google-translate.js" defer></script>
-</body></html>
+const API="https://marketplace-intake-staging.regtechnexusai.workers.dev";
+const grid=document.getElementById("listingGrid"),statusEl=document.getElementById("listingStatus");let all=[];
+function safeLink(number){return "https://wa.me/"+number.replace(/^0/,"880").replace(/[^0-9]/g,"");}
+function render(){const q=document.getElementById("search").value.trim().toLowerCase(),cat=document.getElementById("category").value;const rows=all.filter(x=>(!cat||x.category===cat)&&(!q||[x.title,x.product,x.description,x.seller_name,x.district].join(" ").toLowerCase().includes(q)));grid.replaceChildren();if(!rows.length){const e=document.createElement("div");e.className="empty";e.textContent="No published listings match this search yet.";grid.append(e);return;}for(const x of rows){const card=document.createElement("article");card.className="card";const photo=document.createElement("div");photo.className="photo";if(x.image_url){const img=document.createElement("img");img.src=x.image_url;img.alt=x.title;img.loading="lazy";img.referrerPolicy="no-referrer";photo.append(img);}else photo.textContent="🌾";const body=document.createElement("div");body.className="body";const h=document.createElement("h3");h.textContent=x.title;const meta=document.createElement("p");meta.className="muted";meta.textContent=x.product+" · "+x.category+" · "+x.district+(x.upazila?", "+x.upazila:"");const price=document.createElement("div");price.className="price";price.textContent="৳"+Number(x.price_bdt).toLocaleString("en-BD")+" / "+x.unit;const qty=document.createElement("p");qty.className="muted";qty.textContent="Available quantity: "+x.quantity+" "+x.unit+" · Seller: "+x.seller_name;const desc=document.createElement("p");desc.textContent=x.description;const contact=document.createElement("div");contact.className="contact";const call=document.createElement("a");call.href="tel:"+x.mobile;call.textContent="Call seller";const wa=document.createElement("a");wa.href=safeLink(x.mobile);wa.target="_blank";wa.rel="noopener noreferrer";wa.textContent="WhatsApp seller";contact.append(call,wa);body.append(h,meta,price,qty,desc,contact);card.append(photo,body);grid.append(card);}}
+async function load(){try{const r=await fetch(API+"/v1/marketplace/listings");if(!r.ok)throw new Error("API "+r.status);const data=await r.json();all=data.listings||[];render();statusEl.textContent=all.length+" approved listing(s).";}catch(e){grid.innerHTML='<div class="empty">The live listing service is not connected yet. Please try again later.</div>';statusEl.textContent="Marketplace service is temporarily unavailable.";}}
+document.getElementById("search").addEventListener("input",render);document.getElementById("category").addEventListener("change",render);
+document.getElementById("listingForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector("button[type=submit]"),result=document.getElementById("submitResult");button.disabled=true;button.textContent="Submitting…";const data=Object.fromEntries(new FormData(form).entries());data.quantity=Number(data.quantity);data.priceBdt=Number(data.priceBdt);data.contactConsent=form.elements.contactConsent.checked;try{const r=await fetch(API+"/v1/marketplace/listings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const out=await r.json();if(!r.ok)throw new Error(out.error||"Submission failed.");result.hidden=false;result.textContent="Submission received. Reference: "+out.reference+". Your post will become public only after content approval.";form.reset();}catch(err){result.hidden=false;result.textContent=err.message;}finally{button.disabled=false;button.textContent="Submit for content review";}});
+load();
+</script><script src="/assets/js/google-translate.js" defer></script></body></html>
