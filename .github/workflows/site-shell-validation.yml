@@ -1,0 +1,51 @@
+name: MUKUL Shared Header Footer Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/normalize-site-shell.py"
+      - "mukul-site-shell.js"
+      - "shared-shell.css"
+      - ".github/workflows/site-shell-validation.yml"
+      - ".github/workflows/deploy-production.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-site-shell:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Assemble production page set
+        run: |
+          set -eu
+          mkdir -p _site/assets/js
+          cp index.html shared-shell.css mukul-logo.svg mukul-logo.webp CNAME _site/
+          cp robots.txt sitemap.xml _site/
+          cp -R farm-records international institutional-finance knowledge vision-module ecosystem guides about _site/
+          cp assets/js/google-translate.js _site/assets/js/google-translate.js
+          cp mukul-site-shell.js _site/mukul-site-shell.js
+          rm -f _site/international/README.md
+          touch _site/.nojekyll
+
+      - name: Normalize every published page and verify shell coverage
+        run: |
+          set -eu
+          python3 scripts/normalize-site-shell.py _site
+          PAGE_COUNT="$(find _site -name '*.html' -type f | wc -l)"
+          HEADER_COUNT="$(grep -rl 'class="site-header"' _site --include='*.html' | wc -l)"
+          FOOTER_COUNT="$(grep -rl 'class="site-footer mukul-global-footer"' _site --include='*.html' | wc -l)"
+          test "$HEADER_COUNT" -eq "$PAGE_COUNT"
+          test "$FOOTER_COUNT" -eq "$PAGE_COUNT"
+          echo "Validated $PAGE_COUNT published HTML pages."
+
+      - name: Confirm protected application logic remains untouched
+        run: |
+          set -eu
+          git fetch origin main --depth=1
+          git diff --exit-code origin/main -- mukul-main.js mukul-image-analysis.js workers/ phase-2-lab/
