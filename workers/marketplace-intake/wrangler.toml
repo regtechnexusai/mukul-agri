@@ -4,10 +4,17 @@ compatibility_date = "2026-12-10"
 workers_dev = true
 preview_urls = true
 
+# Expire public listings hourly once they have been published for seven days.
+[triggers]
+crons = ["0 * * * *"]
+
 # The default environment intentionally has no database or rate-limit bindings.
 
 [env.staging]
 name = "marketplace-intake-staging"
+
+[env.staging.triggers]
+crons = ["0 * * * *"]
 
 [env.staging.vars]
 ALLOWED_ORIGINS = "https://mukul-agri-staging.pages.dev"
@@ -31,6 +38,9 @@ namespace_id = "7122026121101"
 
 [env.production]
 name = "marketplace-intake-production"
+
+[env.production.triggers]
+crons = ["0 * * * *"]
 
 [env.production.vars]
 ALLOWED_ORIGINS = "https://mukulagri.com"

@@ -74,3 +74,12 @@ Run `npm test` from this directory. Tests cover validation, public-contact conse
 - `npx wrangler deploy --dry-run --env production`
 
 GitHub Pages deployment does not deploy the Worker or apply D1 migrations.
+
+## Seven-day public listing expiry
+
+- The seven-day period starts when an administrator approves and publishes a listing, not when the seller first submits it.
+- An hourly Cloudflare Cron Trigger runs the expiry job. Public listing reads also run the same expiry check, so an overdue listing is removed before it can be returned even if the scheduled run was delayed.
+- At seven days after publication, the listing is changed to `withdrawn`, its `image_url` reference is cleared, and a `listing_withdrawn` audit event is recorded. It is no longer returned by the public listing API. The listing row and audit history are retained for operational traceability; this is public removal, not physical deletion of the database record.
+- Each public product card displays an English and Bangla notice explaining that the listing will be removed after seven days and that buyers should confirm availability with the seller.
+- The current form accepts an external HTTPS image URL only; it does not accept image-file uploads. Clearing `image_url` removes MUKUL's reference to the image but cannot delete a copy hosted on a third-party website. Actual uploaded-file deletion requires a controlled R2 upload flow and object-key retention, which is not part of this change.
+- Apply migration `0003_marketplace_seven_day_expiry.sql` to staging and production before deploying this Worker version. The hourly Cron Trigger is included in the Worker configuration and becomes active when the updated Worker is deployed.

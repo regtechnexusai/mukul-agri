@@ -11,3 +11,14 @@ test("rejects malformed object shapes",()=>{assert.equal(validate([]).ok,false);
 test("health reports missing admin secret and does not expose secret values",async()=>{const r=await worker.fetch(new Request("https://api.invalid/health"),{DB:{},RATE_LIMIT:{},RATE_LIMIT_SALT:"secret"});assert.equal(r.status,503);const d=await r.json();assert.equal(d.configuration.adminToken,false);assert.equal(JSON.stringify(d).includes("secret"),false);});
 test("admin queue rejects missing or invalid bearer token",async()=>{const env={DB:{prepare(){return {all:async()=>({results:[]})}}},ADMIN_TOKEN:"x".repeat(40)};const r=await worker.fetch(new Request("https://api.invalid/v1/marketplace/admin/pending"),env);assert.equal(r.status,401);});
 test("public listing query is restricted to published rows",async()=>{let sql="";const env={DB:{prepare(q){sql=q;return{bind(){return this},all:async()=>({results:[]})}}}};const r=await worker.fetch(new Request("https://api.invalid/v1/marketplace/listings"),env);assert.equal(r.status,200);assert.match(sql,/status='published'/);});
+
+test("expires published listings after seven days, clears image reference and writes audit event",async()=>{
+ const calls=[];
+ const db={prepare(sql){calls.push(sql);return{bind(){return this},all:async()=>({results:[{reference_id:"MK-123456789ABC"}]}),run:async()=>({meta:{changes:1}})}}};
+ const {expireListings}=await import("../src/index.js");
+ const count=await expireListings(db);
+ assert.equal(count,1);
+ assert.match(calls[0],/COALESCE\(published_at,reviewed_at,created_at\)<=\?/);
+ assert.match(calls[1],/status='withdrawn',image_url=''/);
+ assert.match(calls[2],/listing_withdrawn/);
+});
