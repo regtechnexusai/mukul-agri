@@ -1,149 +1,77 @@
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const PHONE_RE = /^(?:[+]?88)?01[3-9][0-9]{8}$/;
-const MAX_BODY_BYTES = 12 * 1024;
-
-function json(body, status, origin) {
-  const headers = new Headers(JSON_HEADERS);
-  if (origin) {
-    headers.set("access-control-allow-origin", origin);
-    headers.set("vary", "Origin");
-    headers.set("access-control-allow-methods", "POST, OPTIONS");
-    headers.set("access-control-allow-headers", "Content-Type, Idempotency-Key");
-    headers.set("access-control-max-age", "600");
-  }
-  return new Response(JSON.stringify(body), { status, headers });
+const PHONE_RE = /^(?:\\+?88)?01[3-9][0-9]{8}$/;
+const MAX_BODY_BYTES = 16 * 1024;
+const CATEGORIES = new Set(["grains","fresh","inputs","machinery","services","livestock","other"]);
+function json(body,status,origin,allowed=[]){
+ const h=new Headers(JSON_HEADERS);
+ if(origin && allowed.includes(origin)){h.set("access-control-allow-origin",origin);h.set("vary","Origin");h.set("access-control-allow-methods","GET, POST, OPTIONS");h.set("access-control-allow-headers","Content-Type, Authorization");h.set("access-control-max-age","600");}
+ return new Response(JSON.stringify(body),{status,headers:h});
 }
-function clean(value, max) {
-  if (typeof value !== "string") return "";
-  const safe = Array.from(value).filter(ch => {
-    const code = ch.charCodeAt(0);
-    return code > 31 && code !== 127;
-  }).join("");
-  return safe.trim().slice(0, max);
+function clean(v,n){if(typeof v!=="string")return "";return Array.from(v).filter(c=>{const x=c.charCodeAt(0);return x>31&&x!==127;}).join("").trim().slice(0,n);}
+function fail(error,status=400){return {ok:false,error,status};}
+function validImage(value){if(!value)return "";try{const u=new URL(value);return u.protocol==="https:" && u.username==="" && u.password==="" ? u.href.slice(0,1000):null;}catch{return null;}}
+function validate(input){
+ if(!input||typeof input!=="object"||Array.isArray(input))return fail("A JSON object is required.");
+ const title=clean(input.title,120),description=clean(input.description,1600),seller=clean(input.sellerName,80);
+ let phone=clean(input.mobile,20).replace(/[ ()-]/g,"");
+ if(phone.startsWith("+880"))phone="0"+phone.slice(4);else if(phone.startsWith("880"))phone="0"+phone.slice(3);
+ const product=clean(input.product,100),category=clean(input.category,30),district=clean(input.district,60),upazila=clean(input.upazila,60);
+ const quantity=Number(input.quantity),unit=clean(input.unit,30),price=Number(input.priceBdt);
+ const imageUrl=validImage(clean(input.imageUrl,1000));
+ if(!title||!description||!seller||!PHONE_RE.test(phone)||!product||!CATEGORIES.has(category)||!district||!unit||!Number.isFinite(quantity)||quantity<=0||quantity>1000000||!Number.isFinite(price)||price<0||price>1000000000)return fail("Please complete all required fields with valid values.");
+ if(imageUrl===null)return fail("Product image must use a valid HTTPS URL.");
+ if(input.contactConsent!==true)return fail("You must consent to public display of your mobile/WhatsApp number.");
+ return {ok:true,value:{title,description,sellerName:seller,mobile:phone,product,category,district,upazila,quantity,unit,priceBdt:price,imageUrl}};
 }
-async function digest(value) {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
+async function rateLimit(request,env){
+ if(!env.RATE_LIMIT || !env.RATE_LIMIT_SALT)return false;
+ const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(env.RATE_LIMIT_SALT+":"+ip));
+ const key=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ const r=await env.RATE_LIMIT.limit({key});return r.success;
 }
-function fail(message, status = 400) { return { ok: false, message, status }; }
-
-function validate(input) {
-  if (!input || typeof input !== "object" || Array.isArray(input)) return fail("A JSON object is required.");
-  const kind = input.kind;
-  if (kind !== "buyer" && kind !== "seller") return fail("Kind must be buyer or seller.");
-  const name = clean(input.name, 80);
-  let mobile = clean(input.mobile, 20).replace(/[ ()-]/g, "");
-  if (mobile.startsWith("+880")) mobile = "0" + mobile.slice(4);
-  else if (mobile.startsWith("880")) mobile = "0" + mobile.slice(3);
-  const product = clean(input.product, 100);
-  const district = clean(input.district, 60);
-  const quantity = Number(input.quantity);
-  const unit = clean(input.unit, 30);
-  const price = input.priceBdt === undefined || input.priceBdt === "" ? null : Number(input.priceBdt);
-  const category = clean(input.category, 50);
-  const details = clean(input.details, 1000);
-  const availability = clean(input.availability, 60);
-  const requiredBy = clean(input.requiredBy, 10);
-
-  if (!name || !PHONE_RE.test(mobile) || !product || !district || !unit ||
-      !Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000) {
-    return fail("Please provide valid name, Bangladesh mobile number, product, quantity, unit and district.");
-  }
-  if (kind === "seller" && (!Number.isFinite(price) || price <= 0 || price > 1000000000 || !details)) {
-    return fail("Seller submissions require a valid asking price and product details.");
-  }
-  if (requiredBy && !(requiredBy.length === 10 && requiredBy[4] === "-" && requiredBy[7] === "-" &&
-      [...requiredBy.slice(0, 4), ...requiredBy.slice(5, 7), ...requiredBy.slice(8)].every(ch => ch >= "0" && ch <= "9"))) {
-    return fail("Required-by date must use YYYY-MM-DD.");
-  }
-  return { ok: true, value: { kind, name, mobile, product, district, quantity, unit, priceBdt: price, category, details, availability, requiredBy } };
-}
-
-export default {
-  async fetch(request, env) {
-    const origin = request.headers.get("Origin") || "";
-    const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(v => v.trim()).filter(Boolean);
-    const configuration = {
-      allowedOrigins: allowed.length > 0,
-      databaseBinding: Boolean(env.DB),
-      rateLimitBinding: Boolean(env.RATE_LIMIT),
-      rateLimitSalt: typeof env.RATE_LIMIT_SALT === "string" && env.RATE_LIMIT_SALT.length > 0
-    };
-    const missing = Object.entries(configuration).filter(([, present]) => !present).map(([name]) => name);
-    const configured = missing.length === 0;
-    const url = new URL(request.url);
-    // Staging-safe diagnostic: reports binding presence only; never returns secret values.
-    if (url.pathname === "/health" && request.method === "GET") {
-      return json({
-        ok: configured,
-        service: "marketplace-intake",
-        mode: "intake-only",
-        configuration,
-        missing
-      }, configured ? 200 : 503, origin && allowed.includes(origin) ? origin : undefined);
-    }
-    if (!configured) {
-      return json({ ok: false, error: "Marketplace intake service is not configured." }, 503);
-    }
-    if (request.method === "OPTIONS") {
-      if (!allowed.includes(origin)) return json({ ok: false, error: "Origin not allowed." }, 403);
-      return new Response(null, { status: 204, headers: {
-        "access-control-allow-origin": origin, "access-control-allow-methods": "POST, OPTIONS",
-        "access-control-allow-headers": "Content-Type, Idempotency-Key", "access-control-max-age": "600", "vary": "Origin"
-      }});
-    }
-    if (origin && !allowed.includes(origin)) return json({ ok: false, error: "Origin not allowed." }, 403);
-    if (url.pathname !== "/v1/marketplace/intakes" || request.method !== "POST") {
-      return json({ ok: false, error: "Not found." }, 404, origin || undefined);
-    }
-    if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
-      return json({ ok: false, error: "Content-Type must be application/json." }, 415, origin || undefined);
-    }
-    const length = Number(request.headers.get("content-length") || 0);
-    if (length > MAX_BODY_BYTES) return json({ ok: false, error: "Request body is too large." }, 413, origin || undefined);
-    const idempotencyKey = request.headers.get("Idempotency-Key") || "";
-    if (!UUID_RE.test(idempotencyKey)) return json({ ok: false, error: "A valid UUID Idempotency-Key is required." }, 400, origin || undefined);
-    let raw;
-    try {
-      raw = await request.text();
-      if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) throw new Error("large");
-    } catch {
-      return json({ ok: false, error: "Request body is too large or unreadable." }, 413, origin || undefined);
-    }
-    let parsed;
-    try { parsed = JSON.parse(raw); } catch { return json({ ok: false, error: "Malformed JSON." }, 400, origin || undefined); }
-    const checked = validate(parsed);
-    if (!checked.ok) return json({ ok: false, error: checked.message }, checked.status, origin || undefined);
-
-    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-    const ipHash = await digest(env.RATE_LIMIT_SALT + ":" + ip);
-    const limit = await env.RATE_LIMIT.limit({ key: ipHash });
-    if (!limit.success) return json({ ok: false, error: "Too many requests. Please try again later." }, 429, origin || undefined);
-
-    const idemHash = await digest(env.RATE_LIMIT_SALT + ":idem:" + idempotencyKey);
-    const prior = await env.DB.prepare("SELECT reference_id FROM marketplace_intakes WHERE idempotency_hash = ?").bind(idemHash).first();
-    if (prior) return json({ ok: true, reference: prior.reference_id, status: "pending_contact_verification", duplicate: true }, 200, origin || undefined);
-
-    const item = checked.value;
-    const reference = "MK-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
-    const now = new Date().toISOString();
-    const expires = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
-    try {
-      await env.DB.batch([
-        env.DB.prepare("INSERT INTO marketplace_intakes " +
-          "(reference_id, idempotency_hash, kind, name, mobile, product, category, quantity, unit, price_bdt, district, availability, details, required_by, status, contact_verified, created_at, expires_at) " +
-          "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_contact_verification', 0, ?, ?)")
-          .bind(reference, idemHash, item.kind, item.name, item.mobile, item.product, item.category, item.quantity, item.unit, item.priceBdt, item.district, item.availability, item.details, item.requiredBy, now, expires),
-        env.DB.prepare("INSERT INTO marketplace_audit (reference_id, event_type, created_at) VALUES (?, 'intake_received', ?)").bind(reference, now)
-      ]);
-    } catch {
-      const duplicate = await env.DB.prepare("SELECT reference_id FROM marketplace_intakes WHERE idempotency_hash = ?").bind(idemHash).first();
-      if (duplicate) return json({ ok: true, reference: duplicate.reference_id, status: "pending_contact_verification", duplicate: true }, 200, origin || undefined);
-      return json({ ok: false, error: "The request could not be accepted. Please retry with the same idempotency key." }, 503, origin || undefined);
-    }
-    return json({ ok: true, reference, status: "pending_contact_verification", message: "Received for review. This does not publish a listing or connect counterparties." }, 201, origin || undefined);
-  }
-};
-
-export { validate };
+function admin(request,env){const expected=env.ADMIN_TOKEN||"";const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");return expected.length>=32 && supplied.length===expected.length && supplied===expected;}
+export default {async fetch(request,env){
+ const origin=request.headers.get("Origin")||"",allowed=(env.ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);
+ const url=new URL(request.url),path=url.pathname,method=request.method;
+ if(method==="OPTIONS"){if(!allowed.includes(origin))return json({ok:false,error:"Origin not allowed."},403,origin,allowed);return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"Content-Type, Authorization","access-control-max-age":"600","vary":"Origin"}});}
+ if(origin&&!allowed.includes(origin))return json({ok:false,error:"Origin not allowed."},403,origin,allowed);
+ if(path==="/health"&&method==="GET")return json({ok:Boolean(env.DB&&env.RATE_LIMIT&&env.RATE_LIMIT_SALT&&env.ADMIN_TOKEN),service:"mukul-marketplace",mode:"moderated-listings",configuration:{database:Boolean(env.DB),rateLimit:Boolean(env.RATE_LIMIT),rateLimitSalt:Boolean(env.RATE_LIMIT_SALT),adminToken:Boolean(env.ADMIN_TOKEN)},missing:["DB","RATE_LIMIT","RATE_LIMIT_SALT","ADMIN_TOKEN"].filter(k=>!env[k])},env.DB&&env.RATE_LIMIT&&env.RATE_LIMIT_SALT&&env.ADMIN_TOKEN?200:503,origin,allowed);
+ if(!env.DB)return json({ok:false,error:"Marketplace service is not configured."},503,origin,allowed);
+ if(path==="/v1/marketplace/listings"&&method==="GET"){
+  const q=clean(url.searchParams.get("q")||"",80),category=clean(url.searchParams.get("category")||"",30),district=clean(url.searchParams.get("district")||"",60);
+  let sql="SELECT reference_id,title,description,seller_name,mobile,product,category,district,upazila,quantity,unit,price_bdt,image_url,created_at FROM marketplace_listings WHERE status='published'";
+  const args=[];if(q){sql+=" AND (title LIKE ? OR product LIKE ? OR description LIKE ?)";args.push("%"+q+"%","%"+q+"%","%"+q+"%");}
+  if(category&&CATEGORIES.has(category)){sql+=" AND category=?";args.push(category);}if(district){sql+=" AND district=?";args.push(district);}
+  sql+=" ORDER BY created_at DESC LIMIT 100";
+  const rows=await env.DB.prepare(sql).bind(...args).all();return json({ok:true,listings:rows.results||[]},200,origin,allowed);
+ }
+ if(path==="/v1/marketplace/listings"&&method==="POST"){
+  const ct=(request.headers.get("content-type")||"").toLowerCase();if(!ct.includes("application/json"))return json({ok:false,error:"Content-Type must be application/json."},415,origin,allowed);
+  const len=Number(request.headers.get("content-length")||0);if(len>MAX_BODY_BYTES)return json({ok:false,error:"Request body is too large."},413,origin,allowed);
+  let body;try{const raw=await request.text();if(new TextEncoder().encode(raw).byteLength>MAX_BODY_BYTES)return json({ok:false,error:"Request body is too large."},413,origin,allowed);body=JSON.parse(raw);}catch{return json({ok:false,error:"Malformed or oversized JSON."},400,origin,allowed);}
+  const checked=validate(body);if(!checked.ok)return json({ok:false,error:checked.error},checked.status,origin,allowed);
+  if(!await rateLimit(request,env))return json({ok:false,error:"Submission limit reached. Please try again later."},429,origin,allowed);
+  const v=checked.value,reference="MK-"+crypto.randomUUID().replace(/-/g,"").slice(0,12).toUpperCase(),now=new Date().toISOString();
+  try{await env.DB.prepare("INSERT INTO marketplace_listings (reference_id,title,description,seller_name,mobile,product,category,district,upazila,quantity,unit,price_bdt,image_url,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'pending_review',?)").bind(reference,v.title,v.description,v.sellerName,v.mobile,v.product,v.category,v.district,v.upazila,v.quantity,v.unit,v.priceBdt,v.imageUrl,now).run();
+   await env.DB.prepare("INSERT INTO marketplace_audit (reference_id,event_type,created_at) VALUES (?,'listing_submitted',?)").bind(reference,now).run();
+  }catch{return json({ok:false,error:"The listing could not be saved. Please try again."},503,origin,allowed);}
+  return json({ok:true,reference,status:"pending_review",message:"Your listing has been submitted for content review. It will appear publicly only after approval."},201,origin,allowed);
+ }
+ if(path==="/v1/marketplace/admin/pending"&&method==="GET"){
+  if(!admin(request,env))return json({ok:false,error:"Unauthorized."},401,origin,allowed);
+  const rows=await env.DB.prepare("SELECT reference_id,title,description,seller_name,mobile,product,category,district,upazila,quantity,unit,price_bdt,image_url,created_at FROM marketplace_listings WHERE status='pending_review' ORDER BY created_at ASC LIMIT 100").all();
+  return json({ok:true,listings:rows.results||[]},200,origin,allowed);
+ }
+ const action=path.match(/^\\/v1\\/marketplace\\/admin\\/listings\\/(MK-[A-Z0-9]{12})\\/(approve|reject)$/);
+ if(action&&method==="POST"){
+  if(!admin(request,env))return json({ok:false,error:"Unauthorized."},401,origin,allowed);
+  const ref=action[1],decision=action[2],status=decision==="approve"?"published":"rejected",event=decision==="approve"?"listing_approved":"listing_rejected",now=new Date().toISOString();
+  const result=await env.DB.prepare("UPDATE marketplace_listings SET status=?,reviewed_at=? WHERE reference_id=? AND status='pending_review'").bind(status,now,ref).run();
+  if(!result.meta||result.meta.changes!==1)return json({ok:false,error:"Listing not found or already reviewed."},404,origin,allowed);
+  await env.DB.prepare("INSERT INTO marketplace_audit (reference_id,event_type,created_at) VALUES (?,?,?)").bind(ref,event,now).run();
+  return json({ok:true,reference:ref,status},200,origin,allowed);
+ }
+ return json({ok:false,error:"Not found."},404,origin,allowed);
+}};
+export {validate};
