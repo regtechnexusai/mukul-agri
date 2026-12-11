@@ -31,6 +31,16 @@ async function rateLimit(request,env){
  const r=await env.RATE_LIMIT.limit({key});return r.success;
 }
 function admin(request,env){const expected=env.ADMIN_TOKEN||"";const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");return expected.length>=32 && supplied.length===expected.length && supplied===expected;}
+async function expireListings(db){
+ const cutoff=new Date(Date.now()-7*24*60*60*1000).toISOString();
+ const due=await db.prepare("SELECT reference_id FROM marketplace_listings WHERE status='published' AND COALESCE(published_at,reviewed_at,created_at)<=?").bind(cutoff).all();
+ for(const row of due.results||[]){
+  const now=new Date().toISOString();
+  const result=await db.prepare("UPDATE marketplace_listings SET status='withdrawn',image_url='' WHERE reference_id=? AND status='published' AND COALESCE(published_at,reviewed_at,created_at)<=?").bind(row.reference_id,cutoff).run();
+  if(result.meta&&result.meta.changes===1)await db.prepare("INSERT INTO marketplace_listing_audit (reference_id,event_type,created_at) VALUES (?,'listing_withdrawn',?)").bind(row.reference_id,now).run();
+ }
+ return (due.results||[]).length;
+}
 export default {async fetch(request,env){
  const origin=request.headers.get("Origin")||"",allowed=(env.ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);
  const url=new URL(request.url),path=url.pathname,method=request.method;
@@ -44,6 +54,8 @@ export default {async fetch(request,env){
   const args=[];if(q){sql+=" AND (title LIKE ? OR product LIKE ? OR description LIKE ?)";args.push("%"+q+"%","%"+q+"%","%"+q+"%");}
   if(category&&CATEGORIES.has(category)){sql+=" AND category=?";args.push(category);}if(district){sql+=" AND district=?";args.push(district);}
   sql+=" ORDER BY created_at DESC LIMIT 100";
+  await expireListings(env.DB);
+  sql=sql.replace("image_url,created_at FROM","image_url,created_at,published_at FROM");
   const rows=await env.DB.prepare(sql).bind(...args).all();return json({ok:true,listings:rows.results||[]},200,origin,allowed);
  }
  if(path==="/v1/marketplace/listings"&&method==="POST"){
@@ -60,18 +72,23 @@ export default {async fetch(request,env){
  }
  if(path==="/v1/marketplace/admin/pending"&&method==="GET"){
   if(!admin(request,env))return json({ok:false,error:"Unauthorized."},401,origin,allowed);
-  const rows=await env.DB.prepare("SELECT reference_id,title,description,seller_name,mobile,product,category,district,upazila,quantity,unit,price_bdt,image_url,created_at FROM marketplace_listings WHERE status='pending_review' ORDER BY created_at ASC LIMIT 100").all();
+  const rows=await env.DB.prepare("SELECT reference_id,title,description,seller_name,mobile,product,category,district,upazila,quantity,unit,price_bdt,image_url,created_at,published_at FROM marketplace_listings WHERE status='pending_review' ORDER BY created_at ASC LIMIT 100").all();
   return json({ok:true,listings:rows.results||[]},200,origin,allowed);
  }
  const action=path.match(/^\/v1\/marketplace\/admin\/listings\/(MK-[A-Z0-9]{12})\/(approve|reject)$/);
  if(action&&method==="POST"){
   if(!admin(request,env))return json({ok:false,error:"Unauthorized."},401,origin,allowed);
   const ref=action[1],decision=action[2],status=decision==="approve"?"published":"rejected",event=decision==="approve"?"listing_approved":"listing_rejected",now=new Date().toISOString();
-  const result=await env.DB.prepare("UPDATE marketplace_listings SET status=?,reviewed_at=? WHERE reference_id=? AND status='pending_review'").bind(status,now,ref).run();
+  const result=decision==="approve"
+   ? await env.DB.prepare("UPDATE marketplace_listings SET status=?,reviewed_at=?,published_at=? WHERE reference_id=? AND status='pending_review'").bind(status,now,now,ref).run()
+   : await env.DB.prepare("UPDATE marketplace_listings SET status=?,reviewed_at=? WHERE reference_id=? AND status='pending_review'").bind(status,now,ref).run();
   if(!result.meta||result.meta.changes!==1)return json({ok:false,error:"Listing not found or already reviewed."},404,origin,allowed);
   await env.DB.prepare("INSERT INTO marketplace_listing_audit (reference_id,event_type,created_at) VALUES (?,?,?)").bind(ref,event,now).run();
   return json({ok:true,reference:ref,status},200,origin,allowed);
  }
  return json({ok:false,error:"Not found."},404,origin,allowed);
+},async scheduled(controller,env,ctx){
+ if(!env.DB)throw new Error("Marketplace database is not configured.");
+ ctx.waitUntil(expireListings(env.DB));
 }};
-export {validate};
+export {validate,expireListings};
