@@ -54,7 +54,7 @@ export default {async fetch(request,env){
   if(!await rateLimit(request,env))return json({ok:false,error:"Submission limit reached. Please try again later."},429,origin,allowed);
   const v=checked.value,reference="MK-"+crypto.randomUUID().replace(/-/g,"").slice(0,12).toUpperCase(),now=new Date().toISOString();
   try{await env.DB.prepare("INSERT INTO marketplace_listings (reference_id,title,description,seller_name,mobile,product,category,district,upazila,quantity,unit,price_bdt,image_url,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'pending_review',?)").bind(reference,v.title,v.description,v.sellerName,v.mobile,v.product,v.category,v.district,v.upazila,v.quantity,v.unit,v.priceBdt,v.imageUrl,now).run();
-   await env.DB.prepare("INSERT INTO marketplace_audit (reference_id,event_type,created_at) VALUES (?,'listing_submitted',?)").bind(reference,now).run();
+   await env.DB.prepare("INSERT INTO marketplace_listing_audit (reference_id,event_type,created_at) VALUES (?,'listing_submitted',?)").bind(reference,now).run();
   }catch{return json({ok:false,error:"The listing could not be saved. Please try again."},503,origin,allowed);}
   return json({ok:true,reference,status:"pending_review",message:"Your listing has been submitted for content review. It will appear publicly only after approval."},201,origin,allowed);
  }
@@ -69,7 +69,7 @@ export default {async fetch(request,env){
   const ref=action[1],decision=action[2],status=decision==="approve"?"published":"rejected",event=decision==="approve"?"listing_approved":"listing_rejected",now=new Date().toISOString();
   const result=await env.DB.prepare("UPDATE marketplace_listings SET status=?,reviewed_at=? WHERE reference_id=? AND status='pending_review'").bind(status,now,ref).run();
   if(!result.meta||result.meta.changes!==1)return json({ok:false,error:"Listing not found or already reviewed."},404,origin,allowed);
-  await env.DB.prepare("INSERT INTO marketplace_audit (reference_id,event_type,created_at) VALUES (?,?,?)").bind(ref,event,now).run();
+  await env.DB.prepare("INSERT INTO marketplace_listing_audit (reference_id,event_type,created_at) VALUES (?,?,?)").bind(ref,event,now).run();
   return json({ok:true,reference:ref,status},200,origin,allowed);
  }
  return json({ok:false,error:"Not found."},404,origin,allowed);
