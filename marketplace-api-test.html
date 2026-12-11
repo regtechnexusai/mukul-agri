@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUKUL Marketplace API — Staging Test</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#173f34;background:#f3f8f4}
+body{margin:0;padding:22px;max-width:760px;margin-inline:auto}
+main{background:#fff;border:1px solid #d8e5dc;border-radius:18px;padding:22px;box-shadow:0 8px 28px #173f3410}
+h1{font-size:1.45rem;margin:0 0 8px}p{line-height:1.5;color:#52635b}
+.warning{padding:12px;border-left:4px solid #d49a31;background:#fff8e8;border-radius:8px;color:#604916}
+label{display:block;font-weight:650;margin:14px 0 6px}
+input,select,textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid #b9cabe;border-radius:9px;font:inherit}
+textarea{min-height:76px}
+button{border:0;border-radius:10px;padding:13px 16px;font:inherit;font-weight:700;background:#176b53;color:white;margin:12px 8px 0 0}
+button.secondary{background:#e7f0ea;color:#174b3b}
+button:disabled{opacity:.5}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#10251e;color:#e2f3e8;padding:14px;border-radius:10px;min-height:70px}
+.small{font-size:.88rem;color:#617268}
+.status{font-weight:700;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>MUKUL Marketplace API — Staging Test</h1>
+<p>This temporary utility sends dummy test data to the staging intake API. It does not publish a listing or verify a seller.</p>
+<div class="warning"><strong>Staging only.</strong> Do not enter real names, phone numbers, prices or customer information. A successful submission creates a persistent test row in the staging D1 database.</div>
+<label for="api">Staging API endpoint</label>
+<input id="api" value="https://marketplace-intake-staging.regtechnexusai.workers.dev/v1/marketplace/intakes" readonly>
+<label for="name">Dummy name</label><input id="name" value="MUKUL Test Seller">
+<label for="mobile">Dummy Bangladesh mobile</label><input id="mobile" value="01700000000">
+<label for="product">Product</label><input id="product" value="Demo Paddy">
+<label for="district">District</label><input id="district" value="Dhaka">
+<label for="quantity">Quantity</label><input id="quantity" type="number" min="1" value="100">
+<label for="unit">Unit</label><input id="unit" value="maund">
+<label for="price">Asking price (BDT)</label><input id="price" type="number" min="1" value="1250">
+<label for="details">Details</label><textarea id="details">Dummy staging test only. Not a real product listing.</textarea>
+<p class="small">The same idempotency key is reused when you press “Repeat same request”, so the API can detect a duplicate.</p>
+<button id="submit">Submit dummy request</button><button id="repeat" class="secondary" disabled>Repeat same request</button><button id="health" class="secondary">Check health</button>
+<div id="status" class="status" role="status">Ready. No request has been sent.</div>
+<h2>Response</h2><pre id="output">No response yet.</pre>
+</main>
+<script>
+(() => {
+  const endpoint = document.getElementById('api').value;
+  const out = document.getElementById('output'), status = document.getElementById('status');
+  const submit = document.getElementById('submit'), repeat = document.getElementById('repeat');
+  let lastKey = null, lastBody = null;
+  function show(message, data) { status.textContent = message; out.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2); }
+  async function send(body, key) {
+    submit.disabled = repeat.disabled = true; show('Sending request…', 'Waiting for staging Worker response.');
+    try {
+      const response = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify(body)});
+      const text = await response.text(); let parsed;
+      try { parsed = JSON.parse(text); } catch { parsed = text; }
+      show(`HTTP ${response.status} ${response.statusText}`, parsed); return {response,parsed};
+    } catch (error) { show('Request failed — likely a network or CORS issue.', String(error)); return null; }
+    finally { submit.disabled = false; repeat.disabled = !lastKey; }
+  }
+  submit.addEventListener('click', async () => {
+    const quantity = Number(document.getElementById('quantity').value), priceBdt = Number(document.getElementById('price').value);
+    lastBody = {kind:'seller',name:document.getElementById('name').value,mobile:document.getElementById('mobile').value,product:document.getElementById('product').value,district:document.getElementById('district').value,quantity,unit:document.getElementById('unit').value,priceBdt,category:'Paddy',details:document.getElementById('details').value,availability:'Demo only',requiredBy:'2026-12-20'};
+    lastKey = crypto.randomUUID(); repeat.disabled = false; await send(lastBody,lastKey);
+  });
+  repeat.addEventListener('click', async () => { if (lastBody && lastKey) await send(lastBody,lastKey); });
+  document.getElementById('health').addEventListener('click', async () => {
+    try { const response = await fetch(endpoint.replace(/\/v1\/marketplace\/intakes$/,'/health')); show(`Health check — HTTP ${response.status}`,await response.json()); }
+    catch(error) { show('Health check request failed.',String(error)); }
+  });
+})();
+</script>
+</body>
+</html>
