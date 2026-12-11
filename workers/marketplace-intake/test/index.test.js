@@ -18,7 +18,7 @@ test("expires published listings after seven days, clears image reference and wr
  const {expireListings}=await import("../src/index.js");
  const count=await expireListings(db);
  assert.equal(count,1);
- assert.match(calls[0],/COALESCE\\(published_at,reviewed_at,created_at\\)<=\\?/);
+ assert.match(calls[0],/COALESCE\(published_at,reviewed_at,created_at\)<=\?/);
  assert.match(calls[1],/status='withdrawn',image_url=''/);
  assert.match(calls[2],/listing_withdrawn/);
 });
