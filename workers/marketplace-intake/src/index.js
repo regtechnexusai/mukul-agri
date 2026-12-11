@@ -31,6 +31,21 @@ async function rateLimit(request,env){
  const r=await env.RATE_LIMIT.limit({key});return r.success;
 }
 function admin(request,env){const expected=env.ADMIN_TOKEN||"";const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");return expected.length>=32 && supplied.length===expected.length && supplied===expected;}
+function htmlEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+async function sendAdminNotification(env,listing){
+ const apiKey=env.RESEND_API_KEY||"",to=env.ADMIN_NOTIFICATION_EMAIL||"",from=env.RESEND_FROM_EMAIL||"";
+ if(!apiKey||!to||!from)return {sent:false,reason:"not_configured"};
+ const adminUrl=env.MARKETPLACE_ADMIN_URL||"https://mukulagri.com/ecosystem/marketplace-admin.html";
+ const title=htmlEscape(listing.title),reference=htmlEscape(listing.reference),product=htmlEscape(listing.product),district=htmlEscape(listing.district);
+ const subject="MUKUL Marketplace: New product submission "+listing.reference;
+ const text="A new product listing is awaiting content review.\n\nTitle: "+listing.title+"\nReference: "+listing.reference+"\nProduct: "+listing.product+"\nDistrict: "+listing.district+"\nStatus: Pending review\n\nOpen the administrator review panel: "+adminUrl+"\n\nThe administrator token is not included in this email.";
+ const html="<div style=\"font-family:Arial,sans-serif;line-height:1.6;color:#183b2b\"><h2>New MUKUL Marketplace submission</h2><p>A product listing is awaiting content review.</p><table cellpadding=\"7\" cellspacing=\"0\"><tr><td><b>Title</b></td><td>"+title+"</td></tr><tr><td><b>Reference</b></td><td>"+reference+"</td></tr><tr><td><b>Product</b></td><td>"+product+"</td></tr><tr><td><b>District</b></td><td>"+district+"</td></tr><tr><td><b>Status</b></td><td>Pending review</td></tr></table><p><a href=\""+htmlEscape(adminUrl)+"\" style=\"display:inline-block;background:#174c35;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold\">Open Administrator Review Panel</a></p><p style=\"font-size:12px;color:#607168\">Sign in using your administrator token. No access token or password is included in this email.</p></div>";
+ try{
+  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({from,to,subject,text,html})});
+  if(!response.ok){console.error("Marketplace admin notification failed with HTTP",response.status);return {sent:false,reason:"provider_error"};}
+  return {sent:true};
+ }catch(error){console.error("Marketplace admin notification request failed",error?.name||"Error");return {sent:false,reason:"network_error"};}
+}
 async function expireListings(db){
  const cutoff=new Date(Date.now()-7*24*60*60*1000).toISOString();
  const due=await db.prepare("SELECT reference_id FROM marketplace_listings WHERE status='published' AND COALESCE(published_at,reviewed_at,created_at)<=?").bind(cutoff).all();
@@ -46,7 +61,7 @@ export default {async fetch(request,env){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  if(method==="OPTIONS"){if(!allowed.includes(origin))return json({ok:false,error:"Origin not allowed."},403,origin,allowed);return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"Content-Type, Authorization","access-control-max-age":"600","vary":"Origin"}});}
  if(origin&&!allowed.includes(origin))return json({ok:false,error:"Origin not allowed."},403,origin,allowed);
- if(path==="/health"&&method==="GET")return json({ok:Boolean(env.DB&&env.RATE_LIMIT&&env.RATE_LIMIT_SALT&&env.ADMIN_TOKEN),service:"mukul-marketplace",mode:"moderated-listings",configuration:{database:Boolean(env.DB),rateLimit:Boolean(env.RATE_LIMIT),rateLimitSalt:Boolean(env.RATE_LIMIT_SALT),adminToken:Boolean(env.ADMIN_TOKEN)},missing:["DB","RATE_LIMIT","RATE_LIMIT_SALT","ADMIN_TOKEN"].filter(k=>!env[k])},env.DB&&env.RATE_LIMIT&&env.RATE_LIMIT_SALT&&env.ADMIN_TOKEN?200:503,origin,allowed);
+ if(path==="/health"&&method==="GET")return json({ok:Boolean(env.DB&&env.RATE_LIMIT&&env.RATE_LIMIT_SALT&&env.ADMIN_TOKEN&&env.RESEND_API_KEY&&env.ADMIN_NOTIFICATION_EMAIL&&env.RESEND_FROM_EMAIL),service:"mukul-marketplace",mode:"moderated-listings",configuration:{database:Boolean(env.DB),rateLimit:Boolean(env.RATE_LIMIT),rateLimitSalt:Boolean(env.RATE_LIMIT_SALT),adminToken:Boolean(env.ADMIN_TOKEN),emailProviderKey:Boolean(env.RESEND_API_KEY),adminNotificationEmail:Boolean(env.ADMIN_NOTIFICATION_EMAIL),emailSender:Boolean(env.RESEND_FROM_EMAIL)},missing:["DB","RATE_LIMIT","RATE_LIMIT_SALT","ADMIN_TOKEN","RESEND_API_KEY","ADMIN_NOTIFICATION_EMAIL","RESEND_FROM_EMAIL"].filter(k=>!env[k])},env.DB&&env.RATE_LIMIT&&env.RATE_LIMIT_SALT&&env.ADMIN_TOKEN&&env.RESEND_API_KEY&&env.ADMIN_NOTIFICATION_EMAIL&&env.RESEND_FROM_EMAIL?200:503,origin,allowed);
  if(!env.DB)return json({ok:false,error:"Marketplace service is not configured."},503,origin,allowed);
  if(path==="/v1/marketplace/listings"&&method==="GET"){
   const q=clean(url.searchParams.get("q")||"",80),category=clean(url.searchParams.get("category")||"",30),district=clean(url.searchParams.get("district")||"",60);
@@ -68,7 +83,8 @@ export default {async fetch(request,env){
   try{await env.DB.prepare("INSERT INTO marketplace_listings (reference_id,title,description,seller_name,mobile,product,category,district,upazila,quantity,unit,price_bdt,image_url,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'pending_review',?)").bind(reference,v.title,v.description,v.sellerName,v.mobile,v.product,v.category,v.district,v.upazila,v.quantity,v.unit,v.priceBdt,v.imageUrl,now).run();
    await env.DB.prepare("INSERT INTO marketplace_listing_audit (reference_id,event_type,created_at) VALUES (?,'listing_submitted',?)").bind(reference,now).run();
   }catch{return json({ok:false,error:"The listing could not be saved. Please try again."},503,origin,allowed);}
-  return json({ok:true,reference,status:"pending_review",message:"Your listing has been submitted for content review. It will appear publicly only after approval."},201,origin,allowed);
+  const notification=await sendAdminNotification(env,{title:v.title,reference,product:v.product,district:v.district});
+  return json({ok:true,reference,status:"pending_review",notificationSent:notification.sent,message:"Your listing has been submitted for content review. It will appear publicly only after approval."},201,origin,allowed);
  }
  if(path==="/v1/marketplace/admin/pending"&&method==="GET"){
   if(!admin(request,env))return json({ok:false,error:"Unauthorized."},401,origin,allowed);
@@ -91,4 +107,4 @@ export default {async fetch(request,env){
  if(!env.DB)throw new Error("Marketplace database is not configured.");
  ctx.waitUntil(expireListings(env.DB));
 }};
-export {validate,expireListings};
+export {validate,expireListings,sendAdminNotification};
