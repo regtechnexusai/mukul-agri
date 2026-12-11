@@ -58,6 +58,25 @@ Production resources are declared in `wrangler.toml` and are separate from stagi
 
 Do not update the production Marketplace page API endpoint until the production Worker health check and end-to-end tests pass. The frontend currently points to staging by design until this final cutover is separately reviewed.
 
+## Administrator email notifications
+
+After a listing has been validated, saved in D1 as `pending_review`, and its submission audit event has been written, the Worker sends an email notification to the configured administrator address using the Resend transactional email API. The email contains the listing title, reference, product, district, pending-review status and a direct link to `https://mukulagri.com/ecosystem/marketplace-admin.html`.
+
+The email never contains the administrator token. The administrator must enter the token in the review panel; the API continues to enforce Bearer-token authorization. The review panel remains marked `noindex,nofollow`, and its public URL is removed from the Ecosystem overview. Hiding the URL is not treated as an access control.
+
+Configure these Worker runtime values independently in staging and production:
+
+- Secret `RESEND_API_KEY`: a Resend API key with permission to send email.
+- Variable `ADMIN_NOTIFICATION_EMAIL`: the administrator's receiving email address.
+- Variable `RESEND_FROM_EMAIL`: a sender identity verified in Resend, for example `MUKUL Agriculture Hub <notifications@your-verified-domain>`.
+- Optional variable `MARKETPLACE_ADMIN_URL`: defaults to the production review-panel URL.
+
+Set the API key as a secret, never as a committed variable. Verify the sending domain and its DNS records with Resend before testing. The health endpoint reports whether all email configuration fields are present without exposing their values.
+
+If the email provider is unavailable or not configured, the listing remains safely saved as `pending_review`; the API response returns `notificationSent: false`. The submitter is not asked to resubmit, avoiding duplicate listings. Monitor Worker logs and retry notification operationally after restoring the provider configuration.
+
+The email is triggered only after successful database persistence. Invalid submissions and failed database writes do not generate notifications. The notification contains no seller mobile number, access token, or password.
+
 ## Admin console
 
 The restricted review console is `/ecosystem/marketplace-admin.html`. It sends the administrator token as a Bearer credential over HTTPS and keeps it only in the current page memory. The page is marked noindex/nofollow. The API enforces authorization server-side; hiding the page URL is not treated as security.
