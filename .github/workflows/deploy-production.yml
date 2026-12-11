@@ -51,10 +51,23 @@ jobs:
           test -s _site/ecosystem/workbench.html
           grep -Fq 'checks evidenced' _site/ecosystem/workbench.html
           grep -Fq 'No submission endpoint' _site/ecosystem/workbench.html
-          ! grep -Eq 'fetch[[:space:]]*\\(|XMLHttpRequest|localStorage|sessionStorage' _site/ecosystem/workbench.html
+          ! grep -Eq 'fetch[[:space:]]*\\\\(|XMLHttpRequest|localStorage|sessionStorage' _site/ecosystem/workbench.html
           touch _site/.nojekyll
           test -s _site/institutional-finance/index.html
           test "$(cat _site/CNAME)" = "mukulagri.com"
+
+      - name: Apply shared homepage header and footer to all published pages
+        run: |
+          set -eu
+          python3 scripts/normalize-site-shell.py _site
+          cp assets/js/google-translate.js _site/assets/js/google-translate.js
+          cp mukul-site-shell.js _site/mukul-site-shell.js
+          test -s _site/mukul-site-shell.js
+          PAGE_COUNT="$(find _site -name '*.html' -type f | wc -l)"
+          HEADER_COUNT="$(grep -rl 'class="site-header"' _site --include='*.html' | wc -l)"
+          FOOTER_COUNT="$(grep -rl 'class="site-footer mukul-global-footer"' _site --include='*.html' | wc -l)"
+          test "$HEADER_COUNT" -eq "$PAGE_COUNT"
+          test "$FOOTER_COUNT" -eq "$PAGE_COUNT"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
