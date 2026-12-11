@@ -81,7 +81,7 @@ export default {
         mode: "intake-only",
         configuration,
         missing
-      }, configured ? 200 : 503, origin || undefined);
+      }, configured ? 200 : 503, origin && allowed.includes(origin) ? origin : undefined);
     }
     if (!configured) {
       return json({ ok: false, error: "Marketplace intake service is not configured." }, 503);
