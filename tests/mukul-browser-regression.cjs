@@ -64,46 +64,51 @@ const voiceRoutes = [
     await page.close();
   }
 
-  // Marketplace buyer/seller actions navigate directly to their local draft workflows (no journey popups).
+  // Marketplace: anonymous product submission with seller-contact consent and content-review notice.
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     page.on('pageerror', error => failures.push('marketplace workflow page error: ' + error.message));
+    let submitted = null;
+    await page.route('**/v1/marketplace/listings**', async route => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ listings: [] }) });
+      } else if (route.request().method() === 'POST') {
+        submitted = route.request().postDataJSON();
+        await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, reference: 'MKT-REGRESSION-001', status: 'pending_review' }) });
+      } else {
+        await route.fulfill({ status: 405, body: '' });
+      }
+    });
     const response = await page.goto(base + '/ecosystem/marketplace.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Marketplace page did not load');
-    assert.equal(await page.locator('.preview-btn').count(), 0, 'Journey preview popup triggers should be removed');
-    await page.locator('.cta-action[href="#seller-draft"]').click();
-    await page.waitForFunction(() => location.hash === '#seller-draft');
-    assert.ok(await page.locator('#seller-draft').isVisible(), 'Seller draft workflow is not reachable');
-    await page.locator('.cta-action[href="#buyer-sourcing"]').click();
-    await page.waitForFunction(() => location.hash === '#buyer-sourcing');
-    assert.ok(await page.locator('#buyer-sourcing').isVisible(), 'Buyer sourcing workflow is not reachable');
-    // Mandatory buyer identity/contact fields must be populated before native form validation permits preview.
-    await page.locator('#buyerPreviewForm input[name="buyerName"]').fill('Regression Buyer');
-    await page.locator('#buyerPreviewForm input[name="buyerMobile"]').fill('01712345678');
-    assert.equal(await page.locator('#buyerPreviewForm input[name="buyerName"]').getAttribute('required'), '');
-    assert.equal(await page.locator('#buyerPreviewForm input[name="buyerMobile"]').getAttribute('required'), '');
-    await page.locator('#buyerPreviewForm select[name="commodity"]').selectOption({ index: 1 });
-    await page.locator('#buyerPreviewForm input[name="quantity"]').fill('5');
-    await page.locator('#buyerPreviewForm select[name="district"]').selectOption({ index: 1 });
-    await page.locator('#buyerPreviewForm button[type="submit"]').click();
-    const buyerResult = page.locator('#buyerPreviewResult');
-    assert.ok(await buyerResult.isVisible(), 'Buyer local draft preview was not generated');
-    assert.match(await buyerResult.innerText(), /PREVIEW ONLY.*not submitted, saved, verified, published or shared/i);
-    // Mandatory seller identity/contact, asking price and product details are required.
-    await page.locator('#sellerPreviewForm input[name="sellerName"]').fill('Regression Seller');
-    await page.locator('#sellerPreviewForm input[name="sellerMobile"]').fill('01812345678');
-    assert.equal(await page.locator('#sellerPreviewForm input[name="sellerName"]').getAttribute('required'), '');
-    assert.equal(await page.locator('#sellerPreviewForm input[name="sellerMobile"]').getAttribute('required'), '');
-    await page.locator('#sellerPreviewForm select[name="product"]').selectOption({ index: 1 });
-    await page.locator('#sellerPreviewForm input[name="quantity"]').fill('2');
-    await page.locator('#sellerPreviewForm input[name="price"]').fill('1250');
-    await page.locator('#sellerPreviewForm textarea[name="details"]').fill('Regression test sample product details');
-    await page.locator('#sellerPreviewForm select[name="district"]').selectOption({ index: 1 });
-    await page.locator('#sellerPreviewForm button[type="submit"]').click();
-    const sellerResult = page.locator('#sellerPreviewResult');
-    assert.ok(await sellerResult.isVisible(), 'Seller local draft preview was not generated');
-    assert.match(await sellerResult.innerText(), /PREVIEW ONLY.*not submitted, saved, verified, published or shared/i);
-    assert.equal(await page.locator('#infoModal.open').count(), 0, 'Buyer/seller workflow action unexpectedly opened a modal');
+    assert.equal(await page.locator('#listingForm').count(), 1, 'Anonymous listing form must be available');
+    assert.equal(await page.locator('#buyerPreviewForm, #sellerPreviewForm').count(), 0, 'Obsolete buyer/seller draft forms must not return');
+    assert.match(await page.locator('body').innerText(), /without creating an account/i);
+    assert.match(await page.locator('body').innerText(), /reviewed only for prohibited or harmful content/i);
+    const form = page.locator('#listingForm');
+    assert.equal(await form.locator('input[name="sellerName"]').getAttribute('required'), '');
+    assert.equal(await form.locator('input[name="mobile"]').getAttribute('required'), '');
+    assert.equal(await form.locator('input[name="contactConsent"]').getAttribute('required'), '',
+      'Public seller-contact consent must be mandatory');
+    await form.locator('input[name="title"]').fill('Regression Boro paddy');
+    await form.locator('input[name="product"]').fill('Boro paddy');
+    await form.locator('select[name="category"]').selectOption('grains');
+    await form.locator('input[name="sellerName"]').fill('Regression Seller');
+    await form.locator('input[name="mobile"]').fill('01812345678');
+    await form.locator('input[name="quantity"]').fill('2');
+    await form.locator('input[name="unit"]').fill('maund');
+    await form.locator('input[name="priceBdt"]').fill('1250');
+    await form.locator('input[name="district"]').fill('Dhaka');
+    await form.locator('textarea[name="description"]').fill('Regression listing for browser test only.');
+    await form.locator('input[name="contactConsent"]').check();
+    await form.locator('button[type="submit"]').click();
+    await page.waitForFunction(() => document.querySelector('#submitResult')?.hidden === false);
+    assert.ok(submitted, 'Marketplace submission was not sent to the API');
+    assert.equal(submitted.sellerName, 'Regression Seller');
+    assert.equal(submitted.mobile, '01812345678');
+    assert.equal(submitted.contactConsent, true);
+    assert.match(await page.locator('#submitResult').innerText(), /MKT-REGRESSION-001|pending review/i);
+    assert.equal(await page.locator('.preview-btn').count(), 0, 'Obsolete journey preview controls must remain absent');
     await page.close();
   }
 
@@ -191,12 +196,13 @@ const voiceRoutes = [
     const response = await page.goto(base + '/ecosystem/marketplace-register.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Marketplace registration page did not load');
     assert.match(await page.title(), /MUKUL Agri Market/i);
-    assert.match(await page.locator('body').innerText(), /not yet accepting submissions/i);
-    assert.match(await page.locator('body').innerText(), /no personal information is collected or transmitted/i);
-    const disabledFields = page.locator('.fields input:disabled, .fields select:disabled, .fields textarea:disabled');
-    assert.ok(await disabledFields.count() >= 8, 'Registration preview fields should remain disabled');
-    const forms = page.locator('form');
-    assert.equal(await forms.count(), 0, 'Registration preview must not expose a submitting form');
+    const registerBody = await page.locator('body').innerText();
+    assert.match(registerBody, /Post a product without registration/i);
+    assert.match(registerBody, /No account, OTP, seller registration, subscription or payment is required/i);
+    assert.match(registerBody, /content-only review/i);
+    assert.match(registerBody, /does not verify seller identity or business documents/i);
+    assert.equal(await page.locator('a[href="/ecosystem/marketplace.html#post"]').count(), 1,
+      'Registration guidance must link to the public product submission form');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 1, 'Marketplace registration page has mobile horizontal overflow');
     await page.close();
