@@ -1,6 +1,6 @@
 # MUKUL Marketplace — content-moderated listings
 
-This Worker extends the existing isolated staging intake service into a public agricultural listing API with a content-only administrator review gate. The legacy intake tables and records remain untouched.
+This Worker provides a public agricultural listing API with a content-only administrator review gate. The legacy intake tables and records remain untouched.
 
 ## Operating model
 
@@ -21,18 +21,42 @@ This Worker extends the existing isolated staging intake service into a public a
 - `POST /v1/marketplace/admin/listings/{reference}/reject`: protected rejection.
 - `OPTIONS`: CORS preflight.
 
-## Required Cloudflare staging configuration
+## Environment isolation
 
-Existing staging D1 and rate-limit bindings remain in `wrangler.toml`. The new migration `0002_marketplace_listings.sql` creates separate listing and listing-audit tables and does not alter the legacy intake schema.
+The Worker has separate Wrangler environments:
 
-1. Set a high-entropy administrator token as a Worker runtime secret for `marketplace-intake-staging`: `npx wrangler secret put ADMIN_TOKEN --env staging`. Use at least 32 random characters. Do not commit it or paste it into source files.
-2. Confirm `RATE_LIMIT_SALT` is already configured as a runtime secret.
-3. Apply the new migration to the existing staging D1 database: `npx wrangler d1 migrations apply mukul-marketplace-intake-staging --remote --env staging`.
-4. Deploy the staging Worker: `npx wrangler deploy --env staging`.
+| Resource | Staging | Production |
+|---|---|---|
+| Worker | `marketplace-intake-staging` | `marketplace-intake-production` |
+| D1 | `mukul-marketplace-intake-staging` | `mukul-marketplace-intake-production` |
+| D1 ID | `71df13b1-3929-4848-b7ba-73310075e5c1` | `03da9dc2-09b3-4626-9f4b-f4b557b312f5` |
+| Allowed origin | `https://mukul-agri-staging.pages.dev` | `https://mukulagri.com` |
+| Rate-limit namespace | `7122026121101` | `7122026121102` |
+
+Production uses a separate rate-limit namespace ID. Confirm that `7122026121102` is not already assigned to another rate-limit binding in the Cloudflare account before deploying. Do not reuse the staging namespace. Production secrets must also be independently generated and configured; never copy or commit staging secret values.
+
+## Staging setup
+
+1. Set a high-entropy administrator token as a Worker runtime secret: `npx wrangler secret put ADMIN_TOKEN --env staging`. Use at least 32 random characters. Do not commit it or paste it into source files.
+2. Confirm `RATE_LIMIT_SALT` is configured as a runtime secret.
+3. Apply the migration: `npm run db:migrate:staging`.
+4. Deploy: `npm run deploy:staging`.
 5. Verify `GET /health` returns 200 and all four configuration checks are true.
-6. Keep the exact staging Pages origin in `ALLOWED_ORIGINS`. Do not add production origin or production resources until production configuration is separately prepared and approved.
 
-The staging Worker must not be connected to a production database. GitHub Pages deployment does not deploy the Worker or apply D1 migrations.
+## Production setup
+
+Production resources are declared in `wrangler.toml` and are separate from staging. The production D1 database has already been created in Cloudflare.
+
+1. Confirm the production rate-limit namespace ID in the table above is unused in this Cloudflare account.
+2. From this directory, install the pinned dependencies with `npm ci`.
+3. Set a newly generated production-only administrator token: `npx wrangler secret put ADMIN_TOKEN --env production`. It must be at least 32 random characters. Do not reuse the staging token.
+4. Set a separately generated production salt: `npx wrangler secret put RATE_LIMIT_SALT --env production`. Do not reuse the staging salt.
+5. Apply the production migration: `npm run db:migrate:production`.
+6. Deploy the production Worker: `npm run deploy:production`.
+7. Verify `https://marketplace-intake-production.<your-workers-subdomain>.workers.dev/health` returns 200 and all four configuration checks are true.
+8. Test the production public listings endpoint and a controlled test submission, then approve/reject it through the admin console.
+
+Do not update the production Marketplace page API endpoint until the production Worker health check and end-to-end tests pass. The frontend currently points to staging by design until this final cutover is separately reviewed.
 
 ## Admin console
 
@@ -44,8 +68,9 @@ The current submission accepts an optional HTTPS image URL and validates the URL
 
 ## Tests
 
-Run `npm test` from this directory. Tests cover validation, public-contact consent, HTTPS image URLs, published-only public queries, and admin access denial.
+Run `npm test` from this directory. Tests cover validation, public-contact consent, HTTPS image URLs, published-only public queries, and admin access denial. Validate both Wrangler environments without deploying:
 
-## Production readiness boundary
+- `npx wrangler deploy --dry-run --env staging`
+- `npx wrangler deploy --dry-run --env production`
 
-This branch is a code implementation for staging review. It is not production-active until the staging migration, runtime secrets, Worker deployment and end-to-end tests are completed. Production requires its own Worker environment, D1 database, rate-limit namespace, secrets and exact CORS allowlist. Do not reuse staging identifiers or credentials.
+GitHub Pages deployment does not deploy the Worker or apply D1 migrations.
