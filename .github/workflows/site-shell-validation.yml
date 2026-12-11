@@ -47,4 +47,5 @@ jobs:
       - name: Confirm protected application logic remains untouched
         run: |
           set -eu
+          git fetch origin main --depth=1
           git diff --exit-code origin/main -- mukul-main.js mukul-image-analysis.js workers/ phase-2-lab/
