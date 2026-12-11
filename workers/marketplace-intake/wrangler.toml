@@ -5,7 +5,6 @@ workers_dev = true
 preview_urls = true
 
 # The default environment intentionally has no database or rate-limit bindings.
-# The staging environment below is the only environment configured for this service.
 
 [env.staging]
 name = "marketplace-intake-staging"
@@ -21,9 +20,32 @@ migrations_dir = "migrations"
 
 [[env.staging.ratelimits]]
 name = "RATE_LIMIT"
-# Account-unique namespace reserved for this staging Worker.
 namespace_id = "7122026121101"
 
   [env.staging.ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Production is isolated from staging: separate D1, rate-limit namespace,
+# secrets and exact browser origin. Never copy staging identifiers or secrets.
+
+[env.production]
+name = "marketplace-intake-production"
+
+[env.production.vars]
+ALLOWED_ORIGINS = "https://mukulagri.com"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "mukul-marketplace-intake-production"
+database_id = "03da9dc2-09b3-4626-9f4b-f4b557b312f5"
+migrations_dir = "migrations"
+
+[[env.production.ratelimits]]
+name = "RATE_LIMIT"
+# Separate account namespace; confirm no existing binding uses this ID.
+namespace_id = "7122026121102"
+
+  [env.production.ratelimits.simple]
   limit = 5
   period = 60
