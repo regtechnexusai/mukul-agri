@@ -4,6 +4,10 @@ compatibility_date = "2026-12-10"
 workers_dev = true
 preview_urls = true
 
+# Expire public listings hourly once they have been published for seven days.
+[triggers]
+crons = ["0 * * * *"]
+
 # The default environment intentionally has no database or rate-limit bindings.
 
 [env.staging]
