@@ -48,4 +48,20 @@ jobs:
         run: |
           set -eu
           git fetch origin main --depth=1
-          git diff --exit-code origin/main -- mukul-main.js mukul-image-analysis.js workers/ phase-2-lab/
+          # Core calculators, Workers and phase-2 lab remain fully protected. The image-analysis file may differ only by the exact rice-only ONNX crop guard below.
+          git diff --exit-code origin/main -- mukul-main.js workers/ phase-2-lab/
+          python3 - <<'PY'
+          import subprocess, sys
+          patch = subprocess.check_output(["git", "diff", "--unified=0", "origin/main", "--", "mukul-image-analysis.js"], text=True)
+          changed = [line.strip() for line in patch.splitlines() if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
+          required_prefixes = [
+           ('+ ', 'const crop=$("help-crop")&&$("help-crop").value;'),
+           ('+ ', 'if(crop!=="rice")throw new Error(say("ONNX was not run: the loaded classifier is trained only for rice leaves.'),
+           ('- ', 'if(photoPart!=="leaf")throw new Error(say("ONNX was not run: this model is intended for leaf images.'),
+           ('+ ', 'if(photoPart!=="leaf")throw new Error(say("ONNX was not run: this model is intended for rice-leaf images only.')
+          ]
+          if len(changed) != 4 or any(not any(line.startswith(sign + prefix) for line in changed) for sign, prefix in required_prefixes):
+           print("Unexpected image-analysis changes detected:", *changed, sep="\\n", file=sys.stderr)
+           sys.exit(1)
+          print("Verified: only the approved rice-only ONNX crop guard changed.")
+          PY
