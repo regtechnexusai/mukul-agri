@@ -231,6 +231,13 @@ const voiceRoutes = [
     await page.addInitScript(() => {window.__mukulDownloadAnchorsAttached=[];const originalClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.__mukulDownloadAnchorsAttached.push(this.isConnected);return originalClick.call(this);};});
     const response = await page.goto(base + '/ecosystem/workbench.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Workbench page did not load');
+    assert.match(await page.locator('link[rel="stylesheet"][href*="shared-shell.css"]').getAttribute('href'), /v=20261210$/, 'Workbench should request the refreshed shared shell stylesheet');
+    const mobileFooterColumns = await page.locator('.site-footer .footer-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    assert.equal(mobileFooterColumns, 1, 'Footer should use a single readable column on narrow mobile screens');
+    await page.setViewportSize({ width: 700, height: 900 });
+    const tabletFooterColumns = await page.locator('.site-footer .footer-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    assert.equal(tabletFooterColumns, 2, 'Footer should use two columns on tablet-width screens');
+    await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.locator('.module .item > input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
     assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '0 of 25 applicable checks evidenced', 'Initial progress announcement should be zero');
