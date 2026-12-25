@@ -556,6 +556,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <article class="mukul-ai-result"><h5>Gemini Vision — locked module / লক করা মডিউল</h5><pre id="mukul-vision-result">Locked for future deployment. No API key or image is sent.</pre></article>
        </div>
        <p class="mukul-ai-meta">ONNX model: <a href="https://huggingface.co/nihal4/rice-disease-model" target="_blank" rel="noopener noreferrer">nihal4/rice-disease-model</a> (Apache-2.0; 4 classes; model card reports 98.47% validation accuracy, not independent field accuracy). Runtime: <a href="https://onnxruntime.ai/docs/tutorials/web/" target="_blank" rel="noopener noreferrer">ONNX Runtime Web</a>. Vision model: Gemini 3.8 Flash. Research comparison only; no clinical/agronomic diagnosis.</p>
+
+       <section class="mukul-ai-result" id="mukul-image-preparation" aria-labelledby="mukul-prep-title" style="margin:16px 0;padding:16px;border:1px solid #cfe2d6;border-radius:16px">
+        <h4 id="mukul-prep-title" data-en="Prepare a research photo on this device" data-bn="এই ডিভাইসে গবেষণার ছবি প্রস্তুত করুন">এই ডিভাইসে গবেষণার ছবি প্রস্তুত করুন</h4>
+        <p data-en="Uses the existing photo upload and subject selection above. The first selected photo is center-cropped to 224 × 224 and re-encoded as JPEG. No original EXIF/GPS metadata is copied; no image is uploaded." data-bn="উপরের বিদ্যমান ছবি আপলোড ও বিষয় নির্বাচন ব্যবহার করে। প্রথম ছবিটি মাঝখান থেকে 224 × 224 আকারে কেটে নতুন JPEG তৈরি হয়। মূল EXIF/GPS metadata কপি হয় না; কোনো ছবি আপলোড হয় না।">উপরের বিদ্যমান ছবি আপলোড ও বিষয় নির্বাচন ব্যবহার করে। প্রথম ছবিটি মাঝখান থেকে 224 × 224 আকারে কেটে নতুন JPEG তৈরি হয়। মূল EXIF/GPS metadata কপি হয় না; কোনো ছবি আপলোড হয় না।</p>
+        <div id="mukul-prepared-preview-wrap" hidden style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+         <canvas id="mukul-prepared-canvas" width="224" height="224" style="width:224px;max-width:100%;height:auto;border-radius:12px;border:1px solid #d5e2da" aria-label="Prepared 224 by 224 crop image"></canvas>
+         <div style="min-width:180px;flex:1"><p id="mukul-prepared-metrics" class="photo-quality-note" aria-live="polite">—</p><p id="mukul-prepared-status" class="photo-quality-note" role="status" aria-live="polite"></p></div>
+        </div>
+        <div class="ai-buttons">
+         <button type="button" id="mukul-prepare-local-tensor" disabled data-en="Prepare local Leaf tensor" data-bn="পাতার local tensor প্রস্তুত করুন">পাতার local tensor প্রস্তুত করুন</button>
+         <button type="button" id="mukul-add-prepared-sample" disabled data-en="Add research sample" data-bn="গবেষণার নমুনা যোগ করুন">গবেষণার নমুনা যোগ করুন</button>
+         <button type="button" id="mukul-export-prepared-samples" disabled data-en="Export JSON dataset" data-bn="JSON ডেটাসেট ডাউনলোড">JSON ডেটাসেট ডাউনলোড</button>
+         <button type="button" id="mukul-clear-prepared-samples" disabled data-en="Clear session samples" data-bn="সেশনের নমুনা মুছুন">সেশনের নমুনা মুছুন</button>
+        </div>
+        <p id="mukul-prepared-sample-count" class="photo-quality-note" aria-live="polite">নমুনা: ০</p>
+        <div id="mukul-prepared-sample-list" aria-live="polite"></div>
+        <p class="photo-quality-note" data-en="This tensor-preparation step is not AI inference or disease diagnosis. The existing ONNX research tool above remains separate and retains its existing behaviour." data-bn="এই tensor প্রস্তুতির ধাপে AI inference বা রোগ নির্ণয় হয় না। উপরের বিদ্যমান ONNX গবেষণা টুলটি আলাদা এবং আগের আচরণ অপরিবর্তিত থাকবে।">এই tensor প্রস্তুতির ধাপে AI inference বা রোগ নির্ণয় হয় না। উপরের বিদ্যমান ONNX গবেষণা টুলটি আলাদা এবং আগের আচরণ অপরিবর্তিত থাকবে।</p>
+       </section>
       </section></details>
       <p class="media-status" id="media-status" data-i18n="mediaPrivacy">Media is previewed locally by default. ONNX testing runs on this device. Gemini Vision is retained as a locked module and is inactive until an approved server-side integration is deployed on an authorised domain. ONNX output is not a diagnosis or treatment recommendation.</p>
      </div>     <details class="crop-optional-details">
@@ -710,6 +728,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 <script src="mukul-image-analysis.js" defer></script>
+<script src="rice-image-preparation.js" defer></script>
 
   <script src="/assets/js/google-translate.js" defer></script>
 </body>
