@@ -66,18 +66,18 @@ jobs:
           # Farm Records is intentionally changed by the restore-validation security fix in this PR.
           # Core calculators and phase-2 lab remain fully protected. The image-analysis file may differ only by the exact rice-only ONNX crop guard below.
           git diff --exit-code origin/main -- mukul-main.js phase-2-lab/
-python3 - <<'PY'
-import subprocess, sys
-patch = subprocess.check_output(["git", "diff", "--unified=0", "origin/main", "--", "mukul-image-analysis.js"], text=True)
-changed = [line for line in patch.splitlines() if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
-allowed = {
- '+ const crop=$("help-crop")&&$("help-crop").value;',
- '+ if(crop!=="rice")throw new Error(say("ONNX was not run: the loaded classifier is trained only for rice leaves. Select Rice to use this research-only model; horticultural and other crop photos are out of scope.","ONNX চালানো হয়নি: এই classifier শুধু ধানের পাতার জন্য প্রশিক্ষিত। এই গবেষণামূলক মডেল ব্যবহার করতে Rice নির্বাচন করুন; উদ্যান ও অন্য ফসলের ছবি এর আওতাভুক্ত নয়."));',
- '- if(photoPart!=="leaf")throw new Error(say("ONNX was not run: this model is intended for leaf images. Select “Leaf” only when the photo mainly shows a rice leaf; panicle/grain images are out of scope.","ONNX চালানো হয়নি: এই মডেল পাতার ছবির জন্য। ছবিতে প্রধানত ধানের পাতা থাকলেই “পাতা” নির্বাচন করুন; শিষ/দানার ছবি এই মডেলের আওতাভুক্ত নয়."));',
- '+ if(photoPart!=="leaf")throw new Error(say("ONNX was not run: this model is intended for rice-leaf images only. Select “Leaf” only when the photo mainly shows a rice leaf; panicle/grain images are out of scope.","ONNX চালানো হয়নি: এই মডেল শুধু ধানের পাতার ছবির জন্য। ছবিতে প্রধানত ধানের পাতা থাকলেই “পাতা” নির্বাচন করুন; শিষ/দানার ছবি এই মডেলের আওতাভুক্ত নয়."));'
-}
-if set(changed) != allowed:
- print("Unexpected image-analysis changes detected:", *changed, sep="\\n", file=sys.stderr)
- sys.exit(1)
-print("Verified: only the explicitly approved rice-only ONNX crop guard changed.")
-PY
+          python3 - <<'PY'
+          import subprocess, sys
+          patch = subprocess.check_output(["git", "diff", "--unified=0", "origin/main", "--", "mukul-image-analysis.js"], text=True)
+          changed = [line for line in patch.splitlines() if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
+          allowed = {
+           '+ const crop=$("help-crop")&&$("help-crop").value;',
+           '+ if(crop!=="rice")throw new Error(say("ONNX was not run: the loaded classifier is trained only for rice leaves. Select Rice to use this research-only model; horticultural and other crop photos are out of scope.","ONNX চালানো হয়নি: এই classifier শুধু ধানের পাতার জন্য প্রশিক্ষিত। এই গবেষণামূলক মডেল ব্যবহার করতে Rice নির্বাচন করুন; উদ্যান ও অন্য ফসলের ছবি এর আওতাভুক্ত নয়."));',
+           '- if(photoPart!=="leaf")throw new Error(say("ONNX was not run: this model is intended for leaf images. Select “Leaf” only when the photo mainly shows a rice leaf; panicle/grain images are out of scope.","ONNX চালানো হয়নি: এই মডেল পাতার ছবির জন্য। ছবিতে প্রধানত ধানের পাতা থাকলেই “পাতা” নির্বাচন করুন; শিষ/দানার ছবি এই মডেলের আওতাভুক্ত নয়."));',
+           '+ if(photoPart!=="leaf")throw new Error(say("ONNX was not run: this model is intended for rice-leaf images only. Select “Leaf” only when the photo mainly shows a rice leaf; panicle/grain images are out of scope.","ONNX চালানো হয়নি: এই মডেল শুধু ধানের পাতার ছবির জন্য। ছবিতে প্রধানত ধানের পাতা থাকলেই “পাতা” নির্বাচন করুন; শিষ/দানার ছবি এই মডেলের আওতাভুক্ত নয়."));'
+          }
+          if set(changed) != allowed:
+           print("Unexpected image-analysis changes detected:", *changed, sep="\\n", file=sys.stderr)
+           sys.exit(1)
+          print("Verified: only the explicitly approved rice-only ONNX crop guard changed.")
+          PY
