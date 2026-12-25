@@ -492,7 +492,35 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="media-intro-short" data-en="Add a clear photo in daylight if you wish. Your selected media is previewed in this browser." data-bn="ইচ্ছা হলে দিনের আলোতে পরিষ্কার ছবি যোগ করুন। আপনার নির্বাচিত ছবি এই ব্রাউজারেই দেখা যাবে।">ইচ্ছা হলে দিনের আলোতে পরিষ্কার ছবি যোগ করুন। আপনার নির্বাচিত ছবি এই ব্রাউজারেই দেখা যাবে।</p><details class="mukul-technical-details"><summary data-en="Privacy & AI technical details" data-bn="গোপনীয়তা ও AI-এর প্রযুক্তিগত বিস্তারিত">গোপনীয়তা ও AI-এর প্রযুক্তিগত বিস্তারিত</summary><p>Add clear photos in daylight: the whole plant, a close-up of affected parts, both sides of a leaf, and a healthy comparison plant where possible. Photos are previewed on this device by default. The optional Gemini Vision module is preserved but locked. It will only be enabled through an approved server-side integration on an authorised domain.</p><p>Media preview is local by default. ONNX testing, if used, runs on this device and may download a runtime and model file from external providers. Gemini Vision remains locked and does not receive images.</p></details><p class="privacy-inline" data-en="Privacy: crop photos may contain location metadata. This prototype does not guarantee EXIF removal. Avoid sharing sensitive images." data-bn="গোপনীয়তা: ফসলের ছবিতে অবস্থান-সংক্রান্ত মেটাডেটা থাকতে পারে। এই প্রোটোটাইপে EXIF তথ্য মুছে ফেলার নিশ্চয়তা নেই। সংবেদনশীল ছবি শেয়ার করবেন না।">গোপনীয়তা: ফসলের ছবিতে অবস্থান-সংক্রান্ত মেটাডেটা থাকতে পারে। এই প্রোটোটাইপে EXIF তথ্য মুছে ফেলার নিশ্চয়তা নেই। সংবেদনশীল ছবি শেয়ার করবেন না।</p><a class="privacy-inline-link" href="/farm-records/privacy.html" data-en="Read privacy and limitations" data-bn="গোপনীয়তা ও সীমাবদ্ধতা পড়ুন">গোপনীয়তা ও সীমাবদ্ধতা পড়ুন</a>
 <a class="privacy-inline-link" href="/knowledge/responsible-ai.html" data-en="Responsible AI & crop advisory" data-bn="দায়িত্বশীল AI ও ফসল পরামর্শ">দায়িত্বশীল AI ও ফসল পরামর্শ</a>
 <a class="privacy-inline-link" href="/knowledge/trusted-sources.html" data-en="Trusted agricultural source register" data-bn="বিশ্বস্ত কৃষি তথ্যসূত্র রেজিস্টার">বিশ্বস্ত কৃষি তথ্যসূত্র রেজিস্টার</a>
-      <label for="crop-photos" data-i18n="mediaPhotoLabel">Upload up to 5 photos</label><input id="crop-photos" type="file" accept="image/*" multiple>
+      <label for="crop-photos" data-i18n="mediaPhotoLabel">Upload up to 5 photos</label><input id="crop-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <section class="mukul-ai-result" id="mukul-image-preparation" aria-labelledby="mukul-prep-title" style="margin:14px 0;padding:16px;border:1px solid #cfe2d6;border-radius:16px">
+       <h4 id="mukul-prep-title" data-en="Prepare a research photo on this device" data-bn="এই ডিভাইসে গবেষণার ছবি প্রস্তুত করুন">এই ডিভাইসে গবেষণার ছবি প্রস্তুত করুন</h4>
+       <p data-en="The first selected photo is center-cropped to 224 × 224 and re-encoded as JPEG. The prepared copy excludes the original EXIF/GPS metadata; the original file is not modified or uploaded." data-bn="নির্বাচিত প্রথম ছবিটি মাঝখান থেকে 224 × 224 আকারে কেটে নতুন JPEG তৈরি করা হবে। প্রস্তুতকৃত কপিতে মূল EXIF/GPS metadata থাকবে না; মূল ফাইল পরিবর্তন বা আপলোড করা হবে না।">নির্বাচিত প্রথম ছবিটি মাঝখান থেকে 224 × 224 আকারে কেটে নতুন JPEG তৈরি করা হবে। প্রস্তুতকৃত কপিতে মূল EXIF/GPS metadata থাকবে না; মূল ফাইল পরিবর্তন বা আপলোড করা হবে না।</p>
+       <div id="mukul-prepared-preview-wrap" hidden style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+        <canvas id="mukul-prepared-canvas" width="224" height="224" style="width:224px;max-width:100%;height:auto;border-radius:12px;border:1px solid #d5e2da" aria-label="Prepared 224 by 224 crop image"></canvas>
+        <div style="min-width:180px;flex:1"><p id="mukul-prepared-metrics" class="photo-quality-note" aria-live="polite">—</p><p id="mukul-prepared-status" class="photo-quality-note" role="status" aria-live="polite"></p></div>
+       </div>
+       <div class="field-grid" style="margin:12px 0">
+        <label for="mukul-photo-part" data-en="Main subject in photo" data-bn="ছবির প্রধান বিষয়">ছবির প্রধান বিষয়</label>
+        <select id="mukul-photo-part">
+         <option value="">নির্বাচন করুন / Select photo subject</option>
+         <option value="leaf">পাতা / Leaf</option>
+         <option value="whole_plant">পুরো গাছ / Whole plant</option>
+         <option value="panicle_grain">শিষ বা দানা / Panicle or grain</option>
+         <option value="stem_sheath">কাণ্ড বা পাতার খাপ / Stem or sheath</option>
+         <option value="other_uncertain">অন্যান্য / Other or uncertain</option>
+        </select>
+       </div>
+       <p class="photo-quality-note" data-en="The experimental AI check is enabled only for Leaf. It prepares a local NCHW tensor but no model is downloaded or run; it is not a diagnosis." data-bn="পরীক্ষামূলক AI check শুধু পাতা (Leaf) নির্বাচিত হলে সক্রিয় হবে। এটি শুধু ডিভাইসে NCHW tensor প্রস্তুত করে; কোনো মডেল ডাউনলোড বা চালানো হয় না এবং এটি রোগ নির্ণয় নয়।">পরীক্ষামূলক AI check শুধু পাতা (Leaf) নির্বাচিত হলে সক্রিয় হবে। এটি শুধু ডিভাইসে NCHW tensor প্রস্তুত করে; কোনো মডেল ডাউনলোড বা চালানো হয় না এবং এটি রোগ নির্ণয় নয়।</p>
+       <div class="media-buttons">
+        <button type="button" id="mukul-run-onnx" disabled data-en="Run experimental AI check" data-bn="পরীক্ষামূলক AI পরীক্ষা চালান">পরীক্ষামূলক AI পরীক্ষা চালান</button>
+        <button type="button" id="mukul-add-prepared-sample" disabled data-en="Add sample" data-bn="নমুনা যোগ করুন">নমুনা যোগ করুন</button>
+        <button type="button" id="mukul-export-prepared-samples" disabled data-en="Export JSON dataset" data-bn="JSON ডেটাসেট ডাউনলোড">JSON ডেটাসেট ডাউনলোড</button>
+        <button type="button" id="mukul-clear-prepared-samples" disabled data-en="Clear samples" data-bn="নমুনা মুছুন">নমুনা মুছুন</button>
+       </div>
+       <p id="mukul-prepared-sample-count" class="photo-quality-note" aria-live="polite">নমুনা: ০</p>
+       <div id="mukul-prepared-sample-list" aria-live="polite"></div>
+      </section>
       <label for="crop-video-file" data-i18n="mediaVideoLabel">Upload one short video (maximum 20 MB)</label><input id="crop-video-file" type="file" accept="video/*">
       <div class="media-buttons"><button type="button" id="start-live-camera" data-i18n="cameraStart">Open live camera</button><button type="button" id="capture-live-frame" data-i18n="cameraCapture" hidden>Capture photo</button><button type="button" id="record-live-video" data-i18n="cameraRecord" hidden>Record 20-second clip</button><button type="button" id="stop-recording" data-i18n="cameraStopRecord" hidden>Stop recording</button><button type="button" id="stop-live-camera" data-i18n="cameraStop" hidden>Close camera</button></div>
       <div class="media-buttons" aria-label="Media controls"><button type="button" id="delete-media" data-i18n="deleteMedia">Delete selected media</button><button type="button" id="refresh-media" data-i18n="refreshMedia">Refresh preview</button><button type="button" id="reset-crop-form" data-i18n="resetForm">Reset form</button></div>
@@ -530,32 +558,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <input id="mukul-gemini-key" type="hidden" value="" autocomplete="off" disabled>
         <input id="mukul-gemini-consent" type="checkbox" hidden disabled>
        </div>
-       <div class="field-grid" id="mukul-photo-part-field" style="margin:12px 0">
-        <label for="mukul-photo-part">ছবিতে প্রধানত কী দেখা যাচ্ছে? / Main subject in photo</label>
-        <select id="mukul-photo-part">
-         <option value="">নির্বাচন করুন / Select photo subject</option>
-         <option value="leaf">পাতা / Leaf</option>
-         <option value="whole_plant">পুরো গাছ / Whole plant</option>
-         <option value="panicle_grain">শিষ বা দানা / Panicle or grain</option>
-         <option value="stem_sheath">কাণ্ড বা পাতার খাপ / Stem or sheath</option>
-         <option value="other_uncertain">অন্যান্য / Other or uncertain</option>
-        </select>
-        <p class="photo-quality-note">ONNX মডেলটি পাতার চারটি শ্রেণির জন্য; শুধু “পাতা” নির্বাচন করলেই পরীক্ষামূলকভাবে চালানো যাবে। শিষ/দানার ছবি দিয়ে এই মডেলের স্কোর দেখানো হবে না। / This ONNX model covers four leaf-disease classes; it will run only when “Leaf” is selected. Panicle/grain images will not be scored by this model.</p>
-       </div>
        <div class="ai-buttons">
-        <button type="button" id="mukul-run-onnx">শুধু ONNX পরীক্ষা / Run local ONNX</button>
+        <button type="button" id="mukul-run-onnx" disabled>পরীক্ষামূলক AI পরীক্ষা / Run experimental AI check</button>
         <button type="button" id="mukul-run-vision" class="secondary" disabled>Vision AI লক করা / Locked for future deployment</button>
-        <button type="button" id="mukul-run-compare" disabled>তুলনা লক করা / Comparison locked</button>
-        <button type="button" id="mukul-download-compare" class="secondary" hidden>তুলনার ফলাফল ডাউনলোড / Export comparison</button>
-        <button type="button" id="mukul-save-test-record" class="secondary" hidden>টেস্ট সেটে যোগ করুন / Add to test set</button>
-        <button type="button" id="mukul-export-test-set" class="secondary" hidden>পুরো টেস্ট সেট ডাউনলোড / Download test set</button>
-       </div>
+        </div>
        <div class="mukul-ai-status" id="mukul-ai-status" role="status" aria-live="polite">প্রথমে সর্বোচ্চ ১০ MB-এর একটি পরিষ্কার ছবি নির্বাচন করুন। / Select one clear photo (10 MB max) first.</div>
        <div class="mukul-ai-results">
         <article class="mukul-ai-result"><h5>ONNX Runtime Web — ডিভাইসেই / On-device</h5><pre id="mukul-onnx-result">এখনো চালানো হয়নি / Not run yet</pre></article>
         <article class="mukul-ai-result"><h5>Gemini Vision — locked module / লক করা মডিউল</h5><pre id="mukul-vision-result">Locked for future deployment. No API key or image is sent.</pre></article>
        </div>
-       <p class="mukul-ai-meta">ONNX model: <a href="https://huggingface.co/nihal4/rice-disease-model" target="_blank" rel="noopener noreferrer">nihal4/rice-disease-model</a> (Apache-2.0; 4 classes; model card reports 98.47% validation accuracy, not independent field accuracy). Runtime: <a href="https://onnxruntime.ai/docs/tutorials/web/" target="_blank" rel="noopener noreferrer">ONNX Runtime Web</a>. Vision model: Gemini 3.8 Flash. Research comparison only; no clinical/agronomic diagnosis.</p>
+       <p class="mukul-ai-meta">Browser-only preparation · RGB · 224 × 224 · Float32 · NCHW. No model download, cloud inference, diagnosis or treatment recommendation.</p>
       </section></details>
       <p class="media-status" id="media-status" data-i18n="mediaPrivacy">Media is previewed locally by default. ONNX testing runs on this device. Gemini Vision is retained as a locked module and is inactive until an approved server-side integration is deployed on an authorised domain. ONNX output is not a diagnosis or treatment recommendation.</p>
      </div>     <details class="crop-optional-details">
