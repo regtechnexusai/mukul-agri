@@ -1,77 +1,128 @@
-
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const photoInput=$("crop-photos"),keyInput=$("mukul-gemini-key"),consent=$("mukul-gemini-consent");
-const status=$("mukul-ai-status"),onnxOutput=$("mukul-onnx-result"),visionOutput=$("mukul-vision-result"),exportBtn=$("mukul-download-compare"),saveRecordBtn=$("mukul-save-test-record"),exportSetBtn=$("mukul-export-test-set"),referenceInput=$("mukul-reference-label"),bangladeshInput=$("mukul-bangladesh-field");
-const MODEL_URL="https://huggingface.co/nihal4/rice-disease-model/resolve/main/rice_disease_resnet50.onnx";
-const MODEL_ID="gemini-3.8-flash";
-const classes=[
- {en:"Bacterial leaf blight (classifier candidate)",bn:"ব্যাকটেরিয়াল লিফ ব্লাইট (মডেলের সম্ভাব্য শ্রেণি)"},
- {en:"Brown spot (classifier candidate)",bn:"ব্রাউন স্পট (মডেলের সম্ভাব্য শ্রেণি)"},
- {en:"Leaf blast (classifier candidate)",bn:"লিফ ব্লাস্ট (মডেলের সম্ভাব্য শ্রেণি)"},
- {en:"Rice tungro (classifier candidate)",bn:"রাইস টুংরো (মডেলের সম্ভাব্য শ্রেণি)"}
-];
-let sessionPromise=null,lastComparison=null,benchmarkRecords=[];
-window.__mukulImageAnalysisStatus={onnxRan:false,visionRequestStarted:false,visionCompleted:false,visionConsentConfirmed:false,photoPart:"not-specified",onnxCandidate:null,onnxScore:null,visionText:""};
+const photoInput=$("crop-photos");
+const cropInput=$("help-crop");
+const subjectInput=$("mukul-photo-part");
+const canvas=$("mukul-prepared-canvas");
+const previewWrap=$("mukul-prepared-preview-wrap");
+const metricsNode=$("mukul-prepared-metrics");
+const statusNode=$("mukul-prepared-status");
+const runButton=$("mukul-run-onnx");
+const addButton=$("mukul-add-prepared-sample");
+const exportButton=$("mukul-export-prepared-samples");
+const clearButton=$("mukul-clear-prepared-samples");
+const sampleList=$("mukul-prepared-sample-list");
+const sampleCount=$("mukul-prepared-sample-count");
+const SIZE=224,MAX_BYTES=10*1024*1024,MAX_PIXELS=40000000;
+const MEAN=[0.485,0.456,0.406],STD=[0.229,0.224,0.225];
+let prepared=null,samples=[],tensor=null;
 const bn=()=>document.documentElement.lang==="bn";
-function say(en,bnText){return bn()?bnText:en;}
-function setStatus(en,bnText,isError=false){status.textContent=say(en,bnText);status.style.color=isError?"#a12622":"";}
-function selectedPhoto(){const f=photoInput.files&&photoInput.files[0];if(!f){throw new Error(say("Choose a photo in the photo upload field first.","আগে ছবি আপলোড অংশে একটি ছবি নির্বাচন করুন।"));}if(!f.type.startsWith("image/"))throw new Error(say("The selected file is not an image.","নির্বাচিত ফাইলটি ছবি নয়।"));if(f.size>10*1024*1024)throw new Error(say("Photo must be 10 MB or less.","ছবির আকার ১০ MB বা কম হতে হবে।"));return f;}
-function fileToDataUrl(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]||"");r.onerror=()=>reject(new Error("Could not read the selected image."));r.readAsDataURL(file);});}
-async function getOrt(){
- if(window.ort)return window.ort;
- if(!window.__mukulOrtLoader){window.__mukulOrtLoader=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/ort.min.js";s.onload=()=>resolve(window.ort);s.onerror=()=>reject(new Error("Could not load ONNX Runtime Web. Check internet access and retry."));document.head.appendChild(s);});}
- const ort=await window.__mukulOrtLoader;
- if(!ort)throw new Error("ONNX Runtime did not initialise.");
- ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/";
- ort.env.wasm.numThreads=1;
- return ort;
+const say=(en,bnText)=>bn()?bnText:en;
+function status(message,isError=false){if(statusNode){statusNode.textContent=message;statusNode.style.color=isError?"#a12622":"";}}
+function resetPrepared(){prepared=null;tensor=null;if(previewWrap)previewWrap.hidden=true;if(metricsNode)metricsNode.textContent="—";if(statusNode)statusNode.textContent="";updateButtons();}
+function updateButtons(){
+ const ready=!!prepared&&!!cropInput&&!!cropInput.value&&!!subjectInput&&!!subjectInput.value;
+ if(addButton)addButton.disabled=!ready;
+ if(exportButton)exportButton.disabled=samples.length===0;
+ if(clearButton)clearButton.disabled=samples.length===0;
+ if(runButton)runButton.disabled=!(prepared&&subjectInput&&subjectInput.value==="leaf");
 }
-async function getSession(){
- if(!sessionPromise)sessionPromise=(async()=>{const ort=await getOrt();return await ort.InferenceSession.create(MODEL_URL,{executionProviders:["wasm"]});})();
- try{return await sessionPromise;}catch(e){sessionPromise=null;throw e;}}
-async function runOnnx(file){
- const photoPart=$("mukul-photo-part")&&$("mukul-photo-part").value;
- if(photoPart!=="leaf")throw new Error(say("ONNX was not run: this model is intended for leaf images. Select “Leaf” only when the photo mainly shows a rice leaf; panicle/grain images are out of scope.","ONNX চালানো হয়নি: এই মডেল পাতার ছবির জন্য। ছবিতে প্রধানত ধানের পাতা থাকলেই “পাতা” নির্বাচন করুন; শিষ/দানার ছবি এই মডেলের আওতাভুক্ত নয়।"));
- setStatus("Loading the local model and analysing the selected image… first use may download about 98 MB.","স্থানীয় মডেল লোড হচ্ছে এবং ছবি পরীক্ষা হচ্ছে… প্রথমবার প্রায় ৯৮ MB ডাউনলোড হতে পারে।");
- onnxOutput.textContent=say("Running…","চলছে…");
- const ort=await getOrt(),session=await getSession(); const bitmap=await createImageBitmap(file);
- const canvas=document.createElement("canvas");canvas.width=224;canvas.height=224;
- const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bitmap,0,0,224,224);bitmap.close();
- const pixels=ctx.getImageData(0,0,224,224).data;
- /* Build the tensor layout from the loaded model metadata to avoid NCHW/NHWC mismatches. */
- const metadata=(session.inputMetadata&&session.inputMetadata[0])||{};
- const expected=metadata.dimensions||metadata.shape||[];
- const isNhwc=expected.length===4&&Number(expected[1])===224&&Number(expected[2])===224&&Number(expected[3])===3;
- const isNchw=expected.length===4&&Number(expected[1])===3&&Number(expected[2])===224&&Number(expected[3])===224;
- if(expected.length===4&&!isNhwc&&!isNchw)throw new Error("Unsupported ONNX input dimensions: "+JSON.stringify(expected));
- const nhwc=isNhwc||!isNchw;
- const input=new Float32Array(1*224*224*3),mean=[.485,.456,.406],std=[.229,.224,.225];
- for(let i=0;i<224*224;i++){const j=i*4,k=i*3,r=(pixels[j]/255-mean[0])/std[0],g=(pixels[j+1]/255-mean[1])/std[1],b=(pixels[j+2]/255-mean[2])/std[2];if(nhwc){input[k]=r;input[k+1]=g;input[k+2]=b;}else{input[i]=r;input[224*224+i]=g;input[2*224*224+i]=b;}}
- const tensor=new ort.Tensor("float32",input,nhwc?[1,224,224,3]:[1,3,224,224]);
- const feeds={};feeds[session.inputNames[0]]=tensor;
- const result=await session.run(feeds),out=result[session.outputNames[0]]||result[Object.keys(result)[0]];
- if(!out||!out.data||out.data.length<4)throw new Error("Unexpected ONNX output shape; stop and review the model adapter.");
- let values=Array.from(out.data).slice(0,4),sum=values.reduce((a,b)=>a+b,0);
- if(values.some(v=>v<0||v>1)||sum<.9||sum>1.1){const mx=Math.max(...values),ex=values.map(v=>Math.exp(v-mx)),tot=ex.reduce((a,b)=>a+b,0);values=ex.map(v=>v/tot);}
- const ranked=values.map((score,index)=>({index,score})).sort((a,b)=>b.score-a.score);
- const top=ranked[0],resultObj={model:"nihal4/rice-disease-model (ResNet50 ONNX)",intendedInput:"rice leaf image; user-selected subject",photoPart,scopeWarning:"Not independently validated for MUKUL field images. Scores are not calibrated probabilities and are not disease likelihoods.",candidate:classes[top.index],score:top.score,all:ranked.map(x=>({class:classes[x.index],score:x.score})),photo:"selected-image"};
- window.__mukulImageAnalysisStatus={...(window.__mukulImageAnalysisStatus||{}),onnxRan:true,photoPart,onnxCandidate:resultObj.candidate,onnxScore:top.score};
- onnxOutput.textContent=say("Experimental classifier candidate (NOT a diagnosis): ","মডেলের পরীক্ষামূলক সম্ভাব্য শ্রেণি (রোগ নির্ণয় নয়): ")+(bn()?resultObj.candidate.bn:resultObj.candidate.en)+"\n"+say("Model score (not calibrated probability): ","মডেলের স্কোর (যাচাইকৃত সম্ভাব্যতার মান নয়): ")+(top.score*100).toFixed(1)+"%\n\n"+ranked.map(x=>(bn()?classes[x.index].bn:classes[x.index].en)+": "+(x.score*100).toFixed(1)+"%").join("\n")+"\n\n"+say("This four-class model may be wrong or out of scope on field photos. It has not been independently validated for MUKUL; do not use for treatment decisions.","বাস্তব মাঠের ছবিতে চার-শ্রেণির এই মডেল ভুল করতে পারে বা সমস্যাটি এর শ্রেণির বাইরে হতে পারে। MUKUL-এর জন্য স্বাধীন যাচাই হয়নি; চিকিৎসা নির্ধারণে ব্যবহার করবেন না।");
- return resultObj;
+function imageMetrics(imageData){
+ const d=imageData.data,w=imageData.width,h=imageData.height,gray=new Float32Array(w*h);let sum=0;
+ for(let p=0,i=0;p<d.length;p+=4,i++){const y=.299*d[p]+.587*d[p+1]+.114*d[p+2];gray[i]=y;sum+=y;}
+ const brightness=sum/(w*h);let s=0,s2=0,n=0;
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,v=gray[i-1]+gray[i+1]+gray[i-w]+gray[i+w]-4*gray[i];s+=v;s2+=v*v;n++;}
+ const mean=s/n,sharpness=Math.max(0,s2/n-mean*mean),warnings=[];
+ if(brightness<55)warnings.push("ছবি খুব অন্ধকার; দিনের আলোতে আবার তুলুন। / Too dark; retake in daylight.");
+ if(brightness>220)warnings.push("ছবি অতিরিক্ত উজ্জ্বল; আলো কমিয়ে তুলুন। / Overexposed; reduce the light.");
+ if(sharpness<45)warnings.push("ছবি ঝাপসা হতে পারে; ক্যামেরা স্থির রাখুন। / May be blurry; hold the camera steady.");
+ return {brightness,sharpness,warnings};
 }
-async function runVision(file,key){
- throw new Error(say("Gemini Vision API is temporarily disabled pending a secure server-side proxy. Do not enter an API key or attempt to send an image through this feature.","নিরাপদ server-side proxy প্রস্তুত না হওয়া পর্যন্ত Gemini Vision API সাময়িকভাবে বন্ধ। এই ফিচারে API key দেবেন না বা ছবি পাঠানোর চেষ্টা করবেন না।"));
+async function prepare(file){
+ if(!file)throw new Error("প্রথমে একটি ছবি নির্বাচন করুন। / Select a photo first.");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("শুধু JPEG, PNG বা WebP গ্রহণযোগ্য। / JPEG, PNG or WebP only.");
+ if(file.size>MAX_BYTES)throw new Error("ছবির আকার ১০ MB-এর বেশি। / Photo exceeds 10 MB.");
+ if(typeof createImageBitmap!=="function")throw new Error("এই ব্রাউজারে image preparation সমর্থিত নয়। / Image preparation is unsupported in this browser.");
+ const bitmap=await createImageBitmap(file);
+ try{
+  if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>MAX_PIXELS)throw new Error("ছবির resolution খুব বড়। / Image resolution is too large.");
+  const side=Math.min(bitmap.width,bitmap.height),sx=(bitmap.width-side)/2,sy=(bitmap.height-side)/2;
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  if(!ctx)throw new Error("Canvas unavailable.");
+  ctx.clearRect(0,0,SIZE,SIZE);ctx.drawImage(bitmap,sx,sy,side,side,0,0,SIZE,SIZE);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("JPEG encoding failed.")),"image/jpeg",0.9));
+  const quality=imageMetrics(ctx.getImageData(0,0,SIZE,SIZE));
+  prepared={blob,fileName:file.name,brightness:quality.brightness,sharpness:quality.sharpness,warnings:quality.warnings};
+  tensor=null;previewWrap.hidden=false;
+  metricsNode.textContent="Brightness: "+quality.brightness.toFixed(1)+"/255 · Sharpness (Laplacian variance): "+quality.sharpness.toFixed(2)+(quality.warnings.length?"\n"+quality.warnings.join("\n"):"\nপ্রাথমিক মান পরীক্ষা সম্পন্ন। / Initial quality check complete.");
+  status("প্রস্তুতকৃত JPEG এই ডিভাইসে তৈরি হয়েছে; মূল EXIF/GPS metadata কপিতে রাখা হয়নি। / Prepared JPEG created on this device; original EXIF/GPS metadata was not copied.");
+  updateButtons();
+ }finally{bitmap.close();}
 }
-function refreshExportButton(){const ready=!!(lastComparison&&lastComparison.onnx&&lastComparison.vision);exportBtn.hidden=!ready;saveRecordBtn.hidden=!ready;exportSetBtn.hidden=benchmarkRecords.length===0;}
-$("mukul-run-onnx").addEventListener("click",async()=>{const btn=$("mukul-run-onnx");btn.disabled=true;try{const f=selectedPhoto();const result=await runOnnx(f);lastComparison={...(lastComparison||{}),photo:f.name||"selected-photo",photoPart:$("mukul-photo-part").value,timestamp:new Date().toISOString(),onnx:result};setStatus("Local ONNX analysis finished on this device. Research-only output; not a diagnosis.","ONNX পরীক্ষা এই ডিভাইসে শেষ। এটি গবেষণামূলক ফল, রোগ নির্ণয় নয়।");refreshExportButton();}catch(e){onnxOutput.textContent=e.message||String(e);setStatus(e.message||"Local model failed.",e.message||"স্থানীয় মডেল চালানো যায়নি।",true);}finally{btn.disabled=false;}});
-$("mukul-run-vision").addEventListener("click",async()=>{const btn=$("mukul-run-vision"),key=keyInput.value.trim();btn.disabled=true;try{const f=selectedPhoto();if(!consent.checked)throw new Error(say("Explicit consent is required before sending the photo to Google.","ছবি Google-এ পাঠানোর আগে স্পষ্ট সম্মতি দিতে হবে।"));const result=await runVision(f,key);lastComparison={...(lastComparison||{}),photo:f.name||"selected-photo",photoPart:$("mukul-photo-part").value||"not-specified",timestamp:new Date().toISOString(),vision:result,privacy:{provider:"Google Gemini API",imageSentToExternalService:true,consentConfirmed:true}};setStatus("Google received the image request and returned a Vision response. The photo left this device; this is not a diagnosis.","Google-এ ছবি পাঠানো হয়েছে এবং Vision উত্তর দিয়েছে। ছবিটি এই ডিভাইসের বাইরে পাঠানো হয়েছে; এটি রোগ নির্ণয় নয়।");refreshExportButton();}catch(e){visionOutput.textContent=e.message||String(e);setStatus((e.message||"Vision API failed.")+say(" If a network request had already started, the image may have been transmitted; check the request status before retrying."," নেটওয়ার্ক অনুরোধ শুরু হয়ে থাকলে ছবি পাঠানো হয়ে থাকতে পারে; আবার চালানোর আগে অনুরোধের অবস্থা যাচাই করুন।"),true);}finally{keyInput.value="";btn.disabled=false;}});
-$("mukul-run-compare").addEventListener("click",async()=>{const btn=$("mukul-run-compare"),key=keyInput.value.trim();btn.disabled=true;exportBtn.hidden=true;lastComparison=null;try{const f=selectedPhoto();if(!key)throw new Error(say("Enter a Gemini API key to run both systems.","দুটি ব্যবস্থা চালাতে Gemini API key দিন।"));if(!consent.checked)throw new Error(say("Tick the consent box before sending the photo to Google.","ছবি Google-এ পাঠানোর আগে সম্মতির বাক্সে টিক দিন।"));const base={photo:"selected-image",timestamp:new Date().toISOString()};let onnx=null,vision=null;try{onnx=await runOnnx(f);}catch(e){onnxOutput.textContent=say("ONNX error: ","ONNX ত্রুটি: ")+(e.message||String(e));}try{vision=await runVision(f,key);}catch(e){visionOutput.textContent=say("Vision API error: ","Vision API ত্রুটি: ")+(e.message||String(e));}lastComparison={...base,onnx,vision,comparisonNote:"Outputs are not equivalent: ONNX gives a four-class candidate label; Gemini gives a visual description. Neither is a diagnosis."};refreshExportButton();if(onnx&&vision&&vision.complete)setStatus("Both results are ready. Review them as research outputs only; they are not ground truth.","দুটি ফলাফল সম্পূর্ণভাবে প্রস্তুত। এগুলো শুধু গবেষণার ফল, সত্য-নির্ধারক বা রোগ নির্ণয় নয়।");else if(onnx&&vision&&!vision.complete)setStatus("ONNX returned a result, but the Vision response may be incomplete (finish reason: "+(vision.finishReason||"UNKNOWN")+"). Retry the Vision test before interpreting the comparison.","ONNX ফল দিয়েছে, কিন্তু Vision-এর উত্তর অসম্পূর্ণ হতে পারে (শেষ হওয়ার কারণ: "+(vision.finishReason||"UNKNOWN")+")। তুলনা ব্যাখ্যার আগে Vision পরীক্ষা আবার চালান।",true);else setStatus("Only one system returned a result. Check the error and retry.","একটি ব্যবস্থার ফল পাওয়া যায়নি। ত্রুটি দেখে আবার চেষ্টা করুন।",true);}catch(e){setStatus(e.message||"Comparison could not start.",e.message||"তুলনা শুরু করা যায়নি।",true);}finally{keyInput.value="";btn.disabled=false;}});
-exportBtn.addEventListener("click",()=>{if(!lastComparison)return;const blob=new Blob([JSON.stringify({...lastComparison,disclaimer:"Research-only output; no disease diagnosis or treatment recommendation. Vision API image was sent to Google only after explicit consent."},null,2)],{type:"application/json;charset=utf-8"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mukul-ai-image-comparison-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);});
-async function sha256(file){try{if(!crypto.subtle)return null;const bytes=await file.arrayBuffer(),hash=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");}catch(e){return null;}}
-saveRecordBtn.addEventListener("click",async()=>{if(!lastComparison||!lastComparison.onnx||!lastComparison.vision)return;saveRecordBtn.disabled=true;try{const f=selectedPhoto(),hash=await sha256(f);const record={recordId:"MUKUL-"+String(benchmarkRecords.length+1).padStart(4,"0"),timestamp:new Date().toISOString(),photoId:hash||("session-photo-"+(benchmarkRecords.length+1)),photoSizeBytes:f.size,sha256:hash,photoPart:$("mukul-photo-part").value||"not-specified",bangladeshRiceField:bangladeshInput.checked,referenceLabel:referenceInput.value,referenceVerified:referenceInput.value!=="not-verified",cropVariety:($("help-variety")&&$("help-variety").value||"").trim(),riceSeason:$("help-season")?$("help-season").value:"",onnx:lastComparison.onnx,vision:lastComparison.vision,disclaimer:"Research-only outputs. A reference label is ground truth only if independently verified by a qualified rice/agriculture expert. No diagnosis or treatment recommendation."};benchmarkRecords.push(record);exportSetBtn.hidden=false;setStatus("Added record "+record.recordId+". Records are held in this browser session until you download the test set.","রেকর্ড "+record.recordId+" যোগ হয়েছে। টেস্ট সেট ডাউনলোড না করা পর্যন্ত রেকর্ডগুলো শুধু এই ব্রাউজার সেশনে থাকবে।");}catch(e){setStatus(e.message||"Could not save the test record.",e.message||"টেস্ট রেকর্ড যোগ করা যায়নি।",true);}finally{saveRecordBtn.disabled=false;}});
-exportSetBtn.addEventListener("click",()=>{if(!benchmarkRecords.length)return;const verified=benchmarkRecords.filter(r=>r.referenceVerified).length,bangladesh=benchmarkRecords.filter(r=>r.bangladeshRiceField).length;const payload={datasetName:"MUKUL experimental rice image model comparison",createdAt:new Date().toISOString(),recordCount:benchmarkRecords.length,expertVerifiedLabelCount:verified,bangladeshRiceFieldCount:bangladesh,warning:"This export is a research log, not proof of model accuracy. Verify labels independently. The image files themselves are not included; SHA-256 hashes help link records to locally retained images. Vision API photos were sent to Google only after consent.",records:benchmarkRecords};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mukul-rice-image-benchmark-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);});
-photoInput.addEventListener("change",()=>{onnxOutput.textContent=say("Not run yet.","এখনো চালানো হয়নি।");visionOutput.textContent=say("Not run yet.","এখনো চালানো হয়নি।");lastComparison=null;window.__mukulImageAnalysisStatus={onnxRan:false,visionRequestStarted:false,visionCompleted:false,visionConsentConfirmed:false,photoPart:$("mukul-photo-part").value||"not-specified",onnxCandidate:null,onnxScore:null,visionText:""};refreshExportButton();});
-$("mukul-photo-part").addEventListener("change",()=>{onnxOutput.textContent=say("Run ONNX only for a leaf image. Other photo subjects are out of scope for this model.","শুধু পাতার ছবিতে ONNX চালান। অন্য ধরনের ছবি এই মডেলের আওতাভুক্ত নয়।");lastComparison=null;window.__mukulImageAnalysisStatus={onnxRan:false,visionRequestStarted:false,visionCompleted:false,visionConsentConfirmed:false,photoPart:$("mukul-photo-part").value||"not-specified",onnxCandidate:null,onnxScore:null,visionText:""};refreshExportButton();});
+function tensorNCHW(){
+ if(!prepared||!canvas)throw new Error("Prepare a photo first.");
+ const data=canvas.getContext("2d",{willReadFrequently:true}).getImageData(0,0,SIZE,SIZE).data;
+ const plane=SIZE*SIZE,out=new Float32Array(3*plane);
+ for(let p=0,i=0;p<data.length;p+=4,i++){out[i]=(data[p]/255-MEAN[0])/STD[0];out[plane+i]=(data[p+1]/255-MEAN[1])/STD[1];out[2*plane+i]=(data[p+2]/255-MEAN[2])/STD[2];}
+ return out;
+}
+function dataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(new Error("Could not read prepared image."));r.readAsDataURL(blob);});}
+function context(){
+ const val=id=>$(id)?$(id).value:"";
+ return {crop:val("help-crop"),observation:val("help-symptom"),region:val("help-region"),district_upazila:val("help-district").trim(),rice_season:val("help-season"),crop_variety:val("help-variety").trim(),growth_stage:val("help-stage"),water_soil_condition:val("help-field-condition"),bangladesh_rice_field:!!($("mukul-bangladesh-field")&&$("mukul-bangladesh-field").checked)};
+}
+function modelTest(){return {target_model:"not_connected",model_status:"not_connected",tensor_prepared:!!tensor,input_size:[1,3,224,224],input_layout:"NCHW",input_dtype:"float32",prediction:null,diagnosis:false};}
+function renderSamples(){
+ if(!sampleList||!sampleCount)return;
+ sampleList.replaceChildren();sampleCount.textContent=say("Samples in this session: ","এই সেশনে নমুনা: ")+samples.length;
+ samples.forEach((sample,index)=>{
+  const row=document.createElement("div");row.className="sample";
+  const img=document.createElement("img");img.src=sample.image.jpeg_data_url;img.alt="Prepared crop sample";img.width=64;img.height=64;
+  const info=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("small");
+  title.textContent=sample.crop_context.crop+" · "+sample.image.subject;detail.textContent=sample.sample_id;info.append(title,detail);
+  const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent=say("Remove","সরান");remove.addEventListener("click",()=>{samples.splice(index,1);renderSamples();updateButtons();});
+  row.append(img,info,remove);sampleList.append(row);
+ });
+ updateButtons();
+}
+async function addSample(){
+ if(!prepared||!cropInput.value||!subjectInput.value)throw new Error("ফসল, ছবির বিষয় ও ছবি নির্বাচন করুন। / Select crop, photo subject and image.");
+ const jpeg=await dataUrl(prepared.blob);
+ samples.push({
+  sample_id:(crypto&&crypto.randomUUID)?crypto.randomUUID():"MUKUL-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+  captured_date:new Date().toISOString(),
+  privacy:{exif_stripped:true,stored_locally:true,transmission:"none",storage_scope:"in_memory_browser_session"},
+  image:{file_name:prepared.fileName,width:SIZE,height:SIZE,format:"image/jpeg",subject:subjectInput.value,brightness:Number(prepared.brightness.toFixed(3)),sharpness:Number(prepared.sharpness.toFixed(3)),jpeg_data_url:jpeg},
+  crop_context:context(),
+  labels:{expert_verified_reference:$("mukul-reference-label")?$("mukul-reference-label").value:"not-verified",verification_status:"user_supplied_not_independently_verified"},
+  model_test:modelTest(),
+  responsible_use:{experimental:true,diagnosis:false,statement:"Experimental class estimates only; not a plant disease diagnosis. No pesticide or fertilizer dosage."}
+ });
+ renderSamples();status(say("Sample added to browser memory only.","নমুনা শুধু এই ব্রাউজার সেশনের memory-তে যোগ হয়েছে।"));
+}
+function downloadDataset(){
+ const output={dataset_name:"MUKUL Rice Image Research Dataset",schema_version:"1.0.0",exported_at:new Date().toISOString(),processing:{location:"browser_only",image_size:[224,224],image_format:"image/jpeg",jpeg_quality:0.9,metadata_stripped:true,color_space:"RGB",tensor_layout:"NCHW",tensor_dtype:"float32",imagenet_normalization:{mean:MEAN,std:STD}},responsible_use:{experimental:true,diagnosis:false,statement:"Experimental class estimates only, not a plant disease diagnosis.",advisory:"For severe or spreading symptoms contact BRRI, BARI, DAE, a local agricultural extension officer or Bangladesh Agriculture Call Center 16123. No pesticide or fertilizer dosage is provided."},sample_count:samples.length,samples};
+ const blob=new Blob([JSON.stringify(output,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="mukul-rice-image-dataset-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+photoInput.addEventListener("change",async()=>{
+ resetPrepared();
+ const files=Array.from(photoInput.files||[]);
+ if(!files.length)return;
+ if(files.length>5){status(say("Select no more than five photos.","সর্বোচ্চ পাঁচটি ছবি নির্বাচন করুন।"),true);photoInput.value="";return;}
+ if(files.some(f=>f.size>MAX_BYTES)){status(say("Each photo must be 10 MB or less.","প্রতিটি ছবির আকার ১০ MB বা কম হতে হবে।"),true);photoInput.value="";return;}
+ try{await prepare(files[0]);}catch(e){status(e.message||String(e),true);resetPrepared();}
+});
+if(cropInput)cropInput.addEventListener("change",updateButtons);
+if(subjectInput)subjectInput.addEventListener("change",()=>{tensor=null;updateButtons();if(subjectInput.value!=="leaf"&&runButton)runButton.disabled=true;});
+if(runButton)runButton.addEventListener("click",()=>{
+ if(!prepared||subjectInput.value!=="leaf")return;
+ try{tensor=tensorNCHW();$("mukul-onnx-result").textContent=say("Local tensor prepared: Float32 NCHW [1,3,224,224]. No ONNX model is connected or downloaded. No prediction or diagnosis was produced.","স্থানীয় tensor প্রস্তুত: Float32 NCHW [1,3,224,224]। কোনো ONNX model সংযুক্ত বা ডাউনলোড করা হয়নি। কোনো prediction বা রোগ নির্ণয় করা হয়নি।");status(say("Experimental preprocessing completed; no AI inference was run.","পরীক্ষামূলক image preprocessing সম্পন্ন; কোনো AI inference চালানো হয়নি।"));}catch(e){status(e.message||String(e),true);}
+});
+if(addButton)addButton.addEventListener("click",async()=>{try{await addSample();}catch(e){status(e.message||String(e),true);}});
+if(exportButton)exportButton.addEventListener("click",()=>{if(samples.length)downloadDataset();});
+if(clearButton)clearButton.addEventListener("click",()=>{samples=[];renderSamples();status(say("Session samples cleared.","এই সেশনের নমুনা মুছে ফেলা হয়েছে।"));});
+if(photoInput&&cropInput&&subjectInput){renderSamples();updateButtons();}
+window.__mukulImagePreparation={get sampleCount(){return samples.length;},get prepared(){return !!prepared;},get tensorReady(){return !!tensor;}};
 })();
