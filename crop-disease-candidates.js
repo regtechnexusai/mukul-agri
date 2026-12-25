@@ -56,7 +56,7 @@
       growth: [["Maize streak virus", "ভুট্টার স্ট্রিক ভাইরাস", "Stunting with vein-associated streaks."], ["Root/stalk rot complex", "শিকড়/কাণ্ড পচা রোগসমষ্টি", "Poor stand or lodging; inspect roots and basal stalks."]]
     },
     wheat: {
-      spots: [["Wheat blast", "গমের ব্লাস্ট", "Bleached spikelets and darkened rachis are key signs; leaf spots alone are not enough."], ["Spot blotch", "স্পট ব্লচ", "Brown lesions on leaves, often expanding under warm humid conditions."]],
+      spots: [["Spot blotch", "স্পট ব্লচ", "Brown lesions on leaves, often expanding under warm humid conditions."], ["Leaf rust", "পাতার মরিচা", "Orange-brown powdery pustules on leaves; verify with a close-up."]],
       yellow: [["Leaf rust", "পাতার মরিচা", "Orange-brown powdery pustules rather than uniform nutrient-like yellowing."], ["Yellow rust", "হলুদ মরিচা", "Yellow pustules in stripes; verify with a close-up."]],
       wilt: [["Fusarium crown/root rot", "ফিউজেরিয়াম ক্রাউন/শিকড় পচা", "Patchy yellowing and plant death; inspect crown and roots."], ["Take-all", "টেক-অল শিকড় রোগ", "Blackened roots/crown and whiteheads; requires root inspection."]],
       pests: [["Aphids", "জাব পোকা", "Colonies on leaves or ears; inspect for honeydew and curled leaves."], ["Wheat sawfly", "গমের করাতি পোকা", "Cut stems and lodging; inspect inside affected stems."]],
@@ -254,6 +254,8 @@
     const records = db[crop] && db[crop][symptom];
     const section = document.createElement("section");
     section.className = "crop-disease-candidates";
+    section.dataset.crop = crop;
+    section.dataset.symptom = symptom;
     section.style.cssText = "margin:14px 0;padding:14px;border:1px solid #d9e6d6;border-left:4px solid #5b8d61;border-radius:10px;background:#fbfdf8;break-inside:avoid";
     const heading = document.createElement("h5");
     heading.textContent = text("Possible diseases or pest problems (preliminary)", "সম্ভাব্য রোগ বা পোকার সমস্যা (প্রাথমিক মূল্যায়ন)");
@@ -293,6 +295,9 @@
     const sourceTitle = document.createElement("strong");
     sourceTitle.textContent = text("Reference starting points: ", "তথ্যসূত্র যাচাইয়ের সূচনা: ");
     section.append(sourceTitle);
+    const reviewDate = document.createElement("span");
+    reviewDate.textContent = text("Reference review date: 26 Dec 2026. Links are starting points; not every crop/symptom pair has a dedicated linked fact sheet.", "তথ্যসূত্র পর্যালোচনার তারিখ: ২৬ ডিসেম্বর ২০২৬। লিংকগুলো প্রাথমিক তথ্যসূত্র; প্রতিটি ফসল/লক্ষণ জুটির জন্য আলাদা তথ্যপত্র সংযুক্ত নেই।");
+    section.append(reviewDate);
     const links = document.createElement("div");
     links.className = "help-sources";
     const group = sourceGroup(crop);
