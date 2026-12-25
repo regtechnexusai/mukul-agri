@@ -91,7 +91,7 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
       await page.locator("#help-crop").selectOption(cropId);
       await page.locator("#help-symptom").selectOption(symptomId);
       await page.locator("#crop-help-form").evaluate(form => form.requestSubmit());
-      await page.locator("#crop-help-result .crop-disease-candidates").waitFor();
+      await page.waitForFunction(({ cropId, symptomId }) => { const node = document.querySelector("#crop-help-result .crop-disease-candidates"); return !!node && node.dataset.crop === cropId && node.dataset.symptom === symptomId; }, { cropId, symptomId });
       const candidateText = await page.locator("#crop-help-result .crop-disease-candidates").innerText();
       assert.ok(candidateText.length > 80, "Candidate section missing for " + cropId);
       if (!["fruit","vegetables","other"].includes(cropId)) {
