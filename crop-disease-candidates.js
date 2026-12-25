@@ -217,21 +217,10 @@
     other: null
   };
 
-  function copyCrop(sourceCrop) {
-    return sourceCrop ? JSON.parse(JSON.stringify(sourceCrop)) : null;
-  }
-  db.malta = copyCrop(db.citrus);
-  db.fruit = copyCrop(db.guava);
-  db.cauliflower = copyCrop(db.cabbage);
-  db.pumpkin = copyCrop(db.cucumber);
-  db.bottle_gourd = copyCrop(db.cucumber);
-  db.bitter_gourd = copyCrop(db.cucumber);
+  // Do not copy a different crop's disease shortlist into another crop.
+  // These crops intentionally remain without a shortlist until crop-specific
+  // evidence and field clues have been reviewed by an agricultural specialist.
   db.vegetables = null;
-
-  const cropAliases = {
-    malta: "Citrus / Malta", fruit: "Other fruit crop", cauliflower: "Cauliflower",
-    pumpkin: "Pumpkin / squash", bottle_gourd: "Bottle gourd", bitter_gourd: "Bitter gourd"
-  };
   const text = (en, bn) => (document.documentElement.lang || "").toLowerCase().startsWith("bn") ? bn : en;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const sourceGroup = crop => crop === "rice" ? "rice" : crop === "potato" ? "potato" : ["maize","wheat"].includes(crop) ? "field" : ["tomato","brinjal","chilli","potato","onion","garlic","cabbage","cauliflower","cucumber","pumpkin","bottle_gourd","okra","bitter_gourd","ginger","turmeric","betel"].includes(crop) ? "vegetables" : "horticulture";

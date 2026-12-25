@@ -41,7 +41,10 @@
   }
 
   function applyCropSpecificGuidance(crop) {
-    if (crop !== "papaya") return;
+    // Papaya pest-inspection guidance is relevant only to the visible-pest symptom.
+    // For all other symptoms, retain the shared symptom-specific checklist.
+    const symptom = document.getElementById("help-symptom")?.value || "";
+    if (crop !== "papaya" || symptom !== "pests") return;
     const heading = Array.from(report.querySelectorAll("h5")).find(node =>
       /What else to check|সমস্যা বুঝতে আরও যা যাচাই করবেন/i.test(node.textContent)
     );

@@ -10,6 +10,10 @@ const shellWorkflow = fs.readFileSync(".github/workflows/site-shell-validation.y
 
 assert.ok(index.includes('<script src="crop-report-enhancements.js" defer></script>'));
 assert.ok(index.includes('<script src="crop-disease-candidates.js" defer></script>'));
+const cropSelect = index.slice(index.indexOf('id="help-crop"'), index.indexOf("</select>", index.indexOf('id="help-crop"')));
+assert.equal((cropSelect.match(/<option\b/g) || []).length, 31, "Crop Help must retain all 31 crop options");
+assert.equal((cropSelect.match(/data-en="/g) || []).length, 31, "Every crop option must have an English label");
+assert.equal((cropSelect.match(/data-bn="/g) || []).length, 31, "Every crop option must have a Bangla label");
 const candidateSource = fs.readFileSync("crop-disease-candidates.js", "utf8");
 assert.ok(candidateSource.includes("Possible diseases or pest problems"));
 assert.ok(candidateSource.includes("সম্ভাব্য রোগ বা পোকার সমস্যা"));
@@ -59,7 +63,7 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
     await page.locator("#crop-help-result .report-photo-evidence").waitFor();
 
     const reportText = await page.locator("#crop-help-result").innerText();
-    assert.ok(reportText.includes("Papaya"));
+    assert.ok(reportText.includes("Papaya") || reportText.includes("পেঁপে"));
     assert.ok(!reportText.includes("ধানের মৌসুম"));
     assert.ok(!reportText.includes("Rice season"));
     assert.ok(reportText.includes("Selected photos and on-device quality check") || reportText.includes("নির্বাচিত ছবি"));
@@ -94,7 +98,7 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
       await page.waitForFunction(({ cropId, symptomId }) => { const node = document.querySelector("#crop-help-result .crop-disease-candidates"); return !!node && node.dataset.crop === cropId && node.dataset.symptom === symptomId; }, { cropId, symptomId });
       const candidateText = await page.locator("#crop-help-result .crop-disease-candidates").innerText();
       assert.ok(candidateText.length > 80, "Candidate section missing for " + cropId);
-      if (!["fruit","vegetables","other"].includes(cropId)) {
+      if (!["fruit","vegetables","other","malta","cauliflower","pumpkin","bottle_gourd","bitter_gourd"].includes(cropId)) {
         assert.ok(!candidateText.includes("Not enough crop-specific evidence"), "Named crop should have crop-specific candidates: " + cropId);
       }
     }
