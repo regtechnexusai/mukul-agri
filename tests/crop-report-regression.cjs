@@ -66,7 +66,8 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
     assert.ok(reportText.includes("papaya-test.svg"));
     assert.ok(reportText.includes("tender growing tips") || reportText.includes("কচি ডগা"),
       "Papaya report must use papaya-relevant pest inspection guidance");
-    assert.ok(reportText.includes("Papaya mealybug") || reportText.includes("পেঁপের মিলিবাগ"));\n    assert.ok(!reportText.includes("leaf sheaths") && !reportText.includes("পাতার খোল"),
+    assert.ok(reportText.includes("Papaya mealybug") || reportText.includes("পেঁপের মিলিবাগ"));
+    assert.ok(!reportText.includes("leaf sheaths") && !reportText.includes("পাতার খোল"),
       "Papaya report must not inherit rice/leaf-sheath-specific guidance");
 
     const embeddedImage = page.locator("#crop-help-result .report-photo img");
