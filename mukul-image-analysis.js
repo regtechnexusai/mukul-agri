@@ -90,7 +90,7 @@ async function addSample(){
  if(!prepared||!cropInput.value||!subjectInput.value)throw new Error("ফসল, ছবির বিষয় ও ছবি নির্বাচন করুন। / Select crop, photo subject and image.");
  const jpeg=await dataUrl(prepared.blob);
  samples.push({
-  sample_id:(crypto&&crypto.randomUUID)?crypto.randomUUID():"MUKUL-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+  sample_id:(window.crypto&&window.crypto.randomUUID)?window.crypto.randomUUID():"MUKUL-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
   captured_date:new Date().toISOString(),
   privacy:{exif_stripped:true,stored_locally:true,transmission:"none",storage_scope:"in_memory_browser_session"},
   image:{file_name:prepared.fileName,width:SIZE,height:SIZE,format:"image/jpeg",subject:subjectInput.value,brightness:Number(prepared.brightness.toFixed(3)),sharpness:Number(prepared.sharpness.toFixed(3)),jpeg_data_url:jpeg},
