@@ -493,6 +493,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="privacy-inline-link" href="/knowledge/responsible-ai.html" data-en="Responsible AI & crop advisory" data-bn="দায়িত্বশীল AI ও ফসল পরামর্শ">দায়িত্বশীল AI ও ফসল পরামর্শ</a>
 <a class="privacy-inline-link" href="/knowledge/trusted-sources.html" data-en="Trusted agricultural source register" data-bn="বিশ্বস্ত কৃষি তথ্যসূত্র রেজিস্টার">বিশ্বস্ত কৃষি তথ্যসূত্র রেজিস্টার</a>
       <label for="crop-photos" data-i18n="mediaPhotoLabel">Upload up to 5 photos</label><input id="crop-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <small data-en="Up to 5 photos; each photo must be 10 MB or less. The first selected photo is prepared." data-bn="সর্বোচ্চ ৫টি ছবি; প্রতিটি ১০ MB বা কম হতে হবে। প্রথম নির্বাচিত ছবিটি প্রস্তুত করা হবে।">সর্বোচ্চ ৫টি ছবি; প্রতিটি ১০ MB বা কম হতে হবে। প্রথম নির্বাচিত ছবিটি প্রস্তুত করা হবে।</small>
       <section class="mukul-ai-result" id="mukul-image-preparation" aria-labelledby="mukul-prep-title" style="margin:14px 0;padding:16px;border:1px solid #cfe2d6;border-radius:16px">
        <h4 id="mukul-prep-title" data-en="Prepare a research photo on this device" data-bn="এই ডিভাইসে গবেষণার ছবি প্রস্তুত করুন">এই ডিভাইসে গবেষণার ছবি প্রস্তুত করুন</h4>
        <p data-en="The first selected photo is center-cropped to 224 × 224 and re-encoded as JPEG. The prepared copy excludes the original EXIF/GPS metadata; the original file is not modified or uploaded." data-bn="নির্বাচিত প্রথম ছবিটি মাঝখান থেকে 224 × 224 আকারে কেটে নতুন JPEG তৈরি করা হবে। প্রস্তুতকৃত কপিতে মূল EXIF/GPS metadata থাকবে না; মূল ফাইল পরিবর্তন বা আপলোড করা হবে না।">নির্বাচিত প্রথম ছবিটি মাঝখান থেকে 224 × 224 আকারে কেটে নতুন JPEG তৈরি করা হবে। প্রস্তুতকৃত কপিতে মূল EXIF/GPS metadata থাকবে না; মূল ফাইল পরিবর্তন বা আপলোড করা হবে না।</p>
@@ -531,7 +532,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="photo-quality-note" id="photo-quality-note">Local image-quality checks only: resolution, brightness and sharpness. This does not identify plant diseases.</p>
       <details class="mukul-ai-lab-disclosure"><summary data-en="Experimental AI image tools (advanced; optional)" data-bn="পরীক্ষামূলক AI ছবি বিশ্লেষণ (উন্নত; ঐচ্ছিক)">পরীক্ষামূলক AI ছবি বিশ্লেষণ (উন্নত; ঐচ্ছিক)</summary><section class="mukul-ai-lab" id="mukul-ai-lab" aria-labelledby="mukul-ai-title">
        <h4 id="mukul-ai-title">পরীক্ষামূলক AI ছবি বিশ্লেষণ / Experimental AI image analysis</h4>
-       <p>প্রথম নির্বাচিত ছবিটি নিয়ে গবেষণা-পরীক্ষা করুন। ONNX মডেলটি ডিভাইসে চলে; প্রথমবার প্রায় 98 MB মডেল ডাউনলোড হতে পারে। এটি মাত্র ৪টি প্রশিক্ষিত শ্রেণি দেয় এবং বাংলাদেশি মাঠে স্বাধীনভাবে যাচাই করা হয়নি।</p>
+       <p>এই পরীক্ষা শুধু স্থানীয় image tensor প্রস্তুত করে। কোনো ONNX model, runtime বা external AI service ডাউনলোড/চালানো হয় না। ফলাফল রোগ নির্ণয় নয়।</p>
        <div class="ai-warning"><strong>গুরুত্বপূর্ণ:</strong> এটি রোগ নির্ণয় নয় এবং চিকিৎসা/কীটনাশক/সারের পরামর্শ দেয় না। ONNX ফলাফল কেবল মডেলের পরীক্ষামূলক শ্রেণি-অনুমান। Gemini Vision মডিউলটি ভবিষ্যৎ ব্যবহারের জন্য সংরক্ষিত কিন্তু লক করা। অনুমোদিত ডোমেইন ও নিরাপদ server-side proxy প্রস্তুত না হওয়া পর্যন্ত চালু হবে না। এই পৃষ্ঠায় কোনো API key দেবেন না। সংবেদনশীল ছবি শেয়ার করবেন না।</div>
        <div class="ai-controls">
         <div>
@@ -559,7 +560,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <input id="mukul-gemini-consent" type="checkbox" hidden disabled>
        </div>
        <div class="ai-buttons">
-        <button type="button" id="mukul-run-onnx" disabled>পরীক্ষামূলক AI পরীক্ষা / Run experimental AI check</button>
+        
         <button type="button" id="mukul-run-vision" class="secondary" disabled>Vision AI লক করা / Locked for future deployment</button>
         </div>
        <div class="mukul-ai-status" id="mukul-ai-status" role="status" aria-live="polite">প্রথমে সর্বোচ্চ ১০ MB-এর একটি পরিষ্কার ছবি নির্বাচন করুন। / Select one clear photo (10 MB max) first.</div>
