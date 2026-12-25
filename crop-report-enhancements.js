@@ -40,6 +40,25 @@
     });
   }
 
+  function applyCropSpecificGuidance(crop) {
+    if (crop !== "papaya") return;
+    const heading = Array.from(report.querySelectorAll("h5")).find(node =>
+      /What else to check|সমস্যা বুঝতে আরও যা যাচাই করবেন/i.test(node.textContent)
+    );
+    const list = heading && heading.nextElementSibling;
+    if (!list || list.tagName !== "UL") return;
+    const guidance = isBangla() ? [
+      "পাতার ওপর-নিচ, কচি ডগা, পাতার বোঁটা, কাণ্ড ও গাছের গোড়া পরীক্ষা করুন; পোকা, ডিম, জাল, আঠালো পদার্থ বা খাওয়ার দাগ খুঁজুন।",
+      "ফল থাকলে ফলের গায়ে ছিদ্র, ক্ষত, পচন বা পোকা আছে কি না দেখুন। আক্রান্ত ও সুস্থ পেঁপে গাছ তুলনা করে পোকা ও ক্ষতির কাছের ছবি তুলুন।",
+      "সন্দেহের ভিত্তিতে কীটনাশক স্প্রে করবেন না। স্থানীয় কৃষি সম্প্রসারণ সেবার পরামর্শ নিন; চিকিৎসা সুপারিশ করা হলে কেবল অনুমোদিত পণ্যের লেবেল অনুসরণ করুন।"
+    ] : [
+      "Inspect the upper and lower leaf surfaces, tender growing tips, petioles, stems and plant base for insects, eggs, webbing, sticky residue or feeding marks.",
+      "If fruit is present, check for holes, lesions, rotting or insects. Compare affected and healthy papaya plants and photograph the insect and damage close up.",
+      "Do not spray based only on a suspected pest. Seek local extension advice and follow only the legally approved product label if treatment is advised."
+    ];
+    list.replaceChildren(...guidance.map(item => el("li", "", item)));
+  }
+
   function addPhotoEvidence() {
     reportPhotoUrls.forEach(url => URL.revokeObjectURL(url));
     reportPhotoUrls = [];
@@ -107,6 +126,7 @@
     if (!report.textContent.trim()) return;
     const crop = document.getElementById("help-crop")?.value || "";
     correctCropContext(crop);
+    applyCropSpecificGuidance(crop);
     addPhotoEvidence();
     addOnnxPrivacyNote();
   }
