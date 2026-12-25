@@ -1,0 +1,31 @@
+name: MUKUL Rice Image Preparation Regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "mukul-image-analysis.js"
+      - "tests/crop-image-prep-integration.test.mjs"
+      - ".github/workflows/crop-image-prep-regression.yml"
+  push:
+    branches:
+      - "feature/integrate-crop-image-prep-into-rice-help"
+    paths:
+      - "index.html"
+      - "mukul-image-analysis.js"
+      - "tests/crop-image-prep-integration.test.mjs"
+      - ".github/workflows/crop-image-prep-regression.yml"
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run integrated crop image preparation regression
+        run: node --test tests/crop-image-prep-integration.test.mjs
