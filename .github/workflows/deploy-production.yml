@@ -29,7 +29,7 @@ jobs:
         run: |
           set -eu
           mkdir -p _site
-          cp index.html mukul-main.js mukul-image-analysis.js mukul-logo.svg mukul-logo.webp shared-shell.css CNAME _site/
+          cp index.html mukul-main.js mukul-image-analysis.js rice-image-preparation.js crop-aware-ui.js mukul-logo.svg mukul-logo.webp shared-shell.css CNAME _site/
           cp robots.txt sitemap.xml _site/
           test -s _site/robots.txt
           test -s _site/sitemap.xml
