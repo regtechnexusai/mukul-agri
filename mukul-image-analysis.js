@@ -32,8 +32,10 @@ async function getSession(){
  if(!sessionPromise)sessionPromise=(async()=>{const ort=await getOrt();return await ort.InferenceSession.create(MODEL_URL,{executionProviders:["wasm"]});})();
  try{return await sessionPromise;}catch(e){sessionPromise=null;throw e;}}
 async function runOnnx(file){
+ const crop=$("help-crop")&&$("help-crop").value;
+ if(crop!=="rice")throw new Error(say("ONNX was not run: the loaded classifier is trained only for rice leaves. Select Rice to use this research-only model; horticultural and other crop photos are out of scope.","ONNX চালানো হয়নি: এই classifier শুধু ধানের পাতার জন্য প্রশিক্ষিত। এই গবেষণামূলক মডেল ব্যবহার করতে Rice নির্বাচন করুন; উদ্যান ও অন্য ফসলের ছবি এর আওতাভুক্ত নয়।"));
  const photoPart=$("mukul-photo-part")&&$("mukul-photo-part").value;
- if(photoPart!=="leaf")throw new Error(say("ONNX was not run: this model is intended for leaf images. Select “Leaf” only when the photo mainly shows a rice leaf; panicle/grain images are out of scope.","ONNX চালানো হয়নি: এই মডেল পাতার ছবির জন্য। ছবিতে প্রধানত ধানের পাতা থাকলেই “পাতা” নির্বাচন করুন; শিষ/দানার ছবি এই মডেলের আওতাভুক্ত নয়।"));
+ if(photoPart!=="leaf")throw new Error(say("ONNX was not run: this model is intended for rice-leaf images only. Select “Leaf” only when the photo mainly shows a rice leaf; panicle/grain images are out of scope.","ONNX চালানো হয়নি: এই মডেল শুধু ধানের পাতার ছবির জন্য। ছবিতে প্রধানত ধানের পাতা থাকলেই “পাতা” নির্বাচন করুন; শিষ/দানার ছবি এই মডেলের আওতাভুক্ত নয়।"));
  setStatus("Loading the local model and analysing the selected image… first use may download about 98 MB.","স্থানীয় মডেল লোড হচ্ছে এবং ছবি পরীক্ষা হচ্ছে… প্রথমবার প্রায় ৯৮ MB ডাউনলোড হতে পারে।");
  onnxOutput.textContent=say("Running…","চলছে…");
  const ort=await getOrt(),session=await getSession(); const bitmap=await createImageBitmap(file);
