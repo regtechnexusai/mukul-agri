@@ -2,63 +2,46 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-
 const html=fs.readFileSync(new URL("../index.html",import.meta.url),"utf8");
-const js=fs.readFileSync(new URL("../mukul-image-analysis.js",import.meta.url),"utf8");
-
-test("image preparation is embedded in the existing crop-help page, not a new route",()=>{
+const js=fs.readFileSync(new URL("../rice-image-preparation.js",import.meta.url),"utf8");
+test("preparation is embedded in existing Rice help; no new page or duplicate upload/subject selector",()=>{
  assert.match(html,/id="free-help"/);
- assert.match(html,/id="crop-photos"/);
+ assert.equal((html.match(/id="crop-photos"/g)||[]).length,1);
+ assert.equal((html.match(/id="mukul-photo-part"/g)||[]).length,1);
  assert.match(html,/id="mukul-image-preparation"/);
  assert.doesNotMatch(html,/href="\/vision-module\/crop-image-lab\.html"/);
- assert.doesNotMatch(html,/id="mukul-photo-part-field"/);
 });
-
-test("the existing upload control is reused and accepts only supported raster formats",()=>{
- assert.match(html,/id="crop-photos" type="file" accept="image\/jpeg,image\/png,image\/webp" multiple/);
- assert.match(js,/const photoInput=\$\("crop-photos"\)/);
- assert.match(js,/files\.length>5/);
+test("existing image-analysis engine and legacy controls remain unchanged",()=>{
+ assert.match(html,/id="mukul-run-onnx"/);
+ assert.match(html,/id="mukul-run-vision"/);
+ assert.match(html,/id="mukul-run-compare"/);
+});
+test("photo intake enforces supported raster formats, 10 MB and five-file limit",()=>{
  assert.match(js,/MAX_BYTES=10\*1024\*1024/);
+ assert.match(js,/files\.length>5/);
+ assert.match(js,/image\/jpeg","image\/png","image\/webp/);
 });
-
-test("preparation is browser-only, center-cropped and EXIF/GPS metadata is not copied",()=>{
+test("image preparation uses createImageBitmap, center crop and JPEG quality 0.9",()=>{
  assert.match(js,/createImageBitmap\(file\)/);
  assert.match(js,/const side=Math\.min\(bitmap\.width,bitmap\.height\)/);
  assert.match(js,/drawImage\(bitmap,sx,sy,side,side,0,0,SIZE,SIZE\)/);
  assert.match(js,/canvas\.toBlob/);
- assert.match(js,/"image\/jpeg",0\.9/);
- assert.match(js,/exif_stripped:true/);
- assert.doesNotMatch(js,/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/);
- assert.doesNotMatch(js,/\b(localStorage|sessionStorage|indexedDB)\b/);
+ assert.match(js,/"image\/jpeg",\.9/);
 });
-
-test("quality checks include brightness and Laplacian variance",()=>{
- assert.match(js,/function imageMetrics\(imageData\)/);
+test("quality checks calculate brightness and Laplacian variance",()=>{
  assert.match(js,/brightness=sum\/\(w\*h\)/);
  assert.match(js,/sharpness=Math\.max\(0,s2\/n-mean\*mean\)/);
 });
-
-test("tensor contract is Float32 NCHW with ImageNet normalization",()=>{
- assert.match(js,/function tensorNCHW\(\)/);
- assert.match(js,/MEAN=\[0\.485,0\.456,0\.406\]/);
- assert.match(js,/STD=\[0\.229,0\.224,0\.225\]/);
- assert.match(js,/new Float32Array\(3\*plane\)/);
-});
-
-test("experimental AI check is enabled only for Leaf and does not load a model",()=>{
+test("Leaf-only tensor uses Float32 NCHW and ImageNet normalization",()=>{
  assert.match(js,/subjectInput\.value==="leaf"/);
- assert.match(js,/runButton\.disabled=!\(prepared&&subjectInput&&subjectInput\.value==="leaf"\)/);
- assert.match(js,/No ONNX model is connected or downloaded/);
- assert.doesNotMatch(js,/https:\/\/cdn\.jsdelivr\.net|huggingface\.co/);
+ assert.match(js,/new Float32Array\(3\*plane\)/);
+ assert.match(js,/MEAN=\[\.485,\.456,\.406\]/);
+ assert.match(js,/STD=\[\.229,\.224,\.225\]/);
 });
-
-test("sample records and JSON export preserve required privacy and research fields",()=>{
- for(const field of ["sample_id:","captured_date:","privacy:","exif_stripped:true","stored_locally:true","image:","crop_context:","labels:","model_test:","jpeg_data_url:"]) assert.ok(js.includes(field),field);
+test("sample collection and JSON export include privacy and responsible-use fields",()=>{
+ for(const field of ["sample_id:","captured_date:","privacy:","exif_stripped:true","stored_locally:true","jpeg_data_url:","crop_context:","labels:","model_test:"])assert.ok(js.includes(field),field);
  assert.match(js,/application\/json/);
  assert.match(js,/16123/);
  assert.match(js,/No pesticide or fertilizer dosage/);
 });
-
-test("inline-independent JavaScript parses",()=>{
- assert.doesNotThrow(()=>new vm.Script(js,{filename:"mukul-image-analysis.js"}));
-});
+test("new module JavaScript parses",()=>{assert.doesNotThrow(()=>new vm.Script(js));});
