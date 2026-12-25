@@ -15,7 +15,7 @@ h2{font-size:20px;color:var(--g);margin:0 0 14px}h3{font-size:16px;margin:13px 0
 label{display:block;font-weight:700;margin:14px 0 6px}.req{color:#b91c1c}
 input[type=text],select,input[type=file]{width:100%;min-height:48px;padding:10px 12px;border:1px solid #9db3a4;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
 input[type=checkbox]{width:21px;height:21px;accent-color:var(--g)}.check{display:flex;align-items:center;gap:10px}.check label{margin:12px 0}
-button{min-height:48px;padding:11px 16px;border:1px solid var(--g);border-radius:10px;background:var(--g);color:#fff;font:700 14px inherit;cursor:pointer;touch-action:manipulation}
+button{min-height:48px;padding:11px 16px;border:1px solid var(--g);border-radius:10px;background:var(--g);color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation}
 button.secondary{background:#fff;color:var(--g)}button.danger{background:#991b1b;border-color:#991b1b}button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d59b2a;outline-offset:3px}
 small,.muted{color:var(--muted)}.privacy{background:#eaf7ed;border:1px solid #9bcba8;border-radius:12px;padding:13px;margin-bottom:14px;font-size:14px}.safety{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:13px;margin-bottom:16px;color:#7c2d12;font-size:14px}
@@ -137,6 +137,7 @@ state.lang=lang;document.documentElement.lang=lang;
 ["subtitle","privacyNotice","safetyNotice","formTitle","cropLabel","subjectLabel","photoLabel","fileHelp","optionalTitle","countryLabel","districtLabel","seasonLabel","growthLabel","waterLabel","bdFieldLabel","referenceLabel","referenceHelp","previewTitle","aiButton","addButton","datasetTitle","sampleCountLabel","exportButton","clearButton","exportHelp","modelTitle","modelDescription"].forEach(id=>{
 const el=$(id);if(el)el.textContent=t(id);
 });
+["cropLabel","subjectLabel","photoLabel"].forEach(id=>{const star=document.createElement("span");star.className="req";star.textContent=" *";$(id).appendChild(star);});
 $("languageToggle").textContent=t("languageButton");
 updateSubjectUI();renderQuality();renderSamples();
 }
