@@ -35,7 +35,12 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
 
     await page.locator("#help-crop").selectOption("papaya");
     await page.locator("#help-symptom").selectOption("pests");
-    await page.locator("#crop-help-form details").first().evaluate(details => { details.open = true; });
+    await page.locator("#help-region").evaluate(select => {
+      const details = select.closest("details");
+      if (!details) throw new Error("#help-region is not inside its expected optional-details container");
+      details.open = true;
+    });
+    await page.locator("#help-region").waitFor({ state: "visible" });
     await page.locator("#help-region").selectOption("bangladesh");
 
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700"><rect width="900" height="700" fill="#75a94b"/><path d="M450 50 Q700 300 450 650 Q200 300 450 50" fill="#174c35"/><path d="M450 50 L450 650 M450 300 L300 200 M450 400 L600 300" stroke="#e7efb0" stroke-width="12" fill="none"/></svg>');
