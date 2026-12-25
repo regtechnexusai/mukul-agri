@@ -238,6 +238,15 @@
 
   function appendCandidates() {
     if (!report.textContent.trim()) return;
+    // Reconcile the legacy generic disclaimer with the new preliminary shortlist.
+    report.querySelectorAll(".notice").forEach(node => {
+      if (/before naming a disease|রোগের নাম নির্ধারণের আগে/i.test(node.textContent)) {
+        node.textContent = text(
+          "Important limitation: this shortlist contains possible causes only; it does not confirm a disease. Obtain local expert assessment before treating or recording any cause as confirmed. Never guess pesticide or fertiliser doses.",
+          "গুরুত্বপূর্ণ সীমাবদ্ধতা: এই তালিকায় শুধু সম্ভাব্য কারণ দেখানো হয়েছে; কোনো রোগ নিশ্চিত করা হয়নি। চিকিৎসা বা কোনো কারণকে নিশ্চিত হিসেবে নথিভুক্ত করার আগে স্থানীয় বিশেষজ্ঞের মূল্যায়ন নিন। কীটনাশক/সারের মাত্রা অনুমান করবেন না।"
+        );
+      }
+    });
     const old = report.querySelector(".crop-disease-candidates");
     if (old) old.remove();
     const crop = cropSelect.value;
