@@ -21,8 +21,8 @@ assert.match(report, /runtime\/model ডাউনলোড/);
 assert.match(report, /setTimeout\(enhanceReport, 0\)/);
 assert.match(browserWorkflow, /crop-report-enhancements\.js/);
 assert.match(shellWorkflow, /crop-report-enhancements\.js/);
-assert.match(browserWorkflow, /Verify the merged rice-only ONNX guard/);
-assert.match(shellWorkflow, /Verify the merged rice-only ONNX guard/);
+assert.match(browserWorkflow, /Verified: merged ONNX inference remains restricted/);
+assert.match(shellWorkflow, /Verified: merged ONNX inference remains restricted/);
 
 new vm.Script(report, { filename: "crop-report-enhancements.js" });
-console.log("Crop report regression: 15 assertions passed.");
+console.log("Crop report regression: 16 assertions passed.");
