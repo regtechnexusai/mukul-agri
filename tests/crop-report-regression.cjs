@@ -8,20 +8,21 @@ const index = fs.readFileSync("index.html", "utf8");
 const browserWorkflow = fs.readFileSync(".github/workflows/mukul-browser-regression.yml", "utf8");
 const shellWorkflow = fs.readFileSync(".github/workflows/site-shell-validation.yml", "utf8");
 
-assert.match(index, /<script src="crop-report-enhancements\\.js" defer><\\/script>/);
-assert.match(reportSource, /correctCropContext/);
-assert.match(reportSource, /ধানের মৌসুম|rice season/i);
-assert.match(reportSource, /Growing season/);
-assert.match(reportSource, /ফসলের মৌসুম/);
-assert.match(reportSource, /photo-quality-card/);
-assert.match(reportSource, /photoInput\\.files/);
-assert.match(reportSource, /URL\\.createObjectURL\\(file\\)/);
-assert.match(reportSource, /ONNX runtime and model/);
-assert.match(reportSource, /setTimeout\\(enhanceReport, 0\\)/);
-assert.match(browserWorkflow, /node tests\\/crop-report-regression\\.cjs/);
-assert.match(shellWorkflow, /cp crop-report-enhancements\\.js _site\\/crop-report-enhancements\\.js/);
-assert.match(browserWorkflow, /Verified: merged ONNX inference remains restricted/);
-assert.match(shellWorkflow, /Verified: merged ONNX inference remains restricted/);
+assert.ok(index.includes('<script src="crop-report-enhancements.js" defer></script>'));
+assert.ok(reportSource.includes("correctCropContext"));
+assert.ok(reportSource.includes("ধানের মৌসুম"));
+assert.ok(reportSource.includes("rice season"));
+assert.ok(reportSource.includes("Growing season"));
+assert.ok(reportSource.includes("ফসলের মৌসুম"));
+assert.ok(reportSource.includes(".photo-quality-card"));
+assert.ok(reportSource.includes("photoInput.files"));
+assert.ok(reportSource.includes("URL.createObjectURL(file)"));
+assert.ok(reportSource.includes("ONNX runtime and model"));
+assert.ok(reportSource.includes("setTimeout(enhanceReport, 0)"));
+assert.ok(browserWorkflow.includes("node tests/crop-report-regression.cjs"));
+assert.ok(shellWorkflow.includes("cp crop-report-enhancements.js _site/crop-report-enhancements.js"));
+assert.ok(browserWorkflow.includes("Verified: merged ONNX inference remains restricted"));
+assert.ok(shellWorkflow.includes("Verified: merged ONNX inference remains restricted"));
 new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
 
 (async () => {
@@ -45,13 +46,18 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
     await page.locator("#crop-help-result .report-photo-evidence").waitFor();
 
     const reportText = await page.locator("#crop-help-result").innerText();
-    assert.match(reportText, /Papaya/);
-    assert.doesNotMatch(reportText, /ধানের মৌসুম|Rice season/);
-    assert.match(reportText, /Selected photos and on-device quality check|নির্বাচিত ছবি/);
-    assert.match(reportText, /papaya-test\\.svg/);
+    assert.ok(reportText.includes("Papaya"));
+    assert.ok(!reportText.includes("ধানের মৌসুম"));
+    assert.ok(!reportText.includes("Rice season"));
+    assert.ok(reportText.includes("Selected photos and on-device quality check") || reportText.includes("নির্বাচিত ছবি"));
+    assert.ok(reportText.includes("papaya-test.svg"));
+
     const embeddedImage = page.locator("#crop-help-result .report-photo img");
     assert.equal(await embeddedImage.count(), 1);
-    assert.ok(await embeddedImage.evaluate(img => img.complete && img.naturalWidth > 0));
+    await page.waitForFunction(() => {
+      const img = document.querySelector("#crop-help-result .report-photo img");
+      return !!img && img.complete && img.naturalWidth > 0;
+    });
 
     const pdf = await page.pdf({ printBackground: true, format: "A4" });
     assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
