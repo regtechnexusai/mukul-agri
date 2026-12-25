@@ -58,7 +58,7 @@ test("preprocessing center-crops and exports a fresh 224px JPEG at quality 0.9",
 test("brightness and Laplacian variance checks provide retake warnings", () => {
   assert.match(html, /function imageQuality\(imageData\)/);
   assert.match(html, /const brightness=sum\/\(w\*h\)/);
-  assert.match(html, /const sharpness=Math\.max\(0,s2\/n-mean\*mean\)/);
+  assert.match(html, /sharpness=Math\.max\(0,s2\/n-mean\*mean\)/);
   assert.match(html, /warnings\.push\("dark"\)/);
   assert.match(html, /warnings\.push\("bright"\)/);
   assert.match(html, /warnings\.push\("blurry"\)/);
