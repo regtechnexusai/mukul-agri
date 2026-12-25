@@ -1,28 +1,66 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
+const { chromium } = require("playwright");
 
-const report = fs.readFileSync("crop-report-enhancements.js", "utf8");
+const reportSource = fs.readFileSync("crop-report-enhancements.js", "utf8");
 const index = fs.readFileSync("index.html", "utf8");
 const browserWorkflow = fs.readFileSync(".github/workflows/mukul-browser-regression.yml", "utf8");
 const shellWorkflow = fs.readFileSync(".github/workflows/site-shell-validation.yml", "utf8");
 
-assert.match(index, /<script src="crop-report-enhancements\.js" defer><\/script>/);
-assert.match(report, /correctCropContext/);
-assert.match(report, /ধানের মৌসুম|rice season/i);
-assert.match(report, /Growing season/);
-assert.match(report, /ফসলের মৌসুম/);
-assert.match(report, /photo-quality-card/);
-assert.match(report, /photoInput\.files/);
-assert.match(report, /URL\.createObjectURL\(file\)/);
-assert.match(report, /report\.append\(section\)/);
-assert.match(report, /ONNX runtime and model/);
-assert.match(report, /runtime\/model ডাউনলোড/);
-assert.match(report, /setTimeout\(enhanceReport, 0\)/);
-assert.match(browserWorkflow, /crop-report-enhancements\.js/);
-assert.match(shellWorkflow, /crop-report-enhancements\.js/);
+assert.match(index, /<script src="crop-report-enhancements\\.js" defer><\\/script>/);
+assert.match(reportSource, /correctCropContext/);
+assert.match(reportSource, /ধানের মৌসুম|rice season/i);
+assert.match(reportSource, /Growing season/);
+assert.match(reportSource, /ফসলের মৌসুম/);
+assert.match(reportSource, /photo-quality-card/);
+assert.match(reportSource, /photoInput\\.files/);
+assert.match(reportSource, /URL\\.createObjectURL\\(file\\)/);
+assert.match(reportSource, /ONNX runtime and model/);
+assert.match(reportSource, /setTimeout\\(enhanceReport, 0\\)/);
+assert.match(browserWorkflow, /node tests\\/crop-report-regression\\.cjs/);
+assert.match(shellWorkflow, /cp crop-report-enhancements\\.js _site\\/crop-report-enhancements\\.js/);
 assert.match(browserWorkflow, /Verified: merged ONNX inference remains restricted/);
 assert.match(shellWorkflow, /Verified: merged ONNX inference remains restricted/);
+new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
 
-new vm.Script(report, { filename: "crop-report-enhancements.js" });
-console.log("Crop report regression: 16 assertions passed.");
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+
+    await page.locator("#help-crop").selectOption("papaya");
+    await page.locator("#help-symptom").selectOption("pests");
+    await page.locator("#help-region").selectOption("bangladesh");
+
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700"><rect width="900" height="700" fill="#75a94b"/><path d="M450 50 Q700 300 450 650 Q200 300 450 50" fill="#174c35"/><path d="M450 50 L450 650 M450 300 L300 200 M450 400 L600 300" stroke="#e7efb0" stroke-width="12" fill="none"/></svg>');
+    await page.locator("#crop-photos").setInputFiles({ name: "papaya-test.svg", mimeType: "image/svg+xml", buffer: svg });
+    await page.locator("#check-photo-quality").click();
+    await page.locator("#photo-quality-results .photo-quality-card").waitFor();
+
+    await page.locator("#crop-help-form").evaluate(form => form.requestSubmit());
+    await page.locator("#crop-help-result .report-photo-evidence").waitFor();
+
+    const reportText = await page.locator("#crop-help-result").innerText();
+    assert.match(reportText, /Papaya/);
+    assert.doesNotMatch(reportText, /ধানের মৌসুম|Rice season/);
+    assert.match(reportText, /Selected photos and on-device quality check|নির্বাচিত ছবি/);
+    assert.match(reportText, /papaya-test\\.svg/);
+    const embeddedImage = page.locator("#crop-help-result .report-photo img");
+    assert.equal(await embeddedImage.count(), 1);
+    assert.ok(await embeddedImage.evaluate(img => img.complete && img.naturalWidth > 0));
+
+    const pdf = await page.pdf({ printBackground: true, format: "A4" });
+    assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
+    assert.deepEqual(pageErrors, []);
+    console.log("Crop report regression passed: crop-aware context, per-photo quality summary, embedded image and PDF generation.");
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
