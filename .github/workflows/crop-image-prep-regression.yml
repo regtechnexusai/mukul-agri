@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
-      - "mukul-image-analysis.js"
+      - "rice-image-preparation.js"
       - "tests/crop-image-prep-integration.test.mjs"
       - ".github/workflows/crop-image-prep-regression.yml"
   push:
@@ -12,7 +12,7 @@ on:
       - "feature/integrate-crop-image-prep-into-rice-help"
     paths:
       - "index.html"
-      - "mukul-image-analysis.js"
+      - "rice-image-preparation.js"
       - "tests/crop-image-prep-integration.test.mjs"
       - ".github/workflows/crop-image-prep-regression.yml"
 permissions:
@@ -25,7 +25,5 @@ jobs:
         uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Run integrated crop image preparation regression
+      - name: Run integrated Rice image preparation regression
         run: node --test tests/crop-image-prep-integration.test.mjs
