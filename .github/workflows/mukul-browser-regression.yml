@@ -10,6 +10,7 @@ on:
       - "shared-shell.css"
       - "mukul-site-shell.js"
       - "crop-report-enhancements.js"
+      - "crop-disease-candidates.js"
       - "tests/crop-report-regression.cjs"
       - "scripts/normalize-site-shell.py"
       - ".github/workflows/deploy-production.yml"

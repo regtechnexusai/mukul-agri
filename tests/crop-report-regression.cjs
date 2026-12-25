@@ -9,6 +9,13 @@ const browserWorkflow = fs.readFileSync(".github/workflows/mukul-browser-regress
 const shellWorkflow = fs.readFileSync(".github/workflows/site-shell-validation.yml", "utf8");
 
 assert.ok(index.includes('<script src="crop-report-enhancements.js" defer></script>'));
+assert.ok(index.includes('<script src="crop-disease-candidates.js" defer></script>'));
+const candidateSource = fs.readFileSync("crop-disease-candidates.js", "utf8");
+assert.ok(candidateSource.includes("Possible diseases or pest problems"));
+assert.ok(candidateSource.includes("সম্ভাব্য রোগ বা পোকার সমস্যা"));
+assert.ok(candidateSource.includes("No disease probability or confidence percentage is calculated"));
+assert.ok(candidateSource.includes("Never guess pesticide or fertiliser doses"));
+new vm.Script(candidateSource, { filename: "crop-disease-candidates.js" });
 assert.ok(reportSource.includes("correctCropContext"));
 assert.ok(reportSource.includes("ধানের মৌসুম"));
 assert.ok(reportSource.includes("rice season"));
@@ -20,7 +27,7 @@ assert.ok(reportSource.includes("URL.createObjectURL(file)"));
 assert.ok(reportSource.includes("ONNX runtime and model"));
 assert.ok(reportSource.includes("setTimeout(enhanceReport, 0)"));
 assert.ok(browserWorkflow.includes("node tests/crop-report-regression.cjs"));
-assert.ok(shellWorkflow.includes("cp crop-report-enhancements.js _site/crop-report-enhancements.js"));
+assert.ok(shellWorkflow.includes("cp crop-report-enhancements.js crop-disease-candidates.js _site/"), "Site-shell workflow must publish both crop report modules.");
 assert.ok(browserWorkflow.includes("Verified: merged ONNX inference remains restricted"));
 assert.ok(shellWorkflow.includes("Verified: merged ONNX inference remains restricted"));
 new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
@@ -59,6 +66,7 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
     assert.ok(reportText.includes("papaya-test.svg"));
     assert.ok(reportText.includes("tender growing tips") || reportText.includes("কচি ডগা"),
       "Papaya report must use papaya-relevant pest inspection guidance");
+    assert.ok(reportText.includes("Papaya mealybug") || reportText.includes("পেঁপের মিলিবাগ"));
     assert.ok(!reportText.includes("leaf sheaths") && !reportText.includes("পাতার খোল"),
       "Papaya report must not inherit rice/leaf-sheath-specific guidance");
 
@@ -71,6 +79,25 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
 
     const pdf = await page.pdf({ printBackground: true, format: "A4" });
     assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
+    const cropCases = [
+      ["rice","spots"],["maize","spots"],["wheat","spots"],["mango","spots"],["banana","spots"],
+      ["papaya","pests"],["guava","spots"],["litchi","pests"],["jackfruit","pests"],["citrus","spots"],
+      ["malta","spots"],["fruit","spots"],["tomato","spots"],["brinjal","pests"],["chilli","pests"],
+      ["potato","spots"],["onion","spots"],["garlic","spots"],["cabbage","spots"],["cauliflower","spots"],
+      ["cucumber","spots"],["pumpkin","spots"],["bottle_gourd","spots"],["okra","yellow"],["bitter_gourd","spots"],
+      ["vegetables","spots"],["ginger","wilt"],["turmeric","wilt"],["betel","wilt"],["flowers_nursery","pests"],["other","spots"]
+    ];
+    for (const [cropId, symptomId] of cropCases) {
+      await page.locator("#help-crop").selectOption(cropId);
+      await page.locator("#help-symptom").selectOption(symptomId);
+      await page.locator("#crop-help-form").evaluate(form => form.requestSubmit());
+      await page.waitForFunction(({ cropId, symptomId }) => { const node = document.querySelector("#crop-help-result .crop-disease-candidates"); return !!node && node.dataset.crop === cropId && node.dataset.symptom === symptomId; }, { cropId, symptomId });
+      const candidateText = await page.locator("#crop-help-result .crop-disease-candidates").innerText();
+      assert.ok(candidateText.length > 80, "Candidate section missing for " + cropId);
+      if (!["fruit","vegetables","other"].includes(cropId)) {
+        assert.ok(!candidateText.includes("Not enough crop-specific evidence"), "Named crop should have crop-specific candidates: " + cropId);
+      }
+    }
     assert.deepEqual(pageErrors, []);
     console.log("Crop report regression passed: crop-aware context, per-photo quality summary, embedded image and PDF generation.");
   } finally {
