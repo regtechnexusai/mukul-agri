@@ -57,6 +57,10 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
     assert.ok(!reportText.includes("Rice season"));
     assert.ok(reportText.includes("Selected photos and on-device quality check") || reportText.includes("নির্বাচিত ছবি"));
     assert.ok(reportText.includes("papaya-test.svg"));
+    assert.ok(reportText.includes("tender growing tips") || reportText.includes("কচি ডগা"),
+      "Papaya report must use papaya-relevant pest inspection guidance");
+    assert.ok(!reportText.includes("leaf sheaths") && !reportText.includes("পাতার খোল"),
+      "Papaya report must not inherit rice/leaf-sheath-specific guidance");
 
     const embeddedImage = page.locator("#crop-help-result .report-photo img");
     assert.equal(await embeddedImage.count(), 1);
