@@ -46,11 +46,11 @@ These links are discovery evidence, not licence or permission to scrape, redistr
 | **Dhanbari** | BRRI research on Boro–Fallow–T. Aman and a possible short-duration mustard window. | Current land type, variety duration, irrigation/drainage and local applicability. |
 | **Ghatail** | BARC Boro suitability view is discoverable. | Current layer vintage, land-type distribution and local extension validation. |
 
-Recommended method: compare all three through desk review and DAE consultation, then choose one primary upazila and, only if feasible, one contrasting secondary site. Do not hard-code all three as pilot locations.
+**Desk-review recommendation: Dhanbari as the primary candidate for the first Boro–mustard source-validation cycle; Bhuapur as a separate secondary/contrast candidate for a later charland-specific cycle.** Keep Ghatail as a reserve comparison site. This is a research-prioritisation decision only, not a final field-site selection or agronomic recommendation. Dhanbari has the strongest directly matched evidence for the proposed Boro–mustard use case: the BRRI workshop report describes the Boro–Fallow–T. Aman pattern as covering 77% of cropped area in its Dhanbari study context and reports a 2024–25 on-farm validation trial involving 60 farmers and mustard between T. Aman and Boro. Bhuapur has a distinct charland rationale: the BARI/NATP-II report identifies substantial charland area and Rabi-season fallow land, with crop-diversification research. These are different production contexts and should not be combined into one generic recommendation. Before confirming Dhanbari, DAE must validate current local crop calendars, field access, farmer participation and whether the studied villages/land types are still representative.
 
 ## 5. Candidate crop cohort
 
-**Initial source-validation priority:** Boro rice and mustard. This is a product-testing priority, not an agronomic ranking or recommendation.
+**Primary Dhanbari source-validation priority:** Boro rice and mustard, with a focus on the documented Mustard–Boro–T. Aman sequence. The BRRI report describes a 2024–25 farmer-managed validation trial across 60 farmers' fields and names the tested varieties, including BARI Sarisha-14 and specified BRRI dhan varieties. These trial varieties are evidence of what was tested in that study, not a current blanket recommendation. A qualified local agronomist must check current seed availability, crop duration, planting windows, irrigation, soil and weather conditions before any advice is considered. This is a product-testing priority, not an agronomic ranking or recommendation.
 
 Second-wave candidates: wheat, maize, jute and selected vegetables (tomato, chilli, bottle gourd), only after exact crop-specific documents and agronomy review.
 
@@ -111,15 +111,18 @@ No institution or individual is presumed to have agreed to participate.
 | Privacy | No GPS, background location or farm data collection without separate approval. |
 | Accessibility | Bangla/English and mobile accessibility pass. |
 
-## 9. Current-source handling
+## 9. Current-source handling and observed limitations
 
-As of 26 December 2026, BAMIS exposes a national advisory dated 23 December 2026 and forecast coverage for 26 December 2026–3 January 2027. These are time-bounded pages and must be rechecked at any future pilot session. This dossier does not copy their advice into MUKUL or assert farm-specific applicability.
+As of 26 December 2026, BAMIS exposes a national advisory dated 23 December 2026, covering 23–27 December 2026, with a national five-day district forecast section. This is a national advisory page, not proof that every item is specific to Dhanbari or Bhuapur. Recheck the latest district-specific bulletin and its issue/validity period at each future pilot session; do not copy national instructions into a Tangail-specific interface without geographic support.
+
+The BAMIS automatic rain-gauge pages inspected during this desk review returned a visible “Data not found” state in the rendered result. Therefore, **live rainfall-station availability for the proposed pilot sites is not yet verified**. Do not promise real-time rainfall monitoring until the station list, last observation timestamp, missing-data behaviour and historical completeness are checked directly with BAMIS/DAE. A portal's existence is not evidence of current station data availability.
 
 ## 10. Exit gates
 
 - [ ] Tangail district selection recorded (this dossier records the selection; formal project-register sign-off remains required).
-- [ ] One primary upazila chosen after desk review and DAE consultation.
-- [ ] Bhuapur/Dhanbari/Ghatail comparison completed.
+- [ ] Dhanbari accepted by Tangail DAE as the primary Boro–mustard source-validation candidate; otherwise document the alternative and rationale.
+- [ ] Bhuapur retained as a separate charland secondary candidate, subject to distinct crop/site scope.
+- [ ] Ghatail retained as a reserve comparison site; comparison validated with DAE.
 - [ ] Boro and mustard documents reviewed by a named agronomy reviewer.
 - [ ] BAMIS Tangail bulletin archive and station coverage checked over a representative historical period.
 - [ ] BMD/BAMIS access and reuse terms confirmed in writing.
@@ -131,8 +134,10 @@ As of 26 December 2026, BAMIS exposes a national advisory dated 23 December 2026
 ## 11. Release decision
 
 **District:** Tangail — selected for pilot preparation.  
-**Upazila:** pending comparative review and local validation.  
-**Initial crop test cohort:** Boro rice and mustard — recommended for source-validation prioritisation, pending agronomy sign-off.  
+**Primary upazila candidate:** Dhanbari for Boro–mustard source validation, pending DAE confirmation and field access.  
+**Secondary/contrast candidate:** Bhuapur charland for a separate future Rabi crop-diversification test, not combined with the Dhanbari use case.  
+**Reserve:** Ghatail.  
+**Initial crop test cohort:** Boro rice and mustard in the Dhanbari research context, pending agronomy sign-off.  
 **Live API/data integration:** not authorized.  
 **Production code/deployment:** not part of this dossier.
 
