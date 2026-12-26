@@ -8,8 +8,8 @@ const index = fs.readFileSync("index.html", "utf8");
 const browserWorkflow = fs.readFileSync(".github/workflows/mukul-browser-regression.yml", "utf8");
 const shellWorkflow = fs.readFileSync(".github/workflows/site-shell-validation.yml", "utf8");
 
-assert.ok(index.includes('<script src="crop-report-enhancements.js" defer></script>'));
-assert.ok(index.includes('<script src="crop-disease-candidates.js" defer></script>'));
+assert.ok(index.includes('<script src="crop-report-enhancements.js?v=20261226-1" defer></script>'));
+assert.ok(index.includes('<script src="crop-disease-candidates.js?v=20261226-1" defer></script>'));
 const cropSelect = index.slice(index.indexOf('id="help-crop"'), index.indexOf("</select>", index.indexOf('id="help-crop"')));
 assert.equal((cropSelect.match(/<option\b/g) || []).length, 31, "Crop Help must retain all 31 crop options");
 assert.equal((cropSelect.match(/data-en="/g) || []).length, 31, "Every crop option must have an English label");
