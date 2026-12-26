@@ -493,6 +493,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="privacy-inline-link" href="/knowledge/responsible-ai.html" data-en="Responsible AI & crop advisory" data-bn="দায়িত্বশীল AI ও ফসল পরামর্শ">দায়িত্বশীল AI ও ফসল পরামর্শ</a>
 <a class="privacy-inline-link" href="/knowledge/trusted-sources.html" data-en="Trusted agricultural source register" data-bn="বিশ্বস্ত কৃষি তথ্যসূত্র রেজিস্টার">বিশ্বস্ত কৃষি তথ্যসূত্র রেজিস্টার</a>
       <label for="crop-photos" data-i18n="mediaPhotoLabel">Upload up to 5 photos</label><input id="crop-photos" type="file" accept="image/*" multiple>
+      <label class="ai-consent" for="crop-photo-crop-confirm"><input id="crop-photo-crop-confirm" type="checkbox"><span data-en="I confirm that every selected photo shows the crop selected above. MUKUL does not verify crop identity from the image." data-bn="আমি নিশ্চিত করছি, নির্বাচিত প্রতিটি ছবিতে উপরে নির্বাচিত ফসলটিই দেখা যাচ্ছে। MUKUL ছবি দেখে ফসলের পরিচয় যাচাই করে না।">I confirm that every selected photo shows the crop selected above. MUKUL does not verify crop identity from the image.</span></label><p id="crop-photo-crop-warning" class="photo-quality-note" role="alert" hidden></p>
       <label for="crop-video-file" data-i18n="mediaVideoLabel">Upload one short video (maximum 20 MB)</label><input id="crop-video-file" type="file" accept="video/*">
       <div class="media-buttons"><button type="button" id="start-live-camera" data-i18n="cameraStart">Open live camera</button><button type="button" id="capture-live-frame" data-i18n="cameraCapture" hidden>Capture photo</button><button type="button" id="record-live-video" data-i18n="cameraRecord" hidden>Record 20-second clip</button><button type="button" id="stop-recording" data-i18n="cameraStopRecord" hidden>Stop recording</button><button type="button" id="stop-live-camera" data-i18n="cameraStop" hidden>Close camera</button></div>
       <div class="media-buttons" aria-label="Media controls"><button type="button" id="delete-media" data-i18n="deleteMedia">Delete selected media</button><button type="button" id="refresh-media" data-i18n="refreshMedia">Refresh preview</button><button type="button" id="reset-crop-form" data-i18n="resetForm">Reset form</button></div>
@@ -729,9 +730,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script src="mukul-image-analysis.js" defer></script>
 <script src="rice-image-preparation.js" defer></script>
-  <script src="crop-aware-ui.js" defer></script>
-<script src="crop-report-enhancements.js" defer></script>
-  <script src="crop-disease-candidates.js" defer></script>
+  <script src="crop-aware-ui.js?v=20261226-1" defer></script>
+<script src="crop-report-enhancements.js?v=20261226-1" defer></script>
+  <script src="crop-disease-candidates.js?v=20261226-3" defer></script>
+  <script src="crop-photo-context-guard.js?v=20261226-2" defer></script>
 
   <script src="/assets/js/google-translate.js" defer></script>
 </body>
