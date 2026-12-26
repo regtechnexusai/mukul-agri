@@ -36,7 +36,7 @@ assert.ok(reportSource.includes("URL.createObjectURL(file)"));
 assert.ok(reportSource.includes("ONNX runtime and model"));
 assert.ok(reportSource.includes("setTimeout(enhanceReport, 0)"));
 assert.ok(browserWorkflow.includes("node tests/crop-report-regression.cjs"));
-assert.ok(shellWorkflow.includes("cp crop-report-enhancements.js crop-disease-candidates.js _site/"), "Site-shell workflow must publish both crop report modules.");
+assert.ok(shellWorkflow.includes("cp crop-report-enhancements.js crop-disease-candidates.js crop-photo-context-guard.js _site/"), "Site-shell workflow must publish all crop report and photo-context modules.");
 assert.ok(browserWorkflow.includes("Verified: merged ONNX inference remains restricted"));
 assert.ok(shellWorkflow.includes("Verified: merged ONNX inference remains restricted"));
 new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
