@@ -11,6 +11,7 @@ on:
       - "mukul-site-shell.js"
       - "crop-report-enhancements.js"
       - "crop-disease-candidates.js"
+      - "crop-photo-context-guard.js"
       - "tests/crop-report-regression.cjs"
       - "scripts/normalize-site-shell.py"
       - ".github/workflows/deploy-production.yml"
