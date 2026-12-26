@@ -9,8 +9,8 @@ const browserWorkflow = fs.readFileSync(".github/workflows/mukul-browser-regress
 const shellWorkflow = fs.readFileSync(".github/workflows/site-shell-validation.yml", "utf8");
 
 assert.ok(index.includes('<script src="crop-report-enhancements.js?v=20261226-1" defer></script>'));
-assert.ok(index.includes('<script src="crop-disease-candidates.js?v=20261226-2" defer></script>'));
-assert.ok(index.includes('<script src="crop-photo-context-guard.js?v=20261226-1" defer></script>'));
+assert.ok(index.includes('<script src="crop-disease-candidates.js?v=20261226-3" defer></script>'));
+assert.ok(index.includes('<script src="crop-photo-context-guard.js?v=20261226-2" defer></script>'));
 const contextGuard = fs.readFileSync("crop-photo-context-guard.js", "utf8");
 assert.ok(contextGuard.includes("MUKUL does not identify crop species from photos"));
 assert.ok(contextGuard.includes("photoCropConfirmed"));
@@ -100,6 +100,7 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
     for (const [cropId, symptomId] of cropCases) {
       await page.locator("#help-crop").selectOption(cropId);
       await page.locator("#help-symptom").selectOption(symptomId);
+      await page.locator("#crop-photo-crop-confirm").check();
       await page.locator("#crop-help-form").evaluate(form => form.requestSubmit());
       await page.waitForFunction(({ cropId, symptomId }) => { const node = document.querySelector("#crop-help-result .crop-disease-candidates"); return !!node && node.dataset.crop === cropId && node.dataset.symptom === symptomId; }, { cropId, symptomId });
       const candidateText = await page.locator("#crop-help-result .crop-disease-candidates").innerText();
