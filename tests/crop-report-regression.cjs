@@ -9,7 +9,12 @@ const browserWorkflow = fs.readFileSync(".github/workflows/mukul-browser-regress
 const shellWorkflow = fs.readFileSync(".github/workflows/site-shell-validation.yml", "utf8");
 
 assert.ok(index.includes('<script src="crop-report-enhancements.js?v=20261226-1" defer></script>'));
-assert.ok(index.includes('<script src="crop-disease-candidates.js?v=20261226-1" defer></script>'));
+assert.ok(index.includes('<script src="crop-disease-candidates.js?v=20261226-2" defer></script>'));
+assert.ok(index.includes('<script src="crop-photo-context-guard.js?v=20261226-1" defer></script>'));
+const contextGuard = fs.readFileSync("crop-photo-context-guard.js", "utf8");
+assert.ok(contextGuard.includes("MUKUL does not identify crop species from photos"));
+assert.ok(contextGuard.includes("photoCropConfirmed"));
+new vm.Script(contextGuard, { filename: "crop-photo-context-guard.js" });
 const cropSelect = index.slice(index.indexOf('id="help-crop"'), index.indexOf("</select>", index.indexOf('id="help-crop"')));
 assert.equal((cropSelect.match(/<option\b/g) || []).length, 31, "Crop Help must retain all 31 crop options");
 assert.equal((cropSelect.match(/data-en="/g) || []).length, 31, "Every crop option must have an English label");
@@ -57,6 +62,7 @@ new vm.Script(reportSource, { filename: "crop-report-enhancements.js" });
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700"><rect width="900" height="700" fill="#75a94b"/><path d="M450 50 Q700 300 450 650 Q200 300 450 50" fill="#174c35"/><path d="M450 50 L450 650 M450 300 L300 200 M450 400 L600 300" stroke="#e7efb0" stroke-width="12" fill="none"/></svg>');
     await page.locator("#crop-photos").setInputFiles({ name: "papaya-test.svg", mimeType: "image/svg+xml", buffer: svg });
     await page.locator("#check-photo-quality").click();
+    await page.locator("#crop-photo-crop-confirm").check();
     await page.locator("#photo-quality-results .photo-quality-card").waitFor();
 
     await page.locator("#crop-help-form").evaluate(form => form.requestSubmit());
