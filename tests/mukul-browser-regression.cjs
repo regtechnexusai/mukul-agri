@@ -216,20 +216,17 @@ const voiceRoutes = [
       const link = document.querySelector('link[rel="stylesheet"][href*="shared-shell.css"]');
       return Boolean(link && link.sheet && window.matchMedia('(max-width: 1000px)').matches);
     }, { timeout: 10000 });
-    const footer = page.locator('.site-footer.mukul-global-footer .footer-grid');
-    const assertStackedFooter = async (width, height) => {
+    const footerColumns = page.locator('.site-footer.mukul-global-footer .footer-grid > .footer-col');
+    const assertFooterColumns = async (width, height, expectedColumns) => {
       await page.setViewportSize({ width, height });
-      const layout = await footer.evaluate(el => {
-        const style = getComputedStyle(el);
-        return { display: style.display, flexDirection: style.flexDirection, width: el.getBoundingClientRect().width };
-      });
-      assert.equal(layout.display, 'flex', 'Footer groups should use the responsive flex layout');
-      assert.equal(layout.flexDirection, 'column', 'Footer groups should stack vertically on narrow and tablet screens');
+      const positions = await footerColumns.evaluateAll(items => items.map(el => Math.round(el.getBoundingClientRect().left)));
+      const renderedColumns = new Set(positions).size;
+      assert.equal(renderedColumns, expectedColumns, `Footer content should render in ${expectedColumns} column(s) at ${width}px`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 1, 'Workbench footer should not cause horizontal page overflow');
     };
-    await assertStackedFooter(390, 844);
-    await assertStackedFooter(700, 900);
+    await assertFooterColumns(390, 844, 1);
+    await assertFooterColumns(700, 900, 2);
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.locator('.module .item > input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
