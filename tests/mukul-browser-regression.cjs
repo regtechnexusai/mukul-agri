@@ -231,6 +231,24 @@ const voiceRoutes = [
     await page.addInitScript(() => {window.__mukulDownloadAnchorsAttached=[];const originalClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.__mukulDownloadAnchorsAttached.push(this.isConnected);return originalClick.call(this);};});
     const response = await page.goto(base + '/ecosystem/workbench.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Workbench page did not load');
+    assert.match(await page.locator('link[rel="stylesheet"][href*="shared-shell.css"]').getAttribute('href'), /v=20261228$/, 'Workbench should request the current shared shell stylesheet');
+    await page.waitForLoadState('networkidle');
+    await page.waitForFunction(() => {
+      const link = document.querySelector('link[rel="stylesheet"][href*="shared-shell.css"]');
+      return Boolean(link && link.sheet && window.matchMedia('(max-width: 1000px)').matches);
+    }, { timeout: 10000 });
+    const footerColumns = page.locator('.site-footer.mukul-global-footer .footer-grid > .footer-col');
+    const assertFooterColumns = async (width, height, expectedColumns) => {
+      await page.setViewportSize({ width, height });
+      const positions = await footerColumns.evaluateAll(items => items.map(el => Math.round(el.getBoundingClientRect().left)));
+      const renderedColumns = new Set(positions).size;
+      assert.equal(renderedColumns, expectedColumns, `Footer content should render in ${expectedColumns} column(s) at ${width}px`);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.ok(overflow <= 1, 'Workbench footer should not cause horizontal page overflow');
+    };
+    await assertFooterColumns(390, 844, 1);
+    await assertFooterColumns(700, 900, 1);
+    await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.locator('.module .item > input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
     assert.equal(await page.locator('.progress').getAttribute('aria-valuetext'), '0 of 25 applicable checks evidenced', 'Initial progress announcement should be zero');
