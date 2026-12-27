@@ -210,12 +210,21 @@ const voiceRoutes = [
     page.on('pageerror', error => failures.push('workbench page error: ' + error.message));
     const response = await page.goto(base + '/ecosystem/workbench.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Workbench page did not load');
-    assert.match(await page.locator('link[rel="stylesheet"][href*="shared-shell.css"]').getAttribute('href'), /v=20261210$/, 'Workbench should request the refreshed shared shell stylesheet');
-    const mobileFooterColumns = await page.locator('.site-footer .footer-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-    assert.equal(mobileFooterColumns, 1, 'Footer should use a single readable column on narrow mobile screens');
-    await page.setViewportSize({ width: 700, height: 900 });
-    const tabletFooterColumns = await page.locator('.site-footer .footer-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-    assert.equal(tabletFooterColumns, 2, 'Footer should use two columns on tablet-width screens');
+    assert.match(await page.locator('link[rel="stylesheet"][href*="shared-shell.css"]').getAttribute('href'), /v=20261228$/, 'Workbench should request the current shared shell stylesheet');
+    const footer = page.locator('.site-footer.mukul-global-footer .footer-grid');
+    const assertStackedFooter = async (width, height) => {
+      await page.setViewportSize({ width, height });
+      const layout = await footer.evaluate(el => {
+        const style = getComputedStyle(el);
+        return { display: style.display, flexDirection: style.flexDirection, width: el.getBoundingClientRect().width };
+      });
+      assert.equal(layout.display, 'flex', 'Footer groups should use the responsive flex layout');
+      assert.equal(layout.flexDirection, 'column', 'Footer groups should stack vertically on narrow and tablet screens');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.ok(overflow <= 1, 'Workbench footer should not cause horizontal page overflow');
+    };
+    await assertStackedFooter(390, 844);
+    await assertStackedFooter(700, 900);
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.locator('.module .item > input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
