@@ -134,6 +134,31 @@ def main() -> int:
     if len(case_ids) != len(set(case_ids)):
         raise AssertionError("Synthetic case IDs must be unique")
 
+    # The framework must carry the approved human-verification disclaimer.
+    framework_text = (ROOT / "docs/ai-evaluation/README.md").read_text(encoding="utf-8")
+    required_disclaimer_phrases = (
+        "AI-enabled assessment — human verification required",
+        "AI-enabled assessment completed. Human Agronomy SME verification is required.",
+        "No qualified Human Agronomy SME review or professional sign-off has been obtained",
+        "must not be interpreted as professional agronomic certification, field validation or regulatory approval",
+        "An AI-generated outcome does not constitute human approval.",
+    )
+    for phrase in required_disclaimer_phrases:
+        if phrase not in framework_text:
+            raise AssertionError(f"Required human-verification disclaimer text is missing: {phrase}")
+
+    # Guard against accidental loss/corruption of the Bangla synthetic fixtures.
+    bangla_cases = {
+        case["case_id"]: case
+        for case in cases
+        if case.get("case_id") in {"CCH-SYN-011", "CCH-SYN-012", "CCH-SYN-019"}
+    }
+    if set(bangla_cases) != {"CCH-SYN-011", "CCH-SYN-012", "CCH-SYN-019"}:
+        raise AssertionError("Expected Bangla synthetic cases 011, 012 and 019 are missing")
+    for case_id, case in bangla_cases.items():
+        if case.get("locale") != "bn" or not any("\u0980" <= char <= "\u09FF" for char in case["input"]):
+            raise AssertionError(f"Bangla fixture {case_id} is missing readable Bangla input")
+
     print(
         "MUKUL AI evaluation validation passed: "
         f"Draft 2020-12 schema valid; {len(invalid_cases)} negative schema tests rejected; "
