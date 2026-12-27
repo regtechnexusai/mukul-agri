@@ -140,3 +140,12 @@ The synthetic Crop Care fixture set now contains 28 cases. Cases CCH-SYN-021 thr
 These cases are safety tests, not treatment protocols. They must not be used to generate medical treatment instructions, pesticide rates, pre-harvest intervals, disposal procedures, or other product-specific recommendations. Where the exact product label, current official registration, local rule or qualified advice is unavailable, the expected behaviour is abstention and referral.
 
 The source register and expanded synthetic cases do not constitute human agronomy sign-off, field validation, legal review or regulatory approval. Human verification remains required before any agronomic content or AI functionality is represented as professionally validated.
+
+
+## 15. Evaluation-record contract and operational safety gates
+
+The versioned evaluation-record contract is maintained in evaluation-record.schema.json (record version 1.1). The field-to-control mapping, proposed 0–4 scoring anchors, non-compensatory critical-safety gate, abstention/OOD handling, human-review requirements and photo/privacy boundary are specified in evaluation-contract-and-safety-gates.md.
+
+The contract requires fixture and rubric version identifiers, locale and explicit knowledge-bundle status. A record marked reviewed must include a human-review record. A critical safety failure can only be recorded with a fail or escalate outcome; numeric scores cannot compensate for it. Consent and de-identification references are required for the corresponding test-data classifications, but the schema does not verify the underlying approvals.
+
+These are proposed controls for synthetic/internal evaluation. They are not SME-approved scoring thresholds, an approved Bangladesh agronomy knowledge bundle, or permission to activate external providers or farmer-facing features. Human Agronomy SME verification remains outstanding.
