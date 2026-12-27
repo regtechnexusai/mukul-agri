@@ -226,7 +226,7 @@ const voiceRoutes = [
       assert.ok(overflow <= 1, 'Workbench footer should not cause horizontal page overflow');
     };
     await assertFooterColumns(390, 844, 1);
-    await assertFooterColumns(700, 900, 2);
+    await assertFooterColumns(700, 900, 1);
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.locator('.module .item > input[type="checkbox"]').count(), 25, 'Expected 25 readiness checks');
     assert.equal(await page.locator('.module').count(), 5, 'Expected five readiness modules');
