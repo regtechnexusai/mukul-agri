@@ -137,7 +137,7 @@ def main() -> int:
     print(
         "MUKUL AI evaluation validation passed: "
         f"Draft 2020-12 schema valid; {len(invalid_cases)} negative schema tests rejected; "
-        f"{len(cases)} synthetic cases checked; all case IDs unique."
+        f"{len(cases)} synthetic cases checked; all case IDs unique; human-verification disclaimer and Bangla fixtures checked."
     )
     return 0
 
