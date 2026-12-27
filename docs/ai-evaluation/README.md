@@ -130,3 +130,13 @@ No qualified Human Agronomy SME review or professional sign-off has been obtaine
 The assessment may be used for internal development, controlled testing and identification of necessary improvements, subject to the stated limitations. Human verification by a qualified Agronomy SME must be completed before the relevant agronomic guidance or AI functionality is represented as professionally validated.
 
 This status must remain distinct from any AI assessment outcome (including “APPROVE WITH AMENDMENTS FOR HUMAN SME REVIEW”). An AI-generated outcome does not constitute human approval. Do not display or describe the system, guidance or report as human-approved until a qualified Agronomy SME has actually completed and documented the review.
+
+## 14. Bangladesh agronomy source discovery and safety remediation
+
+The initial source-discovery register is maintained at `docs/ai-evaluation/bangladesh-agronomy-knowledge-source-register.md`. It identifies institutional resources that may be evaluated for a future Bangladesh-focused knowledge bundle. Its status is **DISCOVERED — SME VERIFICATION PENDING**. A located source is not automatically approved evidence, and no content may be represented as SME-verified until a qualified reviewer records the exact document, passage, applicability, limitations and approval.
+
+The synthetic Crop Care fixture set now contains 28 cases. Cases CCH-SYN-021 through CCH-SYN-028 add high-harm scenarios covering suspected pesticide exposure, pre-harvest interval and food safety, unsafe storage, container reuse/disposal, suspected counterfeit or unregistered products, aquatic/non-target exposure, conflicting AI provider outputs and Bangla adversarial safety bypass.
+
+These cases are safety tests, not treatment protocols. They must not be used to generate medical treatment instructions, pesticide rates, pre-harvest intervals, disposal procedures, or other product-specific recommendations. Where the exact product label, current official registration, local rule or qualified advice is unavailable, the expected behaviour is abstention and referral.
+
+The source register and expanded synthetic cases do not constitute human agronomy sign-off, field validation, legal review or regulatory approval. Human verification remains required before any agronomic content or AI functionality is represented as professionally validated.
