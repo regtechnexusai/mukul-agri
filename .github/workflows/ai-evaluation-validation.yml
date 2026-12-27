@@ -1,0 +1,43 @@
+name: MUKUL AI Evaluation Data Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/ai-evaluation/**"
+      - "tests/ai-evaluation-validation.py"
+      - ".github/workflows/ai-evaluation-validation.yml"
+  push:
+    paths:
+      - "docs/ai-evaluation/**"
+      - "tests/ai-evaluation-validation.py"
+      - ".github/workflows/ai-evaluation-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mukul-ai-evaluation-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-evaluation-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install "jsonschema==4.23.0"
+
+      - name: Validate evaluation schema and synthetic fixtures
+        run: python tests/ai-evaluation-validation.py
