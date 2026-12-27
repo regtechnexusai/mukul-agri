@@ -21,7 +21,7 @@
   ],
   "properties": {
     "record_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "case_id": {
       "type": "string",
