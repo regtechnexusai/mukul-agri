@@ -545,7 +545,10 @@
                   "escalate"
                 ]
               }
-            }
+            },
+            "required": [
+              "review_outcome"
+            ]
           }
         }
       }
