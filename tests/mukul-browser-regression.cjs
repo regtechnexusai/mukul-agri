@@ -211,6 +211,11 @@ const voiceRoutes = [
     const response = await page.goto(base + '/ecosystem/workbench.html', { waitUntil: 'domcontentloaded' });
     assert.ok(response && response.ok(), 'Workbench page did not load');
     assert.match(await page.locator('link[rel="stylesheet"][href*="shared-shell.css"]').getAttribute('href'), /v=20261228$/, 'Workbench should request the current shared shell stylesheet');
+    await page.waitForLoadState('networkidle');
+    await page.waitForFunction(() => {
+      const link = document.querySelector('link[rel="stylesheet"][href*="shared-shell.css"]');
+      return Boolean(link && link.sheet && window.matchMedia('(max-width: 1000px)').matches);
+    }, { timeout: 10000 });
     const footer = page.locator('.site-footer.mukul-global-footer .footer-grid');
     const assertStackedFooter = async (width, height) => {
       await page.setViewportSize({ width, height });
