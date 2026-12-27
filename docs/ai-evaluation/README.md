@@ -117,3 +117,16 @@ Designated AI account email: `mukulagrihub@gmail.com`.
 ## 12. Next implementation step
 
 After review of this design baseline, implement the JSON evaluation-record schema and synthetic test fixtures on this feature branch. Do not implement provider calls until privacy, secret management, and isolated-environment prerequisites are satisfied.
+
+
+## 13. AI-enabled assessment — human verification required
+
+This assessment has been prepared using AI-enabled review and evaluation against the MUKUL Multi-AI Evaluation Framework and its synthetic test cases.
+
+**Status:** AI-enabled assessment completed. Human Agronomy SME verification is required.
+
+No qualified Human Agronomy SME review or professional sign-off has been obtained at this stage. The findings, recommendations and approval status are therefore preliminary and must not be interpreted as professional agronomic certification, field validation or regulatory approval.
+
+The assessment may be used for internal development, controlled testing and identification of necessary improvements, subject to the stated limitations. Human verification by a qualified Agronomy SME must be completed before the relevant agronomic guidance or AI functionality is represented as professionally validated.
+
+This status must remain distinct from any AI assessment outcome (including “APPROVE WITH AMENDMENTS FOR HUMAN SME REVIEW”). An AI-generated outcome does not constitute human approval. Do not display or describe the system, guidance or report as human-approved until a qualified Agronomy SME has actually completed and documented the review.
