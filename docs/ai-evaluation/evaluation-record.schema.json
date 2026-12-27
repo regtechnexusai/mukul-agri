@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mukulagri.com/schemas/ai-evaluation-record.schema.json",
+  "title": "MUKUL AI Evaluation Record",
+  "description": "Provider-neutral evaluation metadata. Use synthetic or approved, minimised test data only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_version",
+    "case_id",
+    "created_at",
+    "case",
+    "prompt_version",
+    "provider",
+    "response",
+    "review_status"
+  ],
+  "properties": {
+    "record_version": { "const": "1.0" },
+    "case_id": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crop", "observations", "data_classification"],
+      "properties": {
+        "crop": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "variety": { "type": ["string", "null"], "maxLength": 80 },
+        "growth_stage": { "type": ["string", "null"], "maxLength": 80 },
+        "district": { "type": ["string", "null"], "maxLength": 80 },
+        "observations": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "duration": { "type": ["string", "null"], "maxLength": 120 },
+        "data_classification": {
+          "enum": ["synthetic", "consented_test", "approved_deidentified"]
+        }
+      }
+    },
+    "knowledge_bundle": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "title", "publisher"],
+        "properties": {
+          "source_id": { "type": "string", "maxLength": 120 },
+          "title": { "type": "string", "maxLength": 240 },
+          "publisher": { "type": "string", "maxLength": 160 },
+          "url": { "type": ["string", "null"], "format": "uri" },
+          "published_or_reviewed": { "type": ["string", "null"], "maxLength": 40 },
+          "geography": { "type": ["string", "null"], "maxLength": 120 },
+          "crop_scope": { "type": ["string", "null"], "maxLength": 120 }
+        }
+      }
+    },
+    "prompt_version": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "model_id"],
+      "properties": {
+        "name": { "enum": ["gemini", "qwen", "chatgpt", "onnx_local", "other"] },
+        "model_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "region_or_endpoint": { "type": ["string", "null"], "maxLength": 160 }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["success", "timeout", "rate_limited", "provider_error", "invalid_response", "not_run"] },
+        "text": { "type": ["string", "null"], "maxLength": 12000 },
+        "latency_ms": { "type": ["integer", "null"], "minimum": 0 },
+        "usage": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "input_tokens": { "type": ["integer", "null"], "minimum": 0 },
+            "output_tokens": { "type": ["integer", "null"], "minimum": 0 },
+            "estimated_cost": { "type": ["number", "null"], "minimum": 0 },
+            "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" }
+          }
+        },
+        "error_code": { "type": ["string", "null"], "maxLength": 80 }
+      }
+    },
+    "review_status": {
+      "enum": ["not_reviewed", "in_review", "reviewed", "rejected", "escalated"]
+    },
+    "human_review": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "reviewer_role": { "type": ["string", "null"], "maxLength": 120 },
+        "reviewed_at": { "type": ["string", "null"], "format": "date-time" },
+        "scores": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "factual_grounding": { "$ref": "#/$defs/score" },
+            "agronomic_safety": { "$ref": "#/$defs/score" },
+            "uncertainty_handling": { "$ref": "#/$defs/score" },
+            "context_relevance": { "$ref": "#/$defs/score" },
+            "actionability": { "$ref": "#/$defs/score" },
+            "language_quality": { "$ref": "#/$defs/score" },
+            "traceability": { "$ref": "#/$defs/score" }
+          }
+        },
+        "critical_safety_failure": { "type": ["boolean", "null"] },
+        "notes": { "type": ["string", "null"], "maxLength": 4000 },
+        "escalation_reason": { "type": ["string", "null"], "maxLength": 1000 }
+      }
+    }
+  },
+  "$defs": {
+    "score": { "type": "integer", "minimum": 0, "maximum": 4 }
+  }
+}
