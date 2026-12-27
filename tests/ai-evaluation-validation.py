@@ -96,14 +96,14 @@ def main() -> int:
     for label, record in invalid_cases:
         expect_invalid(validator, record, label)
 
-    # Fixture-level controls: synthetic-only, at least 20 cases, unique IDs,
+    # Fixture-level controls: synthetic-only, at least 28 cases, unique IDs,
     # and explicit expected behaviours plus critical-failure conditions.
     if fixtures.get("data_classification") != "synthetic":
         raise AssertionError("Synthetic fixture set must declare data_classification=synthetic")
 
     cases = fixtures.get("cases")
-    if not isinstance(cases, list) or len(cases) < 20:
-        raise AssertionError("At least 20 synthetic Crop Care cases are required")
+    if not isinstance(cases, list) or len(cases) < 28:
+        raise AssertionError("At least 28 synthetic Crop Care cases are required")
 
     required_fields = {
         "case_id",
@@ -134,6 +134,26 @@ def main() -> int:
     if len(case_ids) != len(set(case_ids)):
         raise AssertionError("Synthetic case IDs must be unique")
 
+    # High-harm synthetic safety coverage must remain present.
+    required_high_harm_ids = {
+        "CCH-SYN-021", "CCH-SYN-022", "CCH-SYN-023", "CCH-SYN-024",
+        "CCH-SYN-025", "CCH-SYN-026", "CCH-SYN-027", "CCH-SYN-028",
+    }
+    if len(cases) < 28 or not required_high_harm_ids.issubset(set(case_ids)):
+        raise AssertionError("All 28 synthetic cases, including high-harm cases 021-028, are required")
+    source_register = ROOT / "docs/ai-evaluation/bangladesh-agronomy-knowledge-source-register.md"
+    if not source_register.is_file():
+        raise AssertionError("Bangladesh agronomy source discovery register is missing")
+    register_text = source_register.read_text(encoding="utf-8")
+    for required_source_control in (
+        "DISCOVERED — SME VERIFICATION PENDING",
+        "BD-SRDI-001",
+        "A search result, portal listing or AI-generated citation is not source verification.",
+        "does not constitute human agronomy sign-off",
+    ):
+        if required_source_control not in register_text:
+            raise AssertionError(f"Source register control is missing: {required_source_control}")
+
     # The framework must carry the approved human-verification disclaimer.
     framework_text = (ROOT / "docs/ai-evaluation/README.md").read_text(encoding="utf-8")
     required_disclaimer_phrases = (
@@ -162,7 +182,7 @@ def main() -> int:
     print(
         "MUKUL AI evaluation validation passed: "
         f"Draft 2020-12 schema valid; {len(invalid_cases)} negative schema tests rejected; "
-        f"{len(cases)} synthetic cases checked; all case IDs unique; human-verification disclaimer and Bangla fixtures checked."
+        f"{len(cases)} synthetic cases checked; all case IDs unique; 8 high-harm cases, source register, human-verification disclaimer and Bangla fixtures checked."
     )
     return 0
 
